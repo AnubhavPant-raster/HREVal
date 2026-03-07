@@ -1,0 +1,39 @@
+.evaluation-page{
+padding:30px;
+background:#f4f6fa;
+}
+
+.evaluation-card{
+background:white;
+padding:25px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+.employee-info{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+margin-bottom:20px;
+}
+
+.employee-info label{
+font-weight:600;
+display:block;
+}
+
+.evaluation-table{
+width:100%;
+border-collapse:collapse;
+}
+
+.evaluation-table th,
+.evaluation-table td{
+border:1px solid #e5e7eb;
+padding:8px;
+font-size:13px;
+}
+
+.evaluation-table input{
+width:60px;
+padding:4px;
+}

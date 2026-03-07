@@ -1,0 +1,120 @@
+<div class="page-card">
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <h2>Supervisor Review</h2>
+      <p>Review and approve employee KRAs & KPIs</p>
+    </div>
+  </div>
+
+  <!-- TABLE HEADER -->
+  <div class="kra-table">
+    <div class="table-header">
+      <div>KRA</div>
+      <div>Weight</div>
+      <div>KPIs</div>
+      <div>Actions</div>
+    </div>
+
+    <!-- KRA ROW -->
+    <div class="kra-row" *ngFor="let kra of kras">
+      <!-- LEFT SIDE -->
+      <div class="kra-info" (click)="toggleKra(kra.id)">
+        <div class="kra-number">
+          {{ kra.id }}
+        </div>
+
+        <div>
+          <h4>{{ kra.title }}</h4>
+          <p>Status: {{ kra.status || "Pending Review" }}</p>
+        </div>
+      </div>
+
+      <!-- WEIGHT -->
+      <div class="weight-cell">
+        <span>{{ kra.weightage }}%</span>
+      </div>
+
+      <!-- KPI COUNT -->
+      <div class="kpi-count">
+        <span class="circle">
+          {{ kra.kpis.length }}
+        </span>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="actions" (click)="$event.stopPropagation()">
+        <input type="checkbox" [(ngModel)]="kra.selected" />
+
+        <button
+          class="submit-btn"
+          (click)="submitKra(kra)"
+          [disabled]="!kra.selected"
+        >
+          Submit
+        </button>
+
+        <button
+          class="approve-btn"
+          (click)="approveKra(kra)"
+          [disabled]="!kra.selected"
+        >
+          Approve
+        </button>
+
+        <button
+          class="reject-btn"
+          (click)="openKraRejectModal(kra)"
+          [disabled]="!kra.selected"
+        >
+          Reject
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI DROPDOWN -->
+    <div class="kpi-dropdown" *ngFor="let kra of kras">
+      <div *ngIf="expandedKraId === kra.id" class="kpi-section">
+        <div class="kpi-header">
+          <button (click)="selectAll(kra)">Select All</button>
+
+          <button (click)="submitAll(kra)">Submit All</button>
+        </div>
+
+        <div class="kpi-row" *ngFor="let kpi of kra.kpis">
+          <div class="kpi-left">
+            {{ kpi.title }}
+          </div>
+
+          <div class="kpi-actions">
+            <input type="checkbox" [(ngModel)]="kpi.approved" />
+
+            <button
+              class="submit-btn"
+              (click)="submitKpi(kpi)"
+              [disabled]="!kpi.approved"
+            >
+              Submit
+            </button>
+
+            <button
+              class="approve-btn"
+              (click)="approveKpi(kpi)"
+              [disabled]="!kpi.approved"
+            >
+              Approve
+            </button>
+
+            <button
+              class="reject-btn"
+              (click)="openRejectModal(kpi)"
+              [disabled]="!kpi.approved"
+            >
+              Reject
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

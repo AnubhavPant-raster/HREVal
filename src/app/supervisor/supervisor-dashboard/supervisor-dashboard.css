@@ -1,0 +1,117 @@
+.supervisor-page {
+  padding: 30px;
+  background: #f3f5f9;
+  min-height: 100vh;
+}
+
+.page-card {
+  background: white;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+}
+
+.page-header {
+  margin-bottom: 20px;
+}
+
+.page-header h2 {
+  margin: 0;
+}
+
+.page-header p {
+  color: #6b7280;
+  margin-top: 5px;
+}
+
+/* TABLE */
+.kra-table {
+  border-top: 1px solid #e5e7eb;
+}
+
+.table-header,
+.kra-row {
+  display: grid;
+  grid-template-columns: 3fr 1fr 1fr 2fr;
+  align-items: center;
+  padding: 15px 0;
+}
+
+.table-header {
+  font-weight: 600;
+}
+
+.kra-row {
+  border-top: 1px solid #f0f0f0;
+}
+
+/* LEFT INFO */
+.kra-info {
+  display: flex;
+  gap: 15px;
+  cursor: pointer;
+}
+
+.kra-number {
+  background: #2a6af3;
+  color: white;
+  width: 35px;
+  height: 35px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* KPI COUNT */
+.circle {
+  background: #e0ecff;
+  color: #2a6af3;
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+
+/* ACTIONS */
+.actions button,
+.kpi-actions button {
+  margin-right: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: none;
+}
+
+.submit-btn {
+  background: #6b7280;
+  color: white;
+}
+
+.approve-btn {
+  background: #16a34a;
+  color: white;
+}
+
+.reject-btn {
+  background: #dc2626;
+  color: white;
+}
+
+/* KPI SECTION */
+.kpi-section {
+  background: #f9fafb;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.kpi-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+
+.kpi-header {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 10px;
+}

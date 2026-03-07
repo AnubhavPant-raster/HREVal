@@ -1,0 +1,277 @@
+.employee-page {
+  padding: 30px;
+  background: #f3f5f9;
+  min-height: 100vh;
+}
+
+/* CARD */
+.page-card {
+  background: white;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+}
+
+/* HEADER */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.page-header h2 {
+  margin: 0;
+}
+
+.page-header p {
+  color: #6b7280;
+  margin-top: 5px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.header-progress {
+  width: 140px;
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 10px;
+}
+
+.header-progress-fill {
+  height: 100%;
+  background: #2a6af3;
+  border-radius: 10px;
+}
+
+/* ADD KRA */
+.add-kra-row {
+  margin: 20px 0;
+  text-align: right;
+}
+
+.add-kra-btn {
+  background: #2a6af3;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+}
+
+/* TABLE */
+.kra-table {
+  border-top: 1px solid #e5e7eb;
+}
+
+.table-header {
+  display: grid;
+  grid-template-columns: 3fr 1fr 1fr 2fr;
+  padding: 15px 0;
+  font-weight: 600;
+}
+
+.kra-row {
+  display: grid;
+  grid-template-columns: 3fr 1fr 1fr 2fr;
+  align-items: center;
+  padding: 15px 0;
+  border-top: 1px solid #f0f0f0;
+}
+
+/* LEFT INFO */
+.kra-info {
+  display: flex;
+  gap: 15px;
+}
+
+.kra-number {
+  background: #2a6af3;
+  color: white;
+  width: 35px;
+  height: 35px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* WEIGHT */
+.weight-input {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.weight-input input {
+  width: 50px;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+}
+
+.mini-bar {
+  height: 5px;
+  background: #e5e7eb;
+  border-radius: 10px;
+  margin-top: 5px;
+}
+
+.mini-fill {
+  height: 100%;
+  background: #2a6af3;
+  border-radius: 10px;
+}
+
+/* KPI COUNT */
+.circle {
+  background: #e0ecff;
+  color: #2a6af3;
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+
+/* ACTIONS */
+.actions button {
+  margin-right: 8px;
+}
+
+.add-kpi {
+  border: 1px solid #2a6af3;
+  color: #2a6af3;
+  background: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+
+.delete {
+  color: red;
+}
+
+/* FOOTER */
+.footer-summary {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.total-circle {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 6px solid #2a6af3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.primary-btn {
+  background: #2a6af3;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+}
+
+.secondary-btn {
+  background: #e5e7eb;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+
+.modal-box {
+  background: white;
+  width: 420px;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+  animation: fadeIn 0.25s ease;
+}
+
+.modal-box.side {
+  height: 100%;
+  border-radius: 0;
+  width: 380px;
+  animation: slideIn 0.3s ease;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.close-btn {
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.primary-btn {
+  background: linear-gradient(90deg, #1c4aa0, #2a6af3);
+  color: white;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+}
+
+.imp{
+  color: red;
+}
+
+.secondary-btn {
+  background: #e5e7eb;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}

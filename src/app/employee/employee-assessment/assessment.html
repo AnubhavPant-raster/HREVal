@@ -1,0 +1,113 @@
+<div class="evaluation-page">
+
+  <div class="evaluation-card">
+
+    <h2>Performance Evaluation Sheet</h2>
+
+    <!-- Employee Info -->
+    <div class="employee-info">
+
+      <div>
+        <label>Employee Name</label>
+        <span>Anubhav Pant</span>
+      </div>
+
+      <div>
+        <label>Designation</label>
+        <span>Trainee</span>
+      </div>
+
+      <div>
+        <label>Department</label>
+        <span>IT</span>
+      </div>
+
+      <div>
+        <label>Reviewer</label>
+        <span>Peeyush Andlay</span>
+      </div>
+
+    </div>
+
+    <!-- Evaluation Table -->
+    <table class="evaluation-table">
+
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>KRA</th>
+          <th>KPI</th>
+          <th>Weight</th>
+
+          <th colspan="4">Q1</th>
+          <th colspan="4">Q2</th>
+          <th colspan="4">Q3</th>
+          <th colspan="4">Q4</th>
+        </tr>
+
+        <tr>
+          <th></th>
+          <th></th>
+          <th></th>
+          <th></th>
+
+          <th>Self</th>
+          <th>Supervisor</th>
+          <th>Rating</th>
+          <th>Comments</th>
+
+          <th>Self</th>
+          <th>Supervisor</th>
+          <th>Rating</th>
+          <th>Comments</th>
+
+          <th>Self</th>
+          <th>Supervisor</th>
+          <th>Rating</th>
+          <th>Comments</th>
+
+          <th>Self</th>
+          <th>Supervisor</th>
+          <th>Rating</th>
+          <th>Comments</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let row of evaluationData">
+
+          <td>{{ row.id }}</td>
+          <td>{{ row.kra }}</td>
+          <td>{{ row.kpi }}</td>
+          <td>{{ row.weight }}</td>
+
+          <td>{{row.q1Self}}</td>
+          <td><input [(ngModel)]="row.q1Supervisor"></td>
+          <td>{{ row.q1Rating }}</td>
+          <td>{{ row.q1Comment }}</td>
+
+          <td>{{row.q2Self}}</td>
+          <td><input [(ngModel)]="row.q2Supervisor"></td>
+          <td>{{ row.q2Rating }}</td>
+          <td>{{ row.q2Comment }}</td>
+
+          <td>{{row.q3Self}}</td>
+          <td><input [(ngModel)]="row.q3Supervisor"></td>
+          <td>{{ row.q3Rating }}</td>
+          <td>{{ row.q3Comment }}</td>
+
+          <td>{{row.q4Self}}</td>
+          <td><input [(ngModel)]="row.q4Supervisor"></td>
+          <td>{{ row.q4Rating }}</td>
+          <td>{{ row.q4Comment }}</td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

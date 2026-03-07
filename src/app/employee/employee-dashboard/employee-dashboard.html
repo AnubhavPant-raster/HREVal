@@ -1,0 +1,160 @@
+<div class="page-card">
+  <div class="page-header">
+    <div>
+      <h2>Enter KRA & KPI</h2>
+      <p>Add your Key Result Areas and corresponding KPIs</p>
+    </div>
+
+    <div class="header-actions">
+      <div class="progress-wrapper">
+        <span>Progress</span>
+
+        <div class="header-progress">
+          <div
+            class="header-progress-fill"
+            [style.width.%]="calculateTotalWeight()"
+          ></div>
+        </div>
+
+        <span class="kra-count"> {{ kras.length }}/5 KRAs Added. </span>
+      </div>
+
+      <button class="primary-btn">Submit</button>
+    </div>
+  </div>
+
+  <div class="add-kra-row">
+    <button class="add-kra-btn" (click)="openKraModal()">+ Add New KRA</button>
+  </div>
+
+  <div class="kra-table">
+    <div class="table-header">
+      <div>KRA (Key Result Area)</div>
+      <div>Weightage</div>
+      <div>KPIs</div>
+      <div>Actions</div>
+    </div>
+
+    <div class="kra-row" *ngFor="let kra of kras">
+      <div class="kra-info">
+        <div class="kra-number">
+          {{ kra.id }}
+        </div>
+
+        <div>
+          <h4>{{ kra.title }}</h4>
+          <p>{{ kra.description }}</p>
+        </div>
+      </div>
+
+      <div class="weight-cell">
+        <div class="weight-input">
+          <input type="number" [(ngModel)]="kra.weightage" />
+          <span>%</span>
+        </div>
+
+        <div class="mini-bar">
+          <div class="mini-fill" [style.width.%]="kra.weightage"></div>
+        </div>
+      </div>
+
+      <div class="kpi-count">
+        <span class="circle">
+          {{ kra.kpis.length }}
+        </span>
+      </div>
+
+      <div class="actions">
+        <button class="add-kpi" (click)="openKpiModal(kra)">+ Add KPI</button>
+
+        <button (click)="editKra(kra)">Edit</button>
+        <button class="delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-summary">
+    <div class="total-circle">
+      <div class="circle-inner">{{ calculateTotalWeight() }}%</div>
+    </div>
+
+    <div class="summary-text">
+      <h4>Total KRA Weightage</h4>
+      <p>{{ calculateTotalWeight() }}% of 100%</p>
+    </div>
+
+    <div class="footer-actions">
+      <button class="secondary-btn">Save Draft</button>
+      <button class="primary-btn">Submit for Review</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showKraModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>{{ isEditMode ? "Edit KRA" : "Add New KRA" }}</h3>
+      <span class="close-btn" (click)="closeKraModal()">✕</span>
+    </div>
+
+    <div class="form-group">
+      <label>KRA Title <span class="imp">*</span></label>
+      <input
+        type="text"
+        [(ngModel)]="newKraTitle"
+        placeholder="Enter KRA Title"
+      />
+    </div>
+
+    <div class="form-group"></div>
+
+    <!-- <div class="form-group">
+      <label>Weightage (%) <span class="imp">*</span></label>
+      <input type="number" [(ngModel)]="newKraWeight" min="1" max="100" />
+      <small>Total: 100%</small>
+    </div> -->
+
+    <div class="modal-actions">
+      <button class="secondary-btn" (click)="closeKraModal()">Cancel</button>
+
+      <button class="primary-btn" (click)="submitKra()">
+        {{ isEditMode ? "Update KRA" : "Add KRA" }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showKpiModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Add KPI</h3>
+      <span class="close-btn" (click)="closeKpiModal()">✕</span>
+    </div>
+
+    <div class="form-group">
+      <label>KPI Description <span class="imp">*</span></label>
+      <textarea [(ngModel)]="newKpiDescription" placeholder="Enter description">
+      </textarea>
+    </div>
+
+    <!-- <div class="form-group">
+      <label>Target</label>
+      <input
+        type="text"
+        [(ngModel)]="newKpiTarget"
+        placeholder="Ex: Min 4 Hours"
+      />
+    </div> -->
+
+    <div class="form-group">
+      <label>Weightage (%) <span class="imp">*</span></label>
+      <input type="number" [(ngModel)]="newKpiWeightage" min="1" max="100" />
+    </div>
+
+    <div class="modal-actions">
+      <button class="secondary-btn" (click)="closeKpiModal()">Cancel</button>
+
+      <button class="primary-btn" (click)="submitKpi()">Add KPI</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,68 @@
+<div class="app-container">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="logo-icon"></div>
+      <span>PMS 1.0</span>
+    </div>
+
+    <div class="menu">
+      
+      <button
+        *ngIf="role === 'employee' || role === 'supervisor'"
+        [routerLink]="
+          role === 'employee' ? '/dashboard/employee' : '/dashboard/supervisor'
+        "
+      >
+        Dashboard
+      </button>
+  
+      <button *ngIf="role === 'employee' || role === 'supervisor'"
+        [routerLink]="
+          role === 'employee' ? '/dashboard/employee/employee-assessment' : '/dashboard/supervisor/supervisor-assessment'
+        ">
+        Assessment
+      </button>
+
+      <button class="logout" (click)="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="profile" (click)="openProfileModal()">
+        <img src="assets/images/avatar.png" />
+        <span>Anubhav Pant</span>
+      </div>
+    </div>
+
+    <router-outlet></router-outlet>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showProfileModal">
+  <div class="modal-box profile-modal">
+    <div class="modal-header">
+      <h3>Employee Profile</h3>
+      <span class="close-btn" (click)="closeProfileModal()">✕</span>
+    </div>
+
+    <div class="profile-content">
+      <div class="profile-avatar">
+        <img src="assets/images/avatar.png" />
+      </div>
+
+      <div class="profile-info">
+        <p><strong>Name:</strong> Anubhav Pant</p>
+        <p><strong>Employee ID:</strong> EMP-2024-101</p>
+        <p><strong>Department:</strong> Engineering</p>
+        <p><strong>Email:</strong> anubhav@company.com</p>
+        <p><strong>Role:</strong> Employee</p>
+        <p><strong>Join Date:</strong> Aug 1, 2024</p>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="primary-btn" (click)="closeProfileModal()">Close</button>
+    </div>
+  </div>
+</div>
