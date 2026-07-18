@@ -1,0 +1,89 @@
+<div class="announcement-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+
+  <div class="page-header">
+    <h2>Send Magic Login Link</h2>
+
+    <button
+      class="bulk-send-btn"
+      (click)="sendSelectedLinks()"
+      [disabled]="selectedEmployeeIds.length === 1"
+    >
+      Send Selected
+    </button>
+  </div>
+
+  <table class="employee-table">
+    <thead>
+      <tr>
+        <th width="50">
+          <input
+            type="checkbox"
+            [(ngModel)]="selectAll"
+            (change)="toggleSelectAll()"
+          />
+        </th>
+
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let emp of employees">
+        <td>
+          <input
+            type="checkbox"
+            [checked]="selectedEmployeeIds.includes(emp.id)"
+            (change)="toggleSelection(emp.id, $event)"
+          />
+        </td>
+
+        <td>{{ emp.firstName }} {{ emp.lastName }}</td>
+
+        <td>{{ emp.email }}</td>
+
+        <td>{{ emp.role }}</td>
+
+        <td>
+          <button
+            (click)="sendLink(emp.id)"
+            [disabled]="loadingUserId === emp.id"
+            class="send-btn"
+          >
+            {{ loadingUserId === emp.id ? "Sending..." : "Send Link" }}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="loader-overlay" *ngIf="loading">
+  <div class="loader-content">
+   
+    <div
+      *ngIf="loadingState === 'loading'"
+      class="loader-spinner">
+    </div>
+  
+    <div
+      *ngIf="loadingState === 'success'"
+      class="status-circle success-circle">
+      <span class="checkmark"></span>
+    </div>
+
+    <div
+      *ngIf="loadingState === 'error'"
+      class="status-circle error-circle">
+      <span class="crossmark"></span>
+    </div>
+
+    <h3>{{ loadingMessage }}</h3>
+
+  </div>
+</div>

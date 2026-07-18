@@ -1,0 +1,133 @@
+<div class="cycle-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+
+  <h2>Assessment Cycle</h2>
+
+  <div class="form-card">
+    <div class="form-group top">
+      <label>Cycle Year</label>
+
+      <select [(ngModel)]="form.cycleYear" (change)="onYearChange()">
+        <option [ngValue]="null">Select Year</option>
+
+        <option
+          *ngFor="let config of cycleConfigurations"
+          [ngValue]="config.evaluationYear"
+        >
+          {{ config.evaluationYear }} - {{ config.evaluationYear + 1 }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Cycle</label>
+
+      <select
+        [(ngModel)]="form.quarter"
+        (change)="updateQuarterDates()"
+        [disabled]="!form.cycleYear"
+      >
+        <option [ngValue]="null">Select Cycle</option>
+
+        <option *ngFor="let cycle of cycleOptions" [ngValue]="cycle">
+          Cycle {{ cycle }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Start Date</label>
+
+        <input type="date" [(ngModel)]="form.startDate" />
+      </div>
+
+      <div class="form-group">
+        <label>End Date</label>
+
+        <input type="date" [(ngModel)]="form.endDate" />
+      </div>
+
+      <button class="save-btn" (click)="save()">
+        {{ isEditMode ? "Update Cycle" : "Create Cycle" }}
+      </button>
+    </div>
+
+    <div class="table-card" *ngIf="cycles.length > 0">
+      <h3>Assessment Cycles</h3>
+
+      <table class="cycle-table">
+        <thead>
+          <tr>
+            <th>Year</th>
+            <th>Cycle</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Delete</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngIf="cycles.length === 0">
+            <td colspan="6" class="empty">No assessment cycles found.</td>
+          </tr>
+          <tr
+            *ngFor="let cycle of cycles"
+            class="editable-row"
+            (click)="editCycle(cycle)"
+          >
+            <td>{{ cycle.cycleYear }} - {{ cycle.cycleYear + 1 }}</td>
+
+            <td>Cycle {{ cycle.quarter }}</td>
+
+            <td>
+              {{ cycle.startDate | date: "dd/MM/yyyy" }}
+            </td>
+
+            <td>
+              {{ cycle.endDate | date: "dd/MM/yyyy" }}
+            </td>
+
+            <td>
+              <span class="active-badge" [class.inactive]="!cycle.isActive">
+                {{ cycle.isActive ? "Active" : "Inactive" }}
+              </span>
+            </td>
+
+            <td>
+              <button
+                class="delete-btn"
+                (click)="openDeleteModal(cycle.id); $event.stopPropagation()"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showDeleteModal">
+  <div class="submit-modal">
+    <h3>Delete Assessment Cycle</h3>
+
+    <p>
+      Are you sure you want to delete this cycle?
+      <br />
+      This action cannot be undone.
+    </p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeDeleteModal()">Cancel</button>
+
+      <button class="delete-confirm-btn" (click)="confirmDeleteCycle()">
+        Delete
+      </button>
+    </div>
+  </div>
+</div>

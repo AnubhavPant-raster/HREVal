@@ -1,68 +1,842 @@
 <div class="app-container">
-  <div class="sidebar">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="sidebar" [class.sidebar-open]="!isSidebarCollapsed">
     <div class="brand">
-      <div class="logo-icon"></div>
-      <span>PMS 1.0</span>
+      <div class="logo-icon">
+        <img src="assets/images/Raster-Images-Private-Limited.svg" alt="" />
+      </div>
+      <!-- <span>PMS 1.0</span> -->
     </div>
 
-    <div class="menu">
-      
+    <div class="menu" *ngIf="role === 'EMPLOYEE'">
       <button
-        *ngIf="role === 'employee' || role === 'supervisor'"
-        [routerLink]="
-          role === 'employee' ? '/dashboard/employee' : '/dashboard/supervisor'
+        class="menu-btn"
+        routerLink="/dashboard/employee"
+        *ngIf="
+          !workflow.hasAnyAction(['FILL_SELF_REVIEW', 'SUBMIT_SELF_REVIEW'])
         "
+        (click)="closeSidebarOnMobile()"
       >
         Dashboard
       </button>
-  
-      <button *ngIf="role === 'employee' || role === 'supervisor'"
-        [routerLink]="
-          role === 'employee' ? '/dashboard/employee/employee-assessment' : '/dashboard/supervisor/supervisor-assessment'
-        ">
-        Assessment
+
+      <button
+        class="menu-btn"
+        *ngIf="
+          workflow.hasAnyAction(['FILL_SELF_REVIEW', 'SUBMIT_SELF_REVIEW'])
+        "
+        routerLink="/dashboard/employee/self-evaluation"
+        (click)="closeSidebarOnMobile()"
+      >
+        Self Evaluation
       </button>
 
-      <button class="logout" (click)="logout()">Logout</button>
-    </div>
-  </div>
+      <button
+        class="menu-btn dropdown-btn"
+        *ngIf="workflow.hasAction('CREATE_KRA')"
+        (click)="toggleEmployeeMenu()"
+      >
+        <span class="arrow" [class.rotate]="showEmployeeMenu">▶</span>KRA/KPI
+      </button>
 
-  <div class="main">
-    <div class="topbar">
-      <div class="profile" (click)="openProfileModal()">
-        <img src="assets/images/avatar.png" />
-        <span>Anubhav Pant</span>
+      <div class="submenu" [class.open]="showEmployeeMenu">
+        <button
+          class="menu-btn"
+          *ngIf="workflow.hasAction('CREATE_KRA')"
+          routerLink="/dashboard/employee/add-kra"
+          (click)="closeSidebarOnMobile()"
+        >
+          Add KRA
+        </button>
+
+        <button
+          class="menu-btn"
+          *ngIf="workflow.hasAction('ADD_KPI')"
+          routerLink="/dashboard/employee/add-kpi"
+          (click)="closeSidebarOnMobile()"
+        >
+          Add KPI
+        </button>
       </div>
     </div>
 
-    <router-outlet></router-outlet>
+    <div class="menu" *ngIf="role === 'SUPERVISOR'">
+      <button class="menu-btn dropdown-btn" (click)="toggleSupervisorMenu()">
+        <span class="arrow" [class.rotate]="showSupervisorMenu">▶</span
+        >Dashboard
+      </button>
+      <div class="submenu" [class.open]="showSupervisorMenu">
+        <!-- <button
+          class="menu-btn dropdown-btn"
+          [routerLink]="'/dashboard/supervisor/supervisor-overview'"
+        >
+          Overview
+        </button> -->
+        <button
+          class="menu-btn dropdown-btn"
+          [routerLink]="'/dashboard/supervisor/review-list'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Employee KRA/KPI
+        </button>
+
+        <button
+          class="menu-btn"
+          [routerLink]="'/dashboard/supervisor/supervisor-evaluation'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Evaluation
+        </button>
+      </div>
+    </div>
+
+    <div class="menu" *ngIf="role === 'SERVICE'">
+      <button class="menu-btn dropdown-btn" (click)="toggleServiceMenu()">
+        <span class="arrow" [class.rotate]="showServiceMenu">▶</span>Service
+      </button>
+      <div class="submenu" [class.open]="showServiceMenu">
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/service/department'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Department
+        </button>
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/service/designation'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Designation
+        </button>
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/service/service-dashboard'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Add Employee
+        </button>
+      </div>
+    </div>
+
+    <div class="menu" *ngIf="role === 'HR'">
+      <button class="menu-btn dropdown-btn" (click)="toggleHrMenu()">
+        <span class="arrow" [class.rotate]="showHrMenu">▶</span>Dashboard
+      </button>
+
+      <div class="submenu" [class.open]="showHrMenu">
+        <button
+          class="submenu-btn"
+          routerLink="/dashboard/hr/overview"
+          (click)="closeSidebarOnMobile()"
+        >
+          Overview
+        </button>
+
+        <button
+          class="submenu-btn"
+          routerLink="/dashboard/hr/review-progress"
+          (click)="closeSidebarOnMobile()"
+        >
+          Review Progress
+        </button>
+      </div>
+
+      <button class="menu-btn dropdown-btn" (click)="toggleEmpMenu()">
+        <span class="arrow" [class.rotate]="showEmpMenu">▶</span>Employee
+        Management
+      </button>
+      <div class="submenu" [class.open]="showEmpMenu">
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/employee/employee-profile'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Employee Profiles
+        </button>
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/employee/add-employee'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Add Employee
+        </button>
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/employee/employee-compensation'"
+        >
+          Employee Compensation
+        </button>
+      </div>
+
+      <button class="menu-btn dropdown-btn" (click)="toggleOrgMenu()">
+        <span class="arrow" [class.rotate]="showOrgMenu">▶</span>Organisation
+        Management
+      </button>
+      <div class="submenu" [class.open]="showOrgMenu">
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/organisation-management/department'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Department
+        </button>
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/organisation-management/designation'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Designation
+        </button>
+        <button
+          class="submenu-btn"
+          [routerLink]="
+            '/dashboard/hr/organisation-management/supervisor-mapping'
+          "
+          (click)="closeSidebarOnMobile()"
+        >
+          Supervisor Mapping
+        </button>
+        <button
+          class="submenu-btn"
+          [routerLink]="
+            '/dashboard/hr/organisation-management/organisation-hierarchy'
+          "
+          (click)="closeSidebarOnMobile()"
+        >
+          Organisation Heirarchy
+        </button>
+      </div>
+
+      <!-- <button
+        class="menu-btn dropdown-btn"
+        [routerLink]="'/dashboard/hr/performance-management'"
+      >
+        Performance Management
+      </button> -->
+
+      <button class="menu-btn dropdown-btn" (click)="toggleEvalMenu()">
+        <span class="arrow" [class.rotate]="showEvalMenu">▶</span>Review and
+        Evaluation
+      </button>
+      <div class="submenu" [class.open]="showEvalMenu">
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/review-and-evaluation/quarterly-review'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Quarterly Review
+        </button>
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/review-and-evaluation/final-evaluation'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Yearly Review
+        </button>
+        <!-- <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/review-and-evaluation/reports'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Reports
+        </button> -->
+      </div>
+      <button class="menu-btn dropdown-btn" (click)="toggleReportMenu()">
+        <span class="arrow" [class.rotate]="showReportMenu">▶</span>Reports
+      </button>
+      <div class="submenu" [class.open]="showReportMenu">
+        <button
+          class="submenu-btn"
+          routerLink="/dashboard/hr/reports/kra-kpi"
+          (click)="closeSidebarOnMobile()"
+        >
+          KRA/KPI
+        </button>
+
+        <button
+          class="submenu-btn"
+          routerLink="/dashboard/hr/reports/evaluation"
+          (click)="closeSidebarOnMobile()"
+        >
+          Evaluation
+        </button>
+
+        <button
+          class="submenu-btn"
+          routerLink="/dashboard/hr/reports/quarterly-yearly-review"
+          (click)="closeSidebarOnMobile()"
+        >
+          Quarterly/Yearly Reports
+        </button>
+      </div>
+      <button class="menu-btn dropdown-btn" (click)="toggleNoticeMenu()">
+        <span class="arrow" [class.rotate]="showNoticeMenu">▶</span
+        >Notifications
+      </button>
+      <div class="submenu" [class.open]="showNoticeMenu">
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/notifications/announcement'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Send Announcement
+        </button>
+      </div>
+
+      <button class="menu-btn dropdown-btn" (click)="toggleLogMenu()">
+        <span class="arrow" [class.rotate]="showLogMenu">▶</span>Audit Logs
+      </button>
+      <div class="submenu" [class.open]="showLogMenu">
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/audit-logs/notification-logs'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Notification Logs
+        </button>
+      </div>
+      <div class="submenu" [class.open]="showLogMenu">
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/audit-logs/user-activity-logs'"
+          (click)="closeSidebarOnMobile()"
+        >
+          User Activity Logs
+        </button>
+      </div>
+      <button class="menu-btn dropdown-btn" (click)="toggleConfigMenu()">
+        <span class="arrow" [class.rotate]="showConfigMenu">▶</span
+        >Configuration
+      </button>
+      <div class="submenu" [class.open]="showConfigMenu">
+        <!-- <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/configuration/assessment-cycle'"
+        >
+          Assessment Cycles
+        </button> -->
+
+        <button class="submenu-btn dropdown-btn" (click)="toggleCycleMenu()">
+          <span class="arrow" [class.rotate]="showCycleMenu">▶</span>Assessment
+          Cycles
+        </button>
+        <div class="submenu" [class.open]="showCycleMenu">
+          <button
+            class="submenu-btn"
+            routerLink="/dashboard/hr/configuration/assessment-cycle/cycle-config"
+            (click)="closeSidebarOnMobile()"
+          >
+            Assessment Cycle Config
+          </button>
+
+          <button
+            class="submenu-btn"
+            routerLink="/dashboard/hr/configuration/assessment-cycle/create-cycle"
+            (click)="closeSidebarOnMobile()"
+          >
+            Create Cycle
+          </button>
+
+          <button
+            class="submenu-btn"
+            routerLink="/dashboard/hr/configuration/assessment-cycle/assessment-cycle-overview"
+            (click)="closeSidebarOnMobile()"
+          >
+            Assessment Cycle Overview
+          </button>
+
+          <button
+            class="submenu-btn"
+            routerLink="/dashboard/hr/configuration/assessment-cycle/group-cycles"
+            (click)="closeSidebarOnMobile()"
+          >
+            Group Cycles
+          </button>
+        </div>
+
+        <button class="submenu-btn dropdown-btn" (click)="toggleTemplateMenu()">
+          <span class="arrow" [class.rotate]="showTemplateMenu">▶</span>Template
+        </button>
+        <div class="submenu" [class.open]="showTemplateMenu">
+          <button
+            class="submenu-btn"
+            routerLink="/dashboard/hr/configuration/template/template-kra"
+            (click)="closeSidebarOnMobile()"
+          >
+            Template KRA
+          </button>
+
+          <button
+            class="submenu-btn"
+            routerLink="/dashboard/hr/configuration/template/template-kpi"
+            (click)="closeSidebarOnMobile()"
+          >
+            Template KPI
+          </button>
+
+          <button
+            class="submenu-btn dropdown-btn"
+            (click)="toggleApproveMenu()"
+          >
+            <span class="arrow" [class.rotate]="showApproveMenu">▶</span>Approve
+          </button>
+
+          <div class="submenu" [class.open]="showApproveMenu">
+            <button
+              class="submenu-btn"
+              routerLink="/dashboard/hr/configuration/template/approve/approve-kra"
+              (click)="closeSidebarOnMobile()"
+            >
+              Approve KRA
+            </button>
+            <button
+              class="submenu-btn"
+              routerLink="/dashboard/hr/configuration/template/approve/approve-kpi"
+              (click)="closeSidebarOnMobile()"
+            >
+              Approve KPI
+            </button>
+          </div>
+        </div>
+
+        <button class="submenu-btn dropdown-btn" (click)="toggleMasterMenu()">
+          <span class="arrow" [class.rotate]="showMasterMenu">▶</span>Master
+          Template
+        </button>
+        <div class="submenu" [class.open]="showMasterMenu">
+          <button
+            class="submenu-btn"
+            [routerLink]="'/dashboard/hr/configuration/master-template'"
+            (click)="closeSidebarOnMobile()"
+          >
+            Template
+          </button>
+        </div>
+
+        <button class="submenu-btn dropdown-btn" (click)="toggleMandateMenu()">
+          <span class="arrow" [class.rotate]="showMandateMenu">▶</span>Mandatory
+          KRA/KPI
+        </button>
+        <div class="submenu" [class.open]="showMandateMenu">
+          <button
+            class="submenu-btn"
+            routerLink="/dashboard/hr/configuration/mandatory/mandatory-kra"
+            (click)="closeSidebarOnMobile()"
+          >
+            Mandatory KRA
+          </button>
+
+          <button
+            class="submenu-btn"
+            routerLink="/dashboard/hr/configuration/mandatory/mandatory-kpi"
+            (click)="closeSidebarOnMobile()"
+          >
+            Mandatory KPI
+          </button>
+        </div>
+
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/configuration/pay-grade'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Pay grade
+        </button>
+
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/configuration/rating-scales'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Rating Scales
+        </button>
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/configuration/delta-threshold'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Delta Threshold
+        </button>
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/hr/configuration/escalation-rule'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Escalation Rule
+        </button>
+        <button
+          class="submenu-btn dropdown-btn"
+          (click)="togglePermissionMenu()"
+        >
+          <span class="arrow" [class.rotate]="showPermissionMenu">▶</span>Users
+        </button>
+        <div class="submenu" [class.open]="showPermissionMenu">
+          <button
+            class="submenu-btn"
+            routerLink="/dashboard/hr/configuration/role-permissions/user-group"
+            (click)="closeSidebarOnMobile()"
+          >
+            User Group
+          </button>
+
+          <button
+            class="submenu-btn"
+            routerLink="/dashboard/hr/configuration/role-permissions/permissions"
+            (click)="closeSidebarOnMobile()"
+          >
+            Permissions
+          </button>
+
+          <button
+            class="submenu-btn"
+            routerLink="/dashboard/hr/configuration/role-permissions/mapping"
+            (click)="closeSidebarOnMobile()"
+          >
+            Mapping
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu" *ngIf="role === 'DIRECTOR'">
+      <button class="menu-btn dropdown-btn" (click)="toggleDirectorMenu()">
+        <span class="arrow" [class.rotate]="showDirectorMenu">▶</span>Dashboard
+      </button>
+
+      <div class="submenu" [class.open]="showDirectorMenu">
+        <button
+          class="submenu-btn"
+          routerLink="/dashboard/director/overview"
+          (click)="closeSidebarOnMobile()"
+        >
+          Overview
+        </button>
+
+        <button
+          class="submenu-btn"
+          routerLink="/dashboard/director/quarterly-review"
+          (click)="closeSidebarOnMobile()"
+        >
+          Quarterly-review
+        </button>
+
+        <button
+          class="submenu-btn"
+          routerLink="/dashboard/director/yearly-review"
+          (click)="closeSidebarOnMobile()"
+        >
+          Yearly-review
+        </button>
+
+        <button
+          class="submenu-btn"
+          routerLink="/dashboard/director/reopen-request"
+          (click)="closeSidebarOnMobile()"
+        >
+          Reopen Request
+        </button>
+      </div>
+    </div>
+
+    <button class="menu-btn logout" (click)="logout()">Logout</button>
+  </div>
+
+  <div
+    class="sidebar-overlay"
+    *ngIf="!isSidebarCollapsed"
+    (click)="toggleSidebar()"
+  ></div>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="hamburger-btn" (click)="toggleSidebar()">☰</button>
+      <div class="topbar-left">
+        <div class="project-title">
+          <span class="project-main">PMS</span>
+          <span class="project-sub">Performance Management System</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div
+          mat-icon-button
+          class="notification-wrapper"
+          (click)="toggleNotificationPanel()"
+        >
+          <mat-icon>notifications</mat-icon>
+
+          <span class="notification-badge" *ngIf="unreadCount > 0">
+            {{ unreadCount }}
+          </span>
+        </div>
+        <div class="profile" (click)="openProfileModal()">
+          <img src="assets/images/favicon.ico" alt="profile" />
+          <span
+            >{{ loggedInUser?.firstName }} {{ loggedInUser?.lastName }}</span
+          >
+        </div>
+        <button
+          mat-icon-button
+          class="logout-icon-btn"
+          (click)="openLogoutModal()"
+        >
+          <mat-icon>power_settings_new</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+      <app-assessment *ngIf="showEvaluation"></app-assessment>
+
+      <router-outlet *ngIf="!showEvaluation"></router-outlet>
+    </div>
+  </div>
+</div>
+
+<div
+  class="notification-overlay"
+  *ngIf="showNotificationPanel"
+  (click)="closeNotificationPanel()"
+>
+  <div class="notification-panel" (click)="$event.stopPropagation()">
+    <div class="notification-header">
+      <h3>Notifications</h3>
+
+      <div class="notification-toolbar">
+        <div class="notification-pagination-top">
+          <button
+            class="page-btn"
+            (click)="previousPage()"
+            [disabled]="currentPage === 0"
+          >
+            ◀
+          </button>
+
+          <span class="page-label"> Page {{ currentPage + 1 }} </span>
+
+          <button
+            class="page-btn"
+            (click)="nextPage()"
+            [disabled]="notifications.length < pageSize"
+          >
+            ▶
+          </button>
+        </div>
+
+        <div class="notification-actions">
+          <div class="notification-page-size">
+            <label>Show</label>
+
+            <select [(ngModel)]="pageSize" (change)="changePageSize()">
+              <option *ngFor="let size of pageSizeOptions" [value]="size">
+                {{ size }}
+              </option>
+            </select>
+          </div>
+
+          <button
+            class="mark-read-btn"
+            *ngIf="notifications.length > 0"
+            (click)="markAllNotificationsAsRead(); $event.stopPropagation()"
+          >
+            Mark all as read
+          </button>
+
+          <span class="close-btn" (click)="closeNotificationPanel()"> ✕ </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="notification-list">
+      <div
+        *ngFor="let notification of notifications"
+        class="notification-item"
+        [class.unread]="!notification.isRead"
+        [class.read]="notification.isRead"
+        (click)="openNotification(notification)"
+      >
+        <div class="notification-avatar">
+          <mat-icon>notifications</mat-icon>
+        </div>
+
+        <div class="notification-content">
+          <div class="notification-title-row">
+            <span class="notification-title">
+              {{ notification.title }}
+            </span>
+
+            <span class="unread-dot" *ngIf="!notification.isRead"></span>
+          </div>
+
+          <div class="notification-message">
+            {{ notification.message }}
+          </div>
+
+          <div class="notification-time">
+            {{ notification.createdAt | date: "dd MMM, hh:mm a" }}
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-notification" *ngIf="notifications.length === 0">
+        No notifications yet
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showPasswordModal">
+  <div class="modal-box password-modal">
+    <div class="modal-header">
+      <h3>Reset Password</h3>
+
+      <span class="close-btn" (click)="closePasswordModal()"> ✕ </span>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Old Password</label>
+
+        <input
+          type="password"
+          [(ngModel)]="oldPassword"
+          placeholder="Enter old password"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>New Password</label>
+
+        <input
+          type="password"
+          [(ngModel)]="newPassword"
+          placeholder="Enter new password"
+        />
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="secondary-btn" (click)="closePasswordModal()">
+        Cancel
+      </button>
+
+      <button class="primary-btn" (click)="resetPassword()">
+        Update Password
+      </button>
+    </div>
   </div>
 </div>
 
 <div class="modal-overlay" *ngIf="showProfileModal">
   <div class="modal-box profile-modal">
     <div class="modal-header">
-      <h3>Employee Profile</h3>
-      <span class="close-btn" (click)="closeProfileModal()">✕</span>
+      <h3>User Profile</h3>
+
+      <span class="close-btn" (click)="closeProfileModal()"> ✕ </span>
     </div>
 
     <div class="profile-content">
       <div class="profile-avatar">
-        <img src="assets/images/avatar.png" />
+        <img
+          [src]="profileImagePreview || 'assets/images/favicon.ico'"
+          alt="profile"
+        />
+
+        <input
+          #profileFileInput
+          type="file"
+          accept="image/*"
+          hidden
+          (change)="onProfileImageSelected($event)"
+        />
+
+        <button
+          class="avatar-edit-btn"
+          type="button"
+          (click)="profileFileInput.click()"
+        >
+          <mat-icon>photo_camera</mat-icon>
+        </button>
       </div>
 
       <div class="profile-info">
-        <p><strong>Name:</strong> Anubhav Pant</p>
-        <p><strong>Employee ID:</strong> EMP-2024-101</p>
-        <p><strong>Department:</strong> Engineering</p>
-        <p><strong>Email:</strong> anubhav@company.com</p>
-        <p><strong>Role:</strong> Employee</p>
-        <p><strong>Join Date:</strong> Aug 1, 2024</p>
+        <div class="info-item">
+          <label>First Name</label>
+          <span>{{ loggedInUser?.firstName || "-" }}</span>
+        </div>
+
+        <div class="info-item">
+          <label>Last Name</label>
+          <span>{{ loggedInUser?.lastName || "-" }}</span>
+        </div>
+
+        <div class="info-item">
+          <label>Email</label>
+          <span>{{ loggedInUser?.email || "-" }}</span>
+        </div>
+
+        <div class="info-item">
+          <label>Joining Date</label>
+          <span>
+            {{
+              loggedInUser.joiningDate
+                ? (loggedInUser.joiningDate | date: "dd-MM-yyyy")
+                : "-"
+            }}
+          </span>
+        </div>
+
+        <div class="info-item">
+          <label>Role</label>
+          <span>{{ loggedInUser?.role || "-" }}</span>
+        </div>
+
+        <div class="info-item">
+          <label>Department</label>
+          <span>{{ loggedInUser?.department || "-" }}</span>
+        </div>
+
+        <div class="info-item">
+          <label>Designation</label>
+          <span>{{ loggedInUser?.designation || "-" }}</span>
+        </div>
+
+        <div class="info-item">
+          <label>Phone</label>
+          <span>{{ loggedInUser?.phone || "-" }}</span>
+        </div>
       </div>
     </div>
 
+    <div class="profile-actions">
+      <button class="primary-btn reset" (click)="openPasswordModal()">
+        Reset Password
+      </button>
+    </div>
+  </div>
+</div>
+
+<div
+  class="logout-modal-overlay"
+  *ngIf="showLogoutModal"
+  (click)="closeLogoutModal()"
+>
+  <div class="logout-modal" (click)="$event.stopPropagation()">
+    <div class="logout-icon">
+      <mat-icon>power_settings_new</mat-icon>
+    </div>
+
+    <h3>Logout</h3>
+
+    <p>Are you sure you want to logout from PMS?</p>
+
     <div class="modal-actions">
-      <button class="primary-btn" (click)="closeProfileModal()">Close</button>
+      <button class="cancel-btn" (click)="closeLogoutModal()">Cancel</button>
+
+      <button class="logout-btn" (click)="logout()">Logout</button>
     </div>
   </div>
 </div>

@@ -1,0 +1,21 @@
+<h2 class="page-title">Employee Review</h2>
+
+<div class="employee-grid">
+  <div
+    class="employee-card"
+    *ngFor="let emp of employees"
+    (click)="openReview(emp)"
+  >
+    <h3>{{ emp.firstName }} {{ emp.lastName }}</h3>
+
+    <p>{{ emp.designation }}</p>
+
+    <p>{{ emp.department }}</p>
+
+    <button class="review-btn">Review KRA / KPI</button>
+  </div>
+</div>
+
+<div *ngIf="employees.length === 0" class="empty">
+  No employees awaiting review.
+</div>

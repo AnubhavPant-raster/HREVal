@@ -1,0 +1,194 @@
+<div class="add-employee-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="card">
+    <h2>Add New Employee</h2>
+
+    <form (ngSubmit)="addEmployee()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>First Name</label>
+          <input
+            type="text"
+            [(ngModel)]="employee.firstName"
+            (ngModelChange)="employee.firstName = capitalize($event)"
+            name="firstName"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Last Name</label>
+          <input
+            type="text"
+            [(ngModel)]="employee.lastName"
+            (ngModelChange)="employee.lastName = capitalize($event)"
+            name="lastName"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>User Name</label>
+          <input
+            type="text"
+            [(ngModel)]="employee.username"
+            name="username"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input
+            type="email"
+            [(ngModel)]="employee.email"
+            name="email"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" [(ngModel)]="employee.phone" name="phone" />
+        </div>
+
+        <div class="form-group">
+          <label>Employee ID</label>
+          <input
+            type="text"
+            [(ngModel)]="employee.employeeId"
+            name="employeeId"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Joining Date</label>
+          <input type="date" [(ngModel)]="employee.joinDate" name="joinDate" />
+        </div>
+
+        <div class="form-group">
+          <label>Department</label>
+
+          <select [(ngModel)]="employee.departmentId" name="departmentId">
+            <option [ngValue]="null">Select Department</option>
+
+            <option *ngFor="let dept of departments" [ngValue]="dept.id">
+              {{ dept.departmentName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Designation</label>
+
+          <select [(ngModel)]="employee.designationId" name="designationId">
+            <option [ngValue]="null">Select Designation</option>
+
+            <option *ngFor="let d of designations" [ngValue]="d.id">
+              {{ d.roleName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Role</label>
+
+          <select [(ngModel)]="employee.role" name="userGroupId">
+            <option [ngValue]="null">Select Role</option>
+
+            <option *ngFor="let g of userRoles" [ngValue]="g.groupName">
+              {{ g.groupName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Login Type</label>
+
+          <select [(ngModel)]="employee.loginType" name="loginType">
+            <option [ngValue]="null">Select Login Type</option>
+
+            <option *ngFor="let type of loginTypes" [ngValue]="type">
+              {{ type }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Supervisor</label>
+
+          <select [(ngModel)]="employee.supervisorId" name="supervisorId">
+            <option [ngValue]="null">Select Supervisor</option>
+
+            <option *ngFor="let s of supervisors" [ngValue]="s.id">
+              {{ s.firstName }} {{ s.lastName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>User Group</label>
+
+          <select [(ngModel)]="employee.userGroupId" name="userGroupId">
+            <option [ngValue]="null">Select User Group</option>
+
+            <option *ngFor="let g of userGroups" [ngValue]="g.id">
+              {{ g.groupName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input
+            type="password"
+            [(ngModel)]="employee.password"
+            name="password"
+          />
+        </div>
+
+        <div class="form-group full-width">
+          <label>Preference</label>
+
+          <div class="checkbox-group">
+            <label class="checkbox-item">
+              <input
+                type="checkbox"
+                [(ngModel)]="employee.preferences.email"
+                name="prefEmail"
+              />
+              Email
+            </label>
+
+            <label class="checkbox-item">
+              <input
+                type="checkbox"
+                [(ngModel)]="employee.preferences.inApp"
+                name="prefInApp"
+              />
+              In-App
+            </label>
+
+            <label class="checkbox-item">
+              <input
+                type="checkbox"
+                [(ngModel)]="employee.preferences.reminder"
+                name="prefInApp"
+              />
+              Reminder
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-save">Add Employee</button>
+        <button type="button" class="btn-cancel" (click)="reset()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

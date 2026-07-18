@@ -1,0 +1,87 @@
+<div class="mapping-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="header">
+    <h2>User Mapping</h2>
+
+    <button mat-icon-button (click)="saveGroupPermissions()">
+      <mat-icon>save</mat-icon>
+    </button>
+
+    <button mat-icon-button (click)="deleteGroupPermissions()" [disabled]="!selectedGroupId">
+      <mat-icon>delete</mat-icon>
+    </button>
+  </div>
+
+  <div class="table-grid">
+    <div class="table-box">
+      <h4>User Groups</h4>
+
+      <table>
+        
+        <tbody>
+          <tr
+            *ngFor="let group of userGroups; let i = index"
+            [class.active]="selectedGroupIndex === i"
+            (click)="selectGroup(group, i)"
+          >
+            <td>{{ group.groupName }}</td>
+          </tr>
+
+          <tr *ngIf="userGroups.length === 0">
+            <td colspan="2" class="empty">No groups found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+
+    <div class="table-box">
+      <h4>Permissions</h4>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Permission</th>
+            <th>Allow</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let p of permissions; let i = index">
+            <td>{{ p.code }}</td>
+
+            <td>
+              <input type="checkbox" [(ngModel)]="p.allowed" (change)="onPermissionToggle(p)" />
+            </td>
+          </tr>
+
+          <tr *ngIf="permissions.length === 0">
+            <td colspan="3" class="empty">No permissions found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-box">
+      <h4>Users</h4>
+
+      <table>
+        <thead>
+          <tr></tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let user of users; let i = index">
+            <td>{{ user.firstName }} {{ user.lastName }}</td>
+          </tr>
+
+          <tr *ngIf="users.length === 0">
+            <td colspan="2" class="empty">No users found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

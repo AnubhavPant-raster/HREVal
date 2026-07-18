@@ -1,0 +1,167 @@
+<div class="approve-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="approve-card">
+    <div class="filter-bar">
+      <h2>Pending KPI Approval</h2>
+
+      <button
+        class="approve-all-btn"
+        *ngIf="filteredKpis.length > 0"
+        (click)="openApproveAllModal()"
+      >
+        Approve All
+      </button>
+
+      <button
+        class="reject-all-btn"
+        *ngIf="filteredKpis.length > 0"
+        (click)="openRejectAllModal()"
+      >
+        Reject All
+      </button>
+    </div>
+
+    <div *ngIf="loading" class="empty-state">Loading pending KPIs...</div>
+
+    <div *ngIf="!loading && pendingKpis.length === 0" class="empty-state">
+      No KPIs pending review
+    </div>
+
+    <table class="kpi-table" *ngIf="!loading && filteredKpis.length > 0">
+      <thead>
+        <tr>
+          <th>Employee Name</th>
+          <th>KPI Name</th>
+          <th>KPI Reason</th>
+          <th>Weightage</th>
+          <th>Approve</th>
+          <th>Reject</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let kpi of filteredKpis">
+          <td>{{ kpi.employeeName }}</td>
+
+          <td>{{ kpi.kpi }}</td>
+
+          <td>{{kpi.customEntryReason}}</td>
+
+          <td>{{ kpi.weightage }}</td>
+
+          <td>
+            <button class="approve-btn" (click)="approveKpi(kpi)">
+              Approve
+            </button>
+          </td>
+
+          <td>
+            <button class="reject-btn" (click)="rejectKpi(kpi)">Reject</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showRejectModal">
+  <div class="reject-modal">
+    <div class="modal-header">
+      <h3>Reject KPI</h3>
+
+      <span class="close-btn" (click)="closeRejectModal()"> ✕ </span>
+    </div>
+
+    <div class="modal-body">
+      <label>Rejection Comment</label>
+
+      <textarea
+        [(ngModel)]="rejectComment"
+        rows="5"
+        placeholder="Enter rejection reason..."
+      >
+      </textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeRejectModal()">Cancel</button>
+
+      <button class="reject-confirm-btn" (click)="confirmReject()">
+        Reject KPI
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showApproveModal">
+  <div class="submit-modal">
+    <div class="success-icon">✓</div>
+
+    <h3>Approve KPI</h3>
+
+    <p>
+      Are you sure you want to approve
+      <strong>{{ selectedKpiForApproval?.kpi }}</strong
+      >?
+    </p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeApproveModal()">Cancel</button>
+
+      <button class="approve-btn-modal" (click)="confirmApproveKpi()">
+        Approve
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showApproveAllModal">
+  <div class="submit-modal">
+    <div class="success-icon">✓</div>
+
+    <h3>Approve All KPIs</h3>
+
+    <p>Are you sure you want to approve all pending KPIs?</p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeApproveAllModal()">
+        Cancel
+      </button>
+
+      <button class="approve-btn-modal" (click)="confirmApproveAll()">
+        Approve All
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showRejectAllModal">
+  <div class="reject-modal">
+    <div class="modal-header">
+      <h3>Reject All KPIs</h3>
+
+      <span class="close-btn" (click)="closeRejectAllModal()"> ✕ </span>
+    </div>
+
+    <div class="modal-body">
+      <label>Rejection Comment</label>
+
+      <textarea
+        [(ngModel)]="rejectComment"
+        rows="5"
+        placeholder="Enter rejection reason..."
+      >
+      </textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeRejectAllModal()">Cancel</button>
+
+      <button class="reject-confirm-btn" (click)="confirmRejectAll()">
+        Reject All
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,136 @@
+<div class="escalation-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="escalation-card">
+    <h2>Escalation Rules</h2>
+
+    <div class="rule-form">
+      <select [(ngModel)]="workflowStage">
+        <option value="">Select Workflow Stage</option>
+
+        <option *ngFor="let stage of workflowStages" [value]="stage">
+          {{ formatLabel(stage) }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="reminderDays">
+        <option [ngValue]="null">Reminder Days</option>
+
+        <option *ngFor="let day of days" [value]="day">
+          {{ day }} Day{{ day > 1 ? "s" : "" }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="escalationDays">
+        <option [ngValue]="null">Escalation Days</option>
+
+        <option *ngFor="let day of days" [value]="day">
+          {{ day }} Day{{ day > 1 ? "s" : "" }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="escalationRole">
+        <option value="">Escalate To Role</option>
+
+        <option *ngFor="let role of roles" [value]="role">
+          {{ role }}
+        </option>
+      </select>
+
+      <button (click)="saveRule()">Save Rule</button>
+    </div>
+
+    <div *ngIf="loading" class="empty-state">Loading escalation rules...</div>
+
+    <div class="rules-list" *ngIf="!loading && rules.length > 0">
+      <div class="list-header">
+        <span>Workflow Stage</span>
+        <span>Reminder</span>
+        <span>Escalation</span>
+        <span>Escalate To</span>
+        <span>Status</span>
+        <span>Actions</span>
+      </div>
+
+      <div class="rule-row" *ngFor="let rule of rules">
+        <span>{{ formatLabel(rule.workflowStage) }}</span>
+        <span>{{ rule.reminderAfterDays }} Days</span>
+        <span>{{ rule.escalationAfterDays }} Days</span>
+        <span>{{ rule.escalationToRole }}</span>
+
+        <span>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [checked]="rule.isActive"
+              (change)="toggleRuleStatus(rule)"
+            />
+            <span class="slider"></span>
+          </label>
+        </span>
+
+        <span>
+          <button class="edit-btn" (click)="openEditModal(rule)">Edit</button>
+        </span>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && rules.length === 0">
+      No escalation rules created
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showEditModal">
+  <div class="modal-box">
+    <h3>Update Escalation Rule</h3>
+
+    <select [(ngModel)]="editRule.workflowStage">
+      <option *ngFor="let stage of workflowStages" [value]="stage">
+        {{ formatLabel(stage) }}
+      </option>
+    </select>
+
+    <select [(ngModel)]="editRule.reminderAfterDays">
+      <option *ngFor="let day of days" [value]="day">
+        {{ day }} Days
+      </option>
+    </select>
+
+    <select [(ngModel)]="editRule.escalationAfterDays">
+      <option *ngFor="let day of days" [value]="day">
+        {{ day }} Days
+      </option>
+    </select>
+
+    <select [(ngModel)]="editRule.escalationToRole">
+      <option *ngFor="let role of roles" [value]="role">
+        {{ role }}
+      </option>
+    </select>
+
+    <div class="modal-toggle">
+      <label>Active</label>
+
+      <label class="toggle-switch">
+        <input
+          type="checkbox"
+          [(ngModel)]="editRule.isActive"
+        />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="modal-actions">
+      <button (click)="updateRule()">Update</button>
+
+      <button
+        class="cancel-btn"
+        (click)="closeEditModal()"
+      >
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>

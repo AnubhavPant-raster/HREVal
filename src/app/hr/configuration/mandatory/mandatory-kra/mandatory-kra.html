@@ -1,0 +1,84 @@
+<div class="mandatory-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="mandatory-card">
+    <h2>Mandatory KRA Management</h2>
+
+    <div class="form-section">
+      <input
+        type="text"
+        [(ngModel)]="title"
+        placeholder="Enter Mandatory KRA Title"
+      />
+
+      <div class="active-checkbox">
+        <input type="checkbox" id="activeCheck" [(ngModel)]="isActive" />
+        <label for="activeCheck">Active</label>
+      </div>
+
+      <button (click)="saveMandatoryKra()">
+        {{ editingId ? "Update" : "Add" }}
+      </button>
+    </div>
+
+    <div *ngIf="loading" class="empty-state">Loading mandatory KRAs...</div>
+
+    <div *ngIf="!loading && mandatoryKras.length === 0" class="empty-state">
+      No mandatory KRAs found
+    </div>
+
+    <div class="kra-list" *ngIf="!loading && mandatoryKras.length > 0">
+      <div class="kra-list-header">
+        <div>KRA Title</div>
+        <div>Active</div>
+        <div>Action</div>
+      </div>
+
+      <div class="kra-item" *ngFor="let kra of mandatoryKras">
+        <div class="kra-title">
+          {{ kra.title }}
+        </div>
+
+        <div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [checked]="kra.isActive"
+              (change)="toggleActive(kra)"
+            />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="action-buttons">
+          <button class="edit-btn" (click)="editMandatoryKra(kra)">Edit</button>
+
+          <button class="delete-btn" (click)="openDeleteModal(kra.id)">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showDeleteModal">
+  <div class="submit-modal">
+    <div class="warning-icon">🗑️</div>
+
+    <h3>Delete Mandatory KRA</h3>
+
+    <p>
+      Are you sure you want to delete this Mandatory KRA?
+      <br />
+      This action cannot be undone.
+    </p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeDeleteModal()">Cancel</button>
+
+      <button class="delete-btn" (click)="confirmDeleteMandatoryKra()">
+        Delete
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,11 +1,11 @@
-<div class="login-wrapper">
+<!-- <div class="login-wrapper">
 
   <div class="login-card">
 
    
     <div class="login-header">
       <div class="logo">
-        <h2>Raster</h2>
+        <img src="assets/images/Raster-Images-Private-Limited.svg" alt="">
       </div>
     </div>
 
@@ -45,13 +45,65 @@
 
       </form>
 
-      <!-- <div class="signup">
-        Don’t have an account?
-        <span>Sign Up</span>
-      </div> -->
+  
 
     </div>
 
   </div>
 
+</div> -->
+
+<div class="login-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="login-left">
+    <div class="overlay">
+      <div class="company-info">
+        <img
+          src="assets/images/Raster-Images-Private-Limited.svg"
+          class="company-logo"
+        />
+
+        <h1>Performance Management System</h1>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-card">
+      <h2>Welcome Back 👋</h2>
+      <p class="subtitle">Sign in to continue</p>
+
+      <form [formGroup]="loginForm" (ngSubmit)="login()">
+        <div class="input-group">
+          <label>Name</label>
+
+          <input
+            type="text"
+            formControlName="username"
+            placeholder="Enter your name"
+          />
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+
+          <input
+            type="password"
+            formControlName="password"
+            placeholder="Enter your password"
+          />
+        </div>
+
+        <div class="forgot">
+          <a (click)="goToForgotPassword()">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="login-btn" [disabled]="loginForm.invalid">
+          Login
+        </button>
+      </form>
+    </div>
+  </div>
 </div>

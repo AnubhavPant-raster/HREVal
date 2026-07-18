@@ -1,0 +1,290 @@
+<div class="yearly-review-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="review-card">
+    <h2>Yearly Review</h2>
+
+    <div class="filter-bar">
+      <select [(ngModel)]="selectedEmployeeId">
+        <option [ngValue]="null">Select Employee</option>
+
+        <option *ngFor="let emp of employees" [ngValue]="emp.id">
+          {{ emp.firstName }} {{ emp.lastName }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="selectedYear">
+        <option *ngFor="let year of years" [ngValue]="year">
+          {{ year }}-{{ year + 1 }}
+        </option>
+      </select>
+
+      <button class="load-btn" (click)="loadYearlyReview()">Load Review</button>
+    </div>
+
+    <div class="section">
+      <h3>Quarter Summary</h3>
+
+      <table class="review-table">
+        <thead>
+          <tr>
+            <th>Quarter</th>
+            <th>Score</th>
+            <th>Rating</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let quarter of yearlyReview.quarters">
+            <td>Q{{ quarter.cycle }}</td>
+            <td>{{ quarter.score || "-" }}</td>
+            <td>{{ quarter.rating || "-" }}</td>
+          </tr>
+
+          <tr *ngIf="yearlyReview.quarters.length === 0">
+            <td colspan="3" class="empty-row">No quarterly data found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section salary-history-section">
+      <h3>Salary History</h3>
+      <!-- *ngIf="salaryHistory.length > 0" -->
+
+      <div class="salary-table-wrapper">
+        <table class="salary-table">
+          <tbody>
+            <tr>
+              <th>Year</th>
+
+              <ng-container *ngIf="salaryHistory.length > 0; else emptyYears">
+                <td *ngFor="let row of salaryHistory">
+                  <span *ngIf="!isEditingSalaryHistory">
+                    {{ row.year }}
+                  </span>
+
+                  <input
+                    *ngIf="isEditingSalaryHistory"
+                    type="number"
+                    [(ngModel)]="row.year"
+                  />
+                </td>
+              </ng-container>
+
+              <ng-template #emptyYears>
+                <td>No Data</td>
+              </ng-template>
+            </tr>
+
+            <tr>
+              <th>Salary</th>
+
+              <ng-container *ngIf="salaryHistory.length > 0; else emptyYears">
+                <td *ngFor="let row of salaryHistory">
+                  <span *ngIf="!isEditingSalaryHistory">
+                    {{ row.salary ?? "-" }}
+                  </span>
+
+                  <input
+                    *ngIf="isEditingSalaryHistory"
+                    type="number"
+                    [(ngModel)]="row.salary"
+                    placeholder="Enter Salary"
+                    (blur)="saveSalary(row)"
+                  />
+                </td>
+              </ng-container>
+
+              <ng-template #emptyYears>
+                <td>No Data</td>
+              </ng-template>
+            </tr>
+          </tbody>
+        </table>
+        <!-- <table class="salary-table">
+          <tbody>
+            <tr>
+              <th>Year</th>
+
+              <td *ngFor="let row of salaryHistory">
+                <span *ngIf="!isEditingSalaryHistory">
+                  {{ row.year }}
+                </span>
+
+                <input
+                  *ngIf="isEditingSalaryHistory"
+                  type="number"
+                  [(ngModel)]="row.year"
+                  placeholder="Year"
+                />
+              </td>
+            </tr>
+
+            <tr>
+              <th>Salary</th>
+
+              <td *ngFor="let row of salaryHistory">
+                <span *ngIf="!isEditingSalaryHistory">
+                  {{ row.salary }}
+                </span>
+
+                <input
+                  *ngIf="isEditingSalaryHistory"
+                  type="number"
+                  [(ngModel)]="row.salary"
+                  placeholder="Salary"
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table> -->
+      </div>
+
+      <div class="salary-chart-card" *ngIf="salaryHistory.length > 0">
+        <canvas
+          baseChart
+          [type]="lineChartType"
+          [data]="salaryChartData"
+          [options]="salaryChartOptions"
+        >
+        </canvas>
+      </div>
+
+      <div class="salary-history-actions">
+        <button
+          type="button"
+          class="edit-salary-btn"
+          [disabled]="!canEdit()"
+          (click)="toggleSalaryEdit()"
+          [ngClass]="isEditingSalaryHistory ? 'save-salary-btn' : 'edit-salary-btn'"
+        >
+          {{ isEditingSalaryHistory ? "Save" : "Edit" }}
+        </button>
+
+        <!-- <button
+          *ngIf="isEditingSalaryHistory"
+          type="button"
+          class="save-salary-btn"
+          (click)="saveSalaryHistory()"
+        >
+          Save
+        </button> -->
+
+        <!-- <button
+          type="button"
+          class="delete-salary-btn"
+          (click)="deleteSalaryHistory()"
+          [disabled]="!canEdit()"
+        >
+          Delete
+        </button> -->
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Final Decisions</h3>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Promotion Decision</label>
+          <input
+            type="text"
+            [(ngModel)]="yearlyReview.promotionDecision"
+            (ngModelChange)="reviewSaved = false"
+            [disabled]="!canEdit()"
+            placeholder="Enter promotion decision"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Increment Percentage</label>
+          <input
+            type="number"
+            [(ngModel)]="yearlyReview.incrementPercentage"
+            (ngModelChange)="reviewSaved = false"
+            [disabled]="!canEdit()"
+            placeholder="Enter increment %"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Bonus Decision</label>
+          <input
+            type="text"
+            [(ngModel)]="yearlyReview.bonusDecision"
+            (ngModelChange)="reviewSaved = false"
+            [disabled]="!canEdit()"
+            placeholder="Enter bonus decision"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Retention Status</label>
+          <input
+            type="text"
+            [(ngModel)]="yearlyReview.retentionStatus"
+            (ngModelChange)="reviewSaved = false"
+            [disabled]="!canEdit()"
+            placeholder="Enter retention status"
+          />
+        </div>
+      </div>
+
+      <div class="form-group full-width">
+        <label>Director Final Remark</label>
+        <textarea
+          [(ngModel)]="yearlyReview.directorFinalRemark"
+          (ngModelChange)="reviewSaved = false"
+          [disabled]="!canEdit()"
+          placeholder="Enter final remark..."
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button
+        class="save-btn"
+        (click)="saveYearlyReview()"
+        [disabled]="!canEdit() || !canSaveReview()"
+        title="Please fill all the fields to save review"
+      >
+        Save Review
+      </button>
+
+      <button
+        class="lock-btn"
+        (click)="openLockModal()"
+        [disabled]="!canLock()"
+        title="Please save the yearly review and complete all quarters before final lock"
+      >
+        Final Lock
+      </button>
+    </div>
+
+    <div *ngIf="yearlyReview.isLocked" class="locked-msg">
+      Yearly Review Locked
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showLockModal">
+  <div class="submit-modal">
+    <h3>Final Lock Review</h3>
+
+    <p>
+      Are you sure you want to lock this yearly review?
+      <br /><br />
+      After locking, no changes can be made to this review.
+    </p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeLockModal()">Cancel</button>
+
+      <button class="submit-btn" (click)="confirmLockYearlyReview()">
+        Final Lock
+      </button>
+    </div>
+  </div>
+</div>

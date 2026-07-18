@@ -1,0 +1,155 @@
+<div class="kpi-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+
+  <div class="page-header">
+    <h2>Add KPI</h2>
+
+    <div class="kra-total-box">
+      Total KRA Weightage:
+      <span>{{ getOverallKraTotal() }}</span>
+    </div>
+  </div>
+
+  <div class="kra-card" *ngFor="let kra of kras">
+    <div class="kra-header" (click)="toggleKra(kra.id)">
+      <div class="kra-title">
+        <span class="arrow" [class.rotate]="openKraId === kra.id">▶</span>
+        <h3>{{ kra.kraTitle }}</h3>
+      </div>
+
+      <div class="kra-weight">
+        {{ getKraTotalWeight(kra) }}
+      </div>
+
+      <button
+        class="add-btn"
+        (click)="openModal(kra); $event.stopPropagation()"
+        [disabled]="isLockedStatus(kra.status)"
+      >
+        + Add KPI
+      </button>
+    </div>
+
+    <div class="kpi-list" *ngIf="openKraId === kra.id">
+      <div class="kpi-header">
+        <span class="col-index">S.No.</span>
+        <span class="col-kpi">KPI</span>
+        <span class="col-kpi">Reason</span>
+        <span class="col-weight">Weightage</span>
+        <span class="col-action">Action</span>
+      </div>
+
+      <div class="kpi-row" *ngFor="let kpi of kra.kpis; let i = index">
+        <span class="col-index">{{ i + 1 }}</span>
+
+        <span class="col-kpi">
+          {{ kpi.kpi }}
+        </span>
+
+        <span class="col-kpi">{{ kpi.customEntryReason }}</span>
+
+        <span class="col-weight">
+          {{ kpi.weightage }}
+        </span>
+
+        <button
+          class="delete-kpi-btn"
+          (click)="deleteKpi(kpi, $event)"
+          [disabled]="isLockedStatus(kpi.status)"
+        >
+          Delete
+        </button>
+      </div>
+
+      <div *ngIf="!kra.kpis?.length" class="empty">No KPI added</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showModal">
+  <div class="modal-box">
+    <h3>
+      {{ editingKpi ? "Edit KPI" : "Add KPI" }}
+    </h3>
+
+    <div class="autocomplete-wrapper">
+      <input
+        [(ngModel)]="kpiDescription"
+        (keydown)="resetTemplateSelection()"
+        (input)="filterTemplateKpis()"
+        placeholder="KPI Description"
+        autocomplete="off"
+      />
+
+      <div
+        class="autocomplete-dropdown"
+        *ngIf="filteredTemplateKpis.length > 0"
+      >
+        <div
+          class="autocomplete-option"
+          *ngFor="let kpi of filteredTemplateKpis"
+          (mousedown)="selectTemplateKpi(kpi)"
+        >
+          <div class="option-left">
+            <div class="option-title">
+              {{ kpi.kpi }}
+            </div>
+          </div>
+
+          <div class="option-weight">
+            {{ kpi.weightage }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <input
+      type="number"
+      [(ngModel)]="kpiWeightage"
+      [min]="0"
+      [max]="100"
+      placeholder="Weightage"
+    />
+
+    <textarea
+      *ngIf="!isMandatoryKpi"
+      [(ngModel)]="customEntryReason"
+      placeholder="Enter reason for adding KPI"
+      rows="4"
+    ></textarea>
+
+    <div class="modal-actions">
+      <button (click)="saveKpi()">
+        {{ editingKpi ? "Update" : "Submit" }}
+      </button>
+
+      <button class="cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showDeleteModal">
+  <div class="delete-modal">
+    <div class="delete-icon">✕</div>
+
+    <h3>Delete KPI</h3>
+
+    <p>
+      Are you sure you want to delete
+      <strong>{{ selectedKpiForDelete?.kpi }}</strong
+      >?
+    </p>
+
+    <div class="delete-modal-actions">
+      <button class="delete-cancel-btn" (click)="closeDeleteModal()">
+        Cancel
+      </button>
+
+      <button class="delete-confirm-btn" (click)="confirmDeleteKpi()">
+        Delete
+      </button>
+    </div>
+  </div>
+</div>

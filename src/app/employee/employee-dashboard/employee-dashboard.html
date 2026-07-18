@@ -1,160 +1,155 @@
-<div class="page-card">
-  <div class="page-header">
-    <div>
-      <h2>Enter KRA & KPI</h2>
-      <p>Add your Key Result Areas and corresponding KPIs</p>
-    </div>
-
-    <div class="header-actions">
-      <div class="progress-wrapper">
-        <span>Progress</span>
-
-        <div class="header-progress">
-          <div
-            class="header-progress-fill"
-            [style.width.%]="calculateTotalWeight()"
-          ></div>
-        </div>
-
-        <span class="kra-count"> {{ kras.length }}/5 KRAs Added. </span>
-      </div>
-
-      <button class="primary-btn">Submit</button>
-    </div>
+<div class="dashboard-topbar">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
   </div>
+  <h2 class="page-title">Employee Dashboard</h2>
 
-  <div class="add-kra-row">
-    <button class="add-kra-btn" (click)="openKraModal()">+ Add New KRA</button>
-  </div>
-
-  <div class="kra-table">
-    <div class="table-header">
-      <div>KRA (Key Result Area)</div>
-      <div>Weightage</div>
-      <div>KPIs</div>
-      <div>Actions</div>
+  <div class="topbar-actions">
+    <div class="kra-total-box">
+      Total KRA Weightage:
+      <span>{{ getOverallKraTotal() }}</span>
     </div>
 
-    <div class="kra-row" *ngFor="let kra of kras">
-      <div class="kra-info">
-        <div class="kra-number">
-          {{ kra.id }}
-        </div>
-
-        <div>
-          <h4>{{ kra.title }}</h4>
-          <p>{{ kra.description }}</p>
-        </div>
-      </div>
-
-      <div class="weight-cell">
-        <div class="weight-input">
-          <input type="number" [(ngModel)]="kra.weightage" />
-          <span>%</span>
-        </div>
-
-        <div class="mini-bar">
-          <div class="mini-fill" [style.width.%]="kra.weightage"></div>
-        </div>
-      </div>
-
-      <div class="kpi-count">
-        <span class="circle">
-          {{ kra.kpis.length }}
-        </span>
-      </div>
-
-      <div class="actions">
-        <button class="add-kpi" (click)="openKpiModal(kra)">+ Add KPI</button>
-
-        <button (click)="editKra(kra)">Edit</button>
-        <button class="delete">Delete</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="footer-summary">
-    <div class="total-circle">
-      <div class="circle-inner">{{ calculateTotalWeight() }}%</div>
-    </div>
-
-    <div class="summary-text">
-      <h4>Total KRA Weightage</h4>
-      <p>{{ calculateTotalWeight() }}% of 100%</p>
-    </div>
-
-    <div class="footer-actions">
-      <button class="secondary-btn">Save Draft</button>
-      <button class="primary-btn">Submit for Review</button>
-    </div>
+    <button class="submit-btn" (click)="submitAll()">Submit All</button>
   </div>
 </div>
 
-<div class="modal-overlay" *ngIf="showKraModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h3>{{ isEditMode ? "Edit KRA" : "Add New KRA" }}</h3>
-      <span class="close-btn" (click)="closeKraModal()">✕</span>
-    </div>
+<div class="kra-container">
+  <div
+    class="kra-card"
+    [class.disabled]="kra.status === 'APPROVED'"
+    *ngFor="let kra of kras"
+  >
+    <div class="kra-header" (click)="toggleKra(kra.kraId)">
+      <div class="kra-left">
+        <span class="arrow" [class.rotate]="openKraId === kra.kraId">▶</span>
+        <span class="kra-title">{{ kra.kraTitle }}</span>
+      </div>
 
-    <div class="form-group">
-      <label>KRA Title <span class="imp">*</span></label>
-      <input
-        type="text"
-        [(ngModel)]="newKraTitle"
-        placeholder="Enter KRA Title"
-      />
-    </div>
+      <span
+        class="status"
+        [ngClass]="{
+          approved: getKraDisplayStatus(kra) === 'APPROVED',
+          rejected: getKraDisplayStatus(kra) === 'REJECTED',
+          partially_approved: getKraDisplayStatus(kra) === 'PARTIALLY_APPROVED',
+        }"
+      >
+        {{ getKraDisplayStatus(kra) }}
+      </span>
 
-    <div class="form-group"></div>
+      <div class="kra-weight">
+        {{ getKraTotalWeight(kra) }}
+      </div>
 
-    <!-- <div class="form-group">
-      <label>Weightage (%) <span class="imp">*</span></label>
-      <input type="number" [(ngModel)]="newKraWeight" min="1" max="100" />
-      <small>Total: 100%</small>
-    </div> -->
-
-    <div class="modal-actions">
-      <button class="secondary-btn" (click)="closeKraModal()">Cancel</button>
-
-      <button class="primary-btn" (click)="submitKra()">
-        {{ isEditMode ? "Update KRA" : "Add KRA" }}
+      <button
+        class="edit-btn"
+        *ngIf="kra.status !== 'APPROVED' && kra.status !== 'LOCKED'"
+        (click)="openEditModal(kra); $event.stopPropagation()"
+      >
+        Edit
       </button>
     </div>
+
+    <div class="kpi-list" *ngIf="openKraId === kra.kraId">
+      <div class="kpi-header">
+        <span>S.No.</span>
+        <span>KPI</span>
+        <span class="right">Weightage</span>
+      </div>
+
+      <div class="kpi-row" *ngFor="let kpi of kra.kpis; let i = index">
+        <span>{{ i + 1 }}</span>
+
+        <span class="kpi-text">
+          {{ kpi.kpi }}
+        </span>
+
+        <span class="right weight">
+          {{ kpi.weightage }}
+        </span>
+
+        <span
+          class="status"
+          [ngClass]="{
+            approved: getKpiDisplayStatus(kpi) === 'APPROVED',
+            rejected: getKpiDisplayStatus(kpi) === 'REJECTED',
+          }"
+        >
+          {{ getKpiDisplayStatus(kpi) }}
+        </span>
+
+        <button *ngIf="kpi.status === 'REJECTED'" (click)="editKpi(kpi)">
+          Edit
+        </button>
+      </div>
+
+      <div *ngIf="!kra.kpis?.length" class="empty">No KPI added</div>
+    </div>
+  </div>
+
+  <div class="development-plan-card">
+    <h3>Soft Talents</h3>
+
+    <textarea
+      [(ngModel)]="softTalents"
+      (blur)="saveSoftTalents()"
+      rows="5"
+      placeholder="Enter Soft Talents Development Plan"
+      [disabled]="!canEditSoftTalents()"
+    ></textarea>
   </div>
 </div>
 
-<div class="modal-overlay" *ngIf="showKpiModal">
+<div class="modal-overlay" *ngIf="showEditModal">
   <div class="modal-box">
-    <div class="modal-header">
-      <h3>Add KPI</h3>
-      <span class="close-btn" (click)="closeKpiModal()">✕</span>
-    </div>
+    <h3>Edit KRA & KPIs</h3>
 
     <div class="form-group">
-      <label>KPI Description <span class="imp">*</span></label>
-      <textarea [(ngModel)]="newKpiDescription" placeholder="Enter description">
-      </textarea>
+      <label>KRA Title</label>
+      <input [(ngModel)]="editingKra.kraTitle" />
     </div>
 
-    <!-- <div class="form-group">
-      <label>Target</label>
+    <div
+      class="kpi-edit-row"
+      *ngFor="let kpi of editingKra.kpis; let i = index"
+    >
+      <label>KPI {{ i + 1 }}</label>
+
+      <input [(ngModel)]="kpi.kpi" placeholder="KPI Name" />
+
       <input
-        type="text"
-        [(ngModel)]="newKpiTarget"
-        placeholder="Ex: Min 4 Hours"
+        type="number"
+        [min]="0"
+        [max]="100"
+        [(ngModel)]="kpi.weightage"
+        placeholder="Weightage"
       />
-    </div> -->
-
-    <div class="form-group">
-      <label>Weightage (%) <span class="imp">*</span></label>
-      <input type="number" [(ngModel)]="newKpiWeightage" min="1" max="100" />
     </div>
 
     <div class="modal-actions">
-      <button class="secondary-btn" (click)="closeKpiModal()">Cancel</button>
+      <button (click)="closeEditModal()">Cancel</button>
+      <button (click)="updateAll()">Update All</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" *ngIf="showSubmitModal">
+  <div class="submit-modal">
+    <div class="submit-icon">!</div>
 
-      <button class="primary-btn" (click)="submitKpi()">Add KPI</button>
+    <h3>Submit KRA/KPI</h3>
+
+    <p>
+      Are you sure you want to submit?
+      <br />
+      After submission, editing will be locked.
+    </p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeSubmitModal()">Cancel</button>
+
+      <button class="submit-confirm-btn" (click)="confirmSubmit()">
+        Submit
+      </button>
     </div>
   </div>
 </div>

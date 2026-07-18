@@ -1,0 +1,234 @@
+<div class="evaluation-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="filter-bar">
+    <label>Select Employee</label>
+
+    <div class="search-dropdown">
+      <input
+        type="text"
+        [(ngModel)]="employeeSearch"
+        (focus)="showEmployeeDropdown = true"
+        (input)="filterEmployees()"
+        placeholder="Search employee..."
+        class="search-input"
+      />
+
+      <div
+        class="dropdown-list"
+        *ngIf="showEmployeeDropdown && filteredEmployees.length > 0"
+      >
+        <div
+          class="dropdown-item"
+          *ngFor="let emp of filteredEmployees"
+          (click)="selectEmployee(emp)"
+        >
+          {{ emp.firstName }} {{ emp.lastName }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="evaluation-card">
+    <h2>Director Evaluation</h2>
+
+    <div class="employee-info" *ngIf="selectedEmployeeId">
+      <div>
+        <label>Employee Name</label>
+        <span>
+          {{ employeeDetails.firstName }}
+          {{ employeeDetails.lastName }}
+        </span>
+      </div>
+
+      <div>
+        <label>Designation</label>
+        <span>{{ employeeDetails.designation || "-" }}</span>
+      </div>
+
+      <div>
+        <label>Department</label>
+        <span>{{ employeeDetails.department || "-" }}</span>
+      </div>
+
+      <div>
+        <label>Reviewer</label>
+        <span>{{ employeeDetails.supervisorName || "-" }}</span>
+      </div>
+    </div>
+
+    <!-- <h3 class="cycle-title">Cycle {{ currentCycle }} Evaluation</h3> -->
+
+    <div class="delta-warning">
+      <h3 class="cycle-title">Cycle {{ currentCycle }} Evaluation</h3>
+
+      <div class="delta-content">
+        <strong
+          >Delta :
+          <span
+            [ngClass]="{
+              'status-approved': deltaFlagged === true,
+              'status-rejected': deltaFlagged === false,
+            }"
+            >{{ deltaFlagged === true ? "flagged" : "not-flagged" }}</span
+          >
+        </strong>
+
+        <div class="delta-row" *ngIf="deltaFlagged">
+          <strong>Delta Value:</strong>
+          <span>{{ deltaValue }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="evaluation-table">
+        <thead>
+          <tr>
+            <th>S.No</th>
+            <th>KRA</th>
+            <th>KPI</th>
+            <th>KRA Weightage</th>
+            <th>KPI Weightage</th>
+
+            <th colspan="6">Q{{ currentCycle }}</th>
+          </tr>
+          <tr>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+
+            <th>Employee Score</th>
+            <th>Employee Comment</th>
+            <th>Supervisor Score</th>
+            <th>Supervisor Comment</th>
+            <th>HR Comment</th>
+            <th>Director Comment</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <ng-container *ngFor="let kra of groupedData; let i = index">
+            <tr *ngFor="let row of kra.kpis; let j = index">
+              <td *ngIf="j === 0" [attr.rowspan]="kra.kpis.length">
+                {{ i + 1 }}
+              </td>
+
+              <td *ngIf="j === 0" [attr.rowspan]="kra.kpis.length">
+                {{ kra.kraTitle }}
+              </td>
+
+              <td>{{ row.kpi }}</td>
+
+              <td *ngIf="j === 0" [attr.rowspan]="kra.kpis.length">
+                {{ getTotalWeightage(kra) }}
+              </td>
+
+              <td>{{ row.weightage }}</td>
+
+              <td>{{ row.selfScore }}</td>
+
+              <td>{{ row.selfComment || "-" }}</td>
+
+              <td>{{ row.supervisorScore }}</td>
+
+              <td>{{ row.supervisorComment || "-" }}</td>
+
+              <td>{{ row.hrComment || "-" }}</td>
+
+              <td>
+                <input
+                  [(ngModel)]="row.directorComment"
+                  [disabled]="!selectedEmployeeId || isFinalized"
+                  (blur)="saveDirectorComment(row)"
+                  (keydown.enter)="saveDirectorComment(row)"
+                  placeholder="Enter Director Comment"
+                />
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="employee-comment-section">
+      <label>Soft Talents</label>
+
+      <div class="soft-skill-box">
+        {{ softTalents || "No soft skills provided" }}
+      </div>
+    </div>
+
+    <div class="employee-comment-section">
+      <label>Goal</label>
+
+      <div class="soft-skill-box">
+        {{ employeeVision || "No soft skills provided" }}
+      </div>
+    </div>
+
+    <div class="recommendation-section" *ngIf="selectedEmployeeId">
+      <h3>Supervisor Recommendation</h3>
+
+      <div class="comment-box">
+        {{ supervisorRecommendation || "-" }}
+      </div>
+    </div>
+
+    <div class="recommendation-section" *ngIf="selectedEmployeeId">
+      <h3>HR Final Comment</h3>
+
+      <div class="comment-box">
+        {{ finalHrComment || "-" }}
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Director's Final Comment</h3>
+      <textarea
+        [(ngModel)]="directorComment"
+        [disabled]="!selectedEmployeeId || isFinalized"
+        placeholder="Enter final decision..."
+      ></textarea>
+    </div>
+
+    <div class="submit-section">
+      <button
+        class="finalize-btn"
+        (click)="openFinalizeModal()"
+        [disabled]="isFinalized || !selectedEmployeeId"
+      >
+        Finalize
+      </button>
+    </div>
+
+    <div *ngIf="isFinalized" class="finalized-msg">
+      Final Decision Submitted
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showFinalizeModal">
+  <div class="submit-modal">
+    <div class="success-icon">✓</div>
+
+    <h3>Finalize Evaluation</h3>
+
+    <p>
+      Are you sure you want to finalize this evaluation?
+      <br />
+      After finalization no further changes can be made.
+    </p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeFinalizeModal()">Cancel</button>
+
+      <button class="approve-btn-modal" (click)="confirmFinalize()">
+        Finalize
+      </button>
+    </div>
+  </div>
+</div>

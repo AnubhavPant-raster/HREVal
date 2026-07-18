@@ -1,11 +1,172 @@
-/* You can add global styles to this file, and also import other style files */
-/* Remove default browser spacing */
-html, body {
-  height: 100%;
-  margin: 0;
+/* ===== GLOBAL THEME ===== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #f59e0b;
+
+  --sidebar-bg: #0f172a;
+  --sidebar-hover: #1e293b;
+
+  --text-main: #0f172a;
+  --text-light: #64748b;
+
+  --border: #e2e8f0;
+  --background: #f8fafc;
+  --white: #ffffff;
+
+  --radius: 12px;
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
 }
 
-app-root {
-  display: block;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  font-family: "Inter", sans-serif;
+  background: var(--background);
+  color: var(--text-main);
   height: 100%;
 }
+
+/* ===== COMMON CARD ===== */
+
+.card,
+.table-card,
+.filter-card,
+.profile-card,
+.evaluation-card,
+.login-card {
+  background: var(--white);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+/* ===== COMMON BUTTON ===== */
+
+button {
+  font-family: inherit;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.primary-btn,
+.submit-btn,
+.edit-btn,
+.save-btn,
+.login-btn,
+.finalize-btn {
+  background: var(--primary);
+  color: white;
+  padding: 12px 22px;
+  font-weight: 600;
+}
+
+.primary-btn:hover,
+.submit-btn:hover,
+.edit-btn:hover,
+.save-btn:hover,
+.login-btn:hover,
+.finalize-btn:hover {
+  background: var(--primary-hover);
+}
+
+.secondary-btn {
+  background: #f1f5f9;
+  color: var(--text-main);
+  padding: 12px 22px;
+}
+
+/* ===== COMMON INPUT ===== */
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  background: white;
+  transition: 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+/* ===== HEADINGS ===== */
+
+h1, h2, h3 {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+/* ===== TABLE ===== */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead {
+  background: #f8fafc;
+}
+
+th {
+  padding: 14px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+  color: #334155;
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+/* ===== STATUS BADGE ===== */
+
+.status-badge {
+  padding: 6px 14px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.inactive {
+  background: #fee2e2;
+  color: #991b1b;
+}
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }

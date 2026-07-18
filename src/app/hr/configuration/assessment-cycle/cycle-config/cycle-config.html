@@ -1,0 +1,142 @@
+<div class="config-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="config-card">
+    <h2>Assessment Cycle Configuration</h2>
+
+    <div class="form-group">
+      <label>Year</label>
+
+      <select [(ngModel)]="config.evaluationYear">
+        <option [ngValue]="null">Select Year</option>
+
+        <option *ngFor="let year of years" [ngValue]="year.value">
+          {{ year.label }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Number of Cycles</label>
+
+      <input
+        type="number"
+        min="1"
+        max="12"
+        [(ngModel)]="config.totalCycles"
+        placeholder="Enter number of cycles"
+      />
+    </div>
+
+    <div class="actions">
+      <button (click)="openSaveModal()">
+        {{ isEditMode ? "Update Configuration" : "Save Configuration" }}
+      </button>
+    </div>
+  </div>
+
+  <div class="table-card" *ngIf="configurations.length > 0">
+    <h3>Assessment Cycle Configurations</h3>
+
+    <table class="config-table">
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Evaluation Year</th>
+          <th>Total Cycles</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr
+          *ngFor="let item of configurations; let i = index"
+          class="editable-row"
+          (click)="editConfiguration(item)"
+        >
+          <td>{{ i + 1 }}</td>
+
+          <td>
+            {{ item.evaluationYear }} -
+            {{ item.evaluationYear + 1 }}
+          </td>
+
+          <td>{{ item.totalCycles }}</td>
+
+          <td>
+            <button
+              class="delete-btn"
+              (click)="
+                openDeleteModal(item.evaluationYear); $event.stopPropagation()
+              "
+            >
+              Delete
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="configurations.length === 0">
+          <td colspan="3" class="empty">No configurations found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showModal">
+  <div class="submit-modal">
+    <h3>Save Configuration</h3>
+
+    <p>
+      Are you sure you want to create
+      {{ config.totalCycles }}
+      cycle(s) for year
+      {{ config.evaluationYear }}-{{ config.evaluationYear! + 1 }}?
+    </p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="showModal = false">Cancel</button>
+
+      <button class="confirm-btn" (click)="saveConfiguration()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal-overlay"
+  *ngIf="showDeleteModal"
+>
+  <div class="submit-modal">
+
+    <h3>Delete Configuration</h3>
+
+    <p>
+      Are you sure you want to delete configuration for
+      <strong>
+        {{ deleteYear }}-{{ deleteYear! + 1 }}
+      </strong>
+      ?
+      <br /><br />
+      This action cannot be undone.
+    </p>
+
+    <div class="modal-actions">
+
+      <button
+        class="cancel-btn"
+        (click)="closeDeleteModal()"
+      >
+        Cancel
+      </button>
+
+      <button
+        class="delete-confirm-btn"
+        (click)="confirmDeleteConfiguration()"
+      >
+        Delete
+      </button>
+
+    </div>
+  </div>
+</div>

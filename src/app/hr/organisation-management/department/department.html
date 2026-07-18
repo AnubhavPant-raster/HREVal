@@ -1,0 +1,119 @@
+<div class="form-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="header">
+    <h2>Departments</h2>
+    <button class="add-btn" (click)="openDepartmentModal()">
+      Add Department
+    </button>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>S.No.</th>
+          <th>Department Name</th>
+          <th>Department Description</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let dept of departments; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ dept.departmentName }}</td>
+          <td>{{ dept.description }}</td>
+          <td>
+            <button class="edit-btn" (click)="openEditDepartmentModal(dept)">
+              Edit
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="departments.length === 0">
+          <td colspan="4" class="empty">No departments found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showDepartmentModal">
+  <div class="form-modal">
+    <div class="modal-header">
+      <h3>Add Department</h3>
+      <button class="close-btn" (click)="closeDepartmentModal()">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Department Name</label>
+        <input
+          type="text"
+          [(ngModel)]="newDepartment"
+          placeholder="Enter department name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Department Description</label>
+        <textarea
+          rows="4"
+          [(ngModel)]="newDepartmentDescription"
+          placeholder="Enter department description"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="closeDepartmentModal()">
+        Cancel
+      </button>
+
+      <button class="save-btn" (click)="addDepartment()">
+        Save Department
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showEditDepartmentModal">
+  <div class="form-modal">
+    <div class="modal-header">
+      <h3>Edit Department</h3>
+      <button class="close-btn" (click)="closeEditDepartmentModal()">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Department Name</label>
+        <input
+          type="text"
+          [(ngModel)]="editDepartmentName"
+          placeholder="Enter department name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Department Description</label>
+        <textarea
+          rows="4"
+          [(ngModel)]="editDepartmentDescription"
+          placeholder="Enter department description"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="closeEditDepartmentModal()">
+        Cancel
+      </button>
+
+      <button class="save-btn" (click)="updateDepartment()">
+        Save Department
+      </button>
+    </div>
+  </div>
+</div>

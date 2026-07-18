@@ -1,53 +1,71 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class KraService {
+  private baseUrl = 'http://localhost:8090/api/v1';
 
-  private employeeKras: any[] = [];
+  constructor(private http: HttpClient) {}
 
-  constructor() {
-    const stored = localStorage.getItem('employeeKras');
-    this.employeeKras = stored ? JSON.parse(stored) : [];
-  }
+  createKra(title: string,customEntryReason:string): Observable<any> {
+    const year = Number(localStorage.getItem('year'));
+    const cycle = Number(localStorage.getItem('cycle'));
 
-  getEmployeeKras() {
-    return this.employeeKras;
-  }
+    const payload = {
+      evaluationYear: year,
+      evaluationCycle: cycle,
+      kraTitle: title,
+      customEntryReason:customEntryReason
+    };
 
-  getSupervisorKras() {
-    return this.employeeKras.filter(
-      k => k.status === 'Submitted'
-    );
+    return this.http.post(`${this.baseUrl}/kra/temp/create`, payload);
   }
 
   
-
-  save() {
-    localStorage.setItem(
-      'employeeKras',
-      JSON.stringify(this.employeeKras)
+  getTempKras(year: number, cycle: number) {
+    return this.http.get(
+      `${this.baseUrl}/kra/temp/list?year=${year}&cycle=${cycle}`,
     );
   }
 
-  addKra(kra: any) {
-    this.employeeKras.push(kra);
-    this.save();
+  getFinalKras(year: number, cycle: number) {
+    return this.http.get(
+      `${this.baseUrl}/kra/list?year=${year}&cycle=${cycle}`,
+    );
   }
 
-  submitKra(kra: any) {
-    kra.status = 'Pending Approval';
-    this.save();
+  getKras(year: number, cycle: number, isEvaluation: boolean = false) {
+    return isEvaluation
+      ? this.getFinalKras(year, cycle)
+      : this.getTempKras(year, cycle);
   }
 
-  rejectKra(kra: any) {
-    kra.status = 'Rejected';
-    this.save();
+  updateKra(payload: any) {
+    return this.http.post(`${this.baseUrl}/kra/temp/update`, payload);
   }
 
-  approveKra(kra: any) {
-    kra.status = 'Approved';
-    this.save();
+  submitKra(payload: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/kra/temp/submit`, payload);
+  }
+
+  addKpi(payload: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/kpi/temp/create`, payload);
+  }
+
+  getKpiByKra(kraId: number): Observable<any> {
+    return this.http.get(`${this.baseUrl}/kpi/temp/by-kra?kraId=${kraId}`);
+  }
+
+  getWorkflow(year: number, cycle: number) {
+    return this.http.get(
+      `${this.baseUrl}/workflow/getAllowedActions?year=${year}&cycle=${cycle}`,
+    );
+  }
+
+  getKpiByEmp(kraId: number): Observable<any> {
+    return this.http.get(`${this.baseUrl}/kpi/temp/my-kpis?kraId=${kraId}`);
   }
 }

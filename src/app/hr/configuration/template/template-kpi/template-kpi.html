@@ -1,0 +1,102 @@
+<div class="template-kpi-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="template-kpi-card">
+    <h2>Template KPI Management</h2>
+
+    <div *ngIf="loading" class="empty-state">Loading template KPIs...</div>
+
+    <div *ngFor="let kra of templateKras" class="kra-card">
+      <div class="kra-header" (click)="toggleKra(kra.id)">
+        <div class="kra-title">
+          <span class="arrow" [class.rotate]="openKraId === kra.id">▶</span>
+          <h3>{{ kra.title }}</h3>
+        </div>
+
+        <button
+          class="add-btn"
+          (click)="openModal(kra); $event.stopPropagation()"
+        >
+          + Add KPI
+        </button>
+      </div>
+
+      <div class="kpi-list" *ngIf="openKraId === kra.id">
+        <div class="kpi-header">
+          <span class="col-kpi">KPI</span>
+          <span class="col-desc">Description</span>
+          <span class="col-weight">Weightage</span>
+          <span class="col-action">Active</span>
+        </div>
+
+        <div
+          class="kpi-row editable-kpi"
+          *ngFor="let kpi of getKpisForKra(kra.id)"
+          (click)="openEditModal(kpi, kra); $event.stopPropagation()"
+        >
+          <span class="col-kpi">{{ kpi.kpi }}</span>
+
+          <span class="col-desc">
+            {{ kpi.description || "-" }}
+          </span>
+
+          <span class="col-weight">
+            {{ kpi.weightage }}
+          </span>
+
+          <span class="col-action">
+            <label class="toggle-switch">
+              <input
+                type="checkbox"
+                [checked]="kpi.isActive"
+                (change)="toggleKpiActive(kpi)"
+              />
+              <span class="slider"></span>
+            </label>
+          </span>
+        </div>
+
+        <div *ngIf="getKpisForKra(kra.id).length === 0" class="empty-kpi">
+          No KPIs added
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showModal">
+  <div class="modal-box">
+    <h3>
+      {{
+        editingKpi ? "Edit Template KPI" : "Add KPI for " + selectedKra?.title
+      }}
+    </h3>
+
+    <input type="text" [(ngModel)]="kpiName" placeholder="Enter KPI" />
+
+    <input
+      type="text"
+      [(ngModel)]="description"
+      placeholder="Enter Description"
+    />
+
+    <input
+      type="number"
+      [(ngModel)]="weightage"
+      placeholder="Enter Weightage"
+    />
+
+    <div class="active-checkbox">
+      <input type="checkbox" id="kpiActive" [(ngModel)]="isActive" />
+      <label for="kpiActive">Active</label>
+    </div>
+
+    <div class="modal-actions">
+      <button (click)="editingKpi ? updateKpi() : saveKpi()">
+        {{ editingKpi ? "Update" : "Save" }}
+      </button>
+      <button class="cancel-btn" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>

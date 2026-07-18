@@ -1,104 +1,234 @@
 <div class="evaluation-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+
+  <div class="filter-bar">
+    <label>Select Employee</label>
+
+    <div class="search-dropdown">
+      <input
+        type="text"
+        [(ngModel)]="employeeSearch"
+        (input)="filterEmployees()"
+        (focus)="loadEmployees(); showEmployeeDropdown = true"
+        placeholder="Search employee..."
+      />
+
+      <div
+        class="dropdown-list"
+        *ngIf="showEmployeeDropdown && filteredEmployees.length"
+      >
+        <div
+          class="dropdown-item"
+          *ngFor="let emp of filteredEmployees"
+          (click)="selectEmployee(emp)"
+        >
+          {{ emp.name }}
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="evaluation-card">
     <h2>Performance Evaluation Sheet</h2>
 
-    <!-- Employee Info -->
-    <div class="employee-info">
+    <div class="employee-info" *ngIf="selectedEmployeeId">
       <div>
         <label>Employee Name</label>
-        <span>Anubhav Pant</span>
+        <span
+          >{{ employeeDetails.firstName }} {{ employeeDetails.lastName }}</span
+        >
       </div>
 
       <div>
         <label>Designation</label>
-        <span>Trainee</span>
+        <span>{{ employeeDetails.designation || "-" }}</span>
       </div>
 
       <div>
         <label>Department</label>
-        <span>IT</span>
+        <span>{{ employeeDetails.department || "-" }}</span>
       </div>
 
       <div>
         <label>Reviewer</label>
-        <span>Peeyush Andlay</span>
+        <span>{{ employeeDetails.supervisorName || "-" }}</span>
       </div>
     </div>
 
-    <!-- Evaluation Table -->
-    <table class="evaluation-table">
-      <thead>
-        <tr>
-          <th>S.No</th>
-          <th>KRA</th>
-          <th>KPI</th>
-          <th>Weight</th>
+    <h3 class="cycle-title">Cycle {{ currentCycle }} Evaluation</h3>
 
-          <th colspan="4">Q1</th>
-          <th colspan="4">Q2</th>
-          <th colspan="4">Q3</th>
-          <th colspan="4">Q4</th>
-        </tr>
+    <div class="table-wrapper">
+      <table class="evaluation-table">
+        <thead>
+          <tr>
+            <th>S.No</th>
+            <th>KRA</th>
+            <th>KPI</th>
+            <th>KRA Weightage</th>
+            <th>KPI Weightage</th>
 
-        <tr>
-          <th></th>
-          <th></th>
-          <th></th>
-          <th></th>
+            <th colspan="4">Q{{ currentCycle }}</th>
+          </tr>
 
-          <th>Self</th>
-          <th>Supervisor</th>
-          <th>Rating</th>
-          <th>Comments</th>
+          <tr>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
 
-          <th>Self</th>
-          <th>Supervisor</th>
-          <th>Rating</th>
-          <th>Comments</th>
+            <th>Employee Score</th>
+            <th>Employee Comment</th>
+            <th>Supervisor Score</th>
+            <th>Supervisor Comment</th>
+          </tr>
+        </thead>
 
-          <th>Self</th>
-          <th>Supervisor</th>
-          <th>Rating</th>
-          <th>Comments</th>
+        <tbody>
+          <ng-container *ngFor="let kra of groupedData; let i = index">
+            <tr *ngFor="let row of kra.kpis; let j = index">
+              <td *ngIf="j == 0" [attr.rowspan]="kra.kpis.length">
+                {{ i + 1 }}
+              </td>
 
-          <th>Self</th>
-          <th>Supervisor</th>
-          <th>Rating</th>
-          <th>Comments</th>
-        </tr>
-      </thead>
+              <td *ngIf="j == 0" [attr.rowspan]="kra.kpis.length">
+                {{ kra.kraTitle }}
+              </td>
 
-      <tbody>
-        <tr *ngFor="let row of evaluationData">
-          <td>{{ row.id }}</td>
-          <td>{{ row.kra }}</td>
-          <td>{{ row.kpi }}</td>
-          <td>{{ row.weight }}</td>
+              <td>
+                {{ row.kpi }}
+              </td>
 
-          <td>{{ row.q1Self }}</td>
-          <td><input [(ngModel)]="row.q1Supervisor" /></td>
-          <td>{{ row.q1Rating }}</td>
-          <td>{{ row.q1Comment }}</td>
+              <td *ngIf="j == 0" [attr.rowspan]="kra.kpis.length">
+                {{ getTotalWeightage(kra) }}
+              </td>
 
-          <td>{{ row.q2Self }}</td>
-          <td><input [(ngModel)]="row.q2Supervisor" /></td>
-          <td>{{ row.q2Rating }}</td>
-          <td>{{ row.q2Comment }}</td>
+              <td>
+                {{ row.weightage }}
+              </td>
 
-          <td>{{ row.q3Self }}</td>
-          <td><input [(ngModel)]="row.q3Supervisor" /></td>
-          <td>{{ row.q3Rating }}</td>
-          <td>{{ row.q3Comment }}</td>
+              <td>
+                {{ row.selfScore }}
+              </td>
 
-          <td>{{ row.q4Self }}</td>
-          <td><input [(ngModel)]="row.q4Supervisor" /></td>
-          <td>{{ row.q4Rating }}</td>
-          <td>{{ row.q4Comment }}</td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="submit-section">
-      <button class="submit-btn" (click)="submitToHr()" [disabled]="submittedToHr">Submit to HR</button>
+              <td>
+                {{ row.selfComment }}
+              </td>
+
+              <td>
+                <input
+                  [(ngModel)]="row.supervisorScore"
+                  (change)="saveSupervisor(row)"
+                  [disabled]="
+                    row.selfScore == null || isSubmitted || isFinalized
+                  "
+                />
+              </td>
+
+              <td>
+                <input
+                  [(ngModel)]="row.supervisorComment"
+                  (change)="saveSupervisor(row)"
+                  [disabled]="isSubmitted || isFinalized"
+                />
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="employee-comment-section">
+      <label>Soft Talents</label>
+
+      <div class="soft-skill-box">
+        {{ softTalents || "No soft skills provided" }}
+      </div>
+    </div>
+
+    <div class="employee-comment-section">
+      <label>Goal</label>
+
+      <div class="soft-skill-box">
+        {{ employeeVision || "No soft skills provided" }}
+      </div>
+    </div>
+
+    <div class="submit-section" *ngIf="selectedEmployeeId">
+      <button
+        class="submit-btn"
+        (click)="showModal()"
+        [disabled]="isSubmitted || isFinalized"
+      >
+        Submit Evaluation
+      </button>
+    </div>
+    <div class="finalize-section" *ngIf="isSubmitted && !isFinalized">
+      <h3>Supervisor Recommendation</h3>
+
+      <textarea
+        [(ngModel)]="supervisorRecommendation"
+        [disabled]="isFinalized"
+        placeholder="Enter final recommendation..."
+      ></textarea>
+
+      <button
+        class="finalize-btn"
+        (click)="openFinalizeModal()"
+        [disabled]="isFinalized"
+      >
+        Finalize Submit
+      </button>
+    </div>
+
+    <div class="finalized-msg" *ngIf="isFinalized">Evaluation Finalized</div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showSubmitModal">
+  <div class="submit-modal">
+    <div class="success-icon">✓</div>
+
+    <h3>Submit Supervisor Evaluation</h3>
+
+    <p>
+      Are you sure you want to submit?
+      <br />
+      After submission, editing will be locked.
+    </p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeSubmitModal()">Cancel</button>
+
+      <button
+        class="approve-btn-modal"
+        (click)="confirmSubmitSupervisorEvaluation()"
+      >
+        Submit
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showFinalizeModal">
+  <div class="submit-modal">
+    <div class="success-icon">✓</div>
+
+    <h3>Finalize Evaluation</h3>
+
+    <p>
+      Are you sure you want to finalize this evaluation?
+      <br />
+      After finalization, no further changes will be allowed.
+    </p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeFinalizeModal()">Cancel</button>
+
+      <button class="approve-btn-modal" (click)="confirmFinalizeEvaluation()">
+        Finalize
+      </button>
     </div>
   </div>
 </div>

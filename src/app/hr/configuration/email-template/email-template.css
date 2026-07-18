@@ -1,0 +1,249 @@
+.template-container {
+  max-width: 1000px;
+  margin: 24px auto;
+  padding: 24px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.template-container h2 {
+  margin-bottom: 24px;
+  color: #1f2937;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #2563eb;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.form-group textarea {
+  resize: vertical;
+  line-height: 1.6;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.form-group textarea[rows="18"] {
+  min-height: 400px;
+  background: #fafafa;
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+}
+
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.template-editor {
+  display: flex;
+  gap: 20px;
+}
+
+.template-editor textarea {
+  flex: 1;
+}
+
+.placeholder-panel {
+  width: 240px;
+  min-width: 240px;
+  border-left: 1px solid #e5e7eb;
+  padding-left: 16px;
+}
+
+.placeholder-panel h4 {
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.placeholder-chip {
+  background: #f8fafc;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  font-family: monospace;
+  transition: 0.2s;
+}
+
+.placeholder-chip:hover {
+  background: #e2e8f0;
+}
+
+.template-editor {
+  display: flex;
+  gap: 20px;
+}
+
+
+.editor-section textarea {
+  width: 100%;
+}
+
+.editor-wrapper {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.editor-section {
+  flex: 1;
+}
+
+.placeholder-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.placeholder-chip {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: monospace;
+  transition: all 0.2s ease;
+}
+
+.placeholder-chip:hover {
+  background: #dbeafe;
+}
+
+.placeholder-panel {
+  width: 250px;
+  min-width: 250px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.placeholder-panel h4 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.placeholder-item {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: monospace;
+  transition: all 0.2s ease;
+}
+
+.placeholder-item:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+::ng-deep .ck-editor__editable {
+  min-height: 450px;
+}
+
+.ck-editor {
+  display: block !important;
+  width: 100% !important;
+  border: 2px solid red !important;
+}
+
+.ck-toolbar {
+  display: flex !important;
+  min-height: 40px !important;
+  border: 2px solid blue !important;
+}
+
+.ck-editor__main {
+  display: block !important;
+}
+
+.ck-editor__editable {
+  min-height: 400px !important;
+  border: 2px solid green !important;
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  color: white;
+  font-weight: 600;
+  z-index: 99999;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  animation: slideIn 0.3s ease;
+}
+
+.success {
+  background: #16a34a;
+}
+
+.error {
+  background: #dc2626;
+}
+
+@media (max-width: 768px) {
+  .template-container {
+    margin: 12px;
+    padding: 16px;
+  }
+
+  .form-group textarea[rows="18"] {
+    min-height: 300px;
+  }
+}

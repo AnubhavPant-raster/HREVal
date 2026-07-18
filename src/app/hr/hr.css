@@ -1,39 +1,206 @@
-.evaluation-page{
-padding:30px;
-background:#f4f6fa;
+.evaluation-page {
+  padding: 24px;
+  background: #f4f7fb;
+  min-height: 100vh;
 }
 
-.evaluation-card{
-background:white;
-padding:25px;
-border-radius:12px;
-box-shadow:0 10px 25px rgba(0,0,0,0.08);
+.evaluation-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e5e7eb;
 }
 
-.employee-info{
-display:grid;
-grid-template-columns:repeat(4,1fr);
-margin-bottom:20px;
+.evaluation-card h2 {
+  margin: 0 0 20px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
 }
 
-.employee-info label{
-font-weight:600;
-display:block;
+.employee-info {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
 }
 
-.evaluation-table{
-width:100%;
-border-collapse:collapse;
+.employee-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.evaluation-table th,
-.evaluation-table td{
-border:1px solid #e5e7eb;
-padding:8px;
-font-size:13px;
+.employee-info label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
 }
 
-.evaluation-table input{
-width:60px;
-padding:4px;
+.employee-info span {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
 }
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.evaluation-table {
+  width: 100%;
+  min-width: 1500px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+}
+
+.evaluation-table thead tr:first-child th {
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  padding: 14px 10px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.evaluation-table thead tr:nth-child(2) th {
+  background: #334155;
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  padding: 10px 8px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.evaluation-table th:first-child {
+  border-top-left-radius: 0;
+}
+
+.evaluation-table th:last-child {
+  border-right: none;
+}
+
+.evaluation-table td {
+  font-size: 13px;
+  color: #1e293b;
+  padding: 10px 8px;
+  border-right: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: middle;
+  background: #ffffff;
+}
+
+.evaluation-table tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.evaluation-table tbody tr:hover td {
+  background: #eef6ff;
+}
+
+.evaluation-table td:last-child,
+.evaluation-table th:last-child {
+  border-right: none;
+}
+
+.evaluation-table input {
+  width: 100%;
+  min-width: 70px;
+  padding: 8px 10px;
+  font-size: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.evaluation-table input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.action-bar button {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+.action-bar button:hover {
+  transform: translateY(-1px);
+}
+
+.action-bar button:nth-child(1) {
+  background: #2563eb;
+  color: white;
+}
+
+.action-bar button:nth-child(2) {
+  background: #0f766e;
+  color: white;
+}
+
+.action-bar button:nth-child(3) {
+  background: #7c3aed;
+  color: white;
+}
+
+.action-bar button:nth-child(4) {
+  background: #f59e0b;
+  color: white;
+}
+
+@media (max-width: 1100px) {
+  .employee-info {
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .evaluation-page {
+    padding: 14px;
+  }
+
+  .evaluation-card {
+    padding: 16px;
+  }
+
+  .employee-info {
+    grid-template-columns: 1fr;
+  }
+
+  .action-bar {
+    flex-direction: column;
+  }
+
+  .action-bar button {
+    width: 100%;
+  }
+}
+

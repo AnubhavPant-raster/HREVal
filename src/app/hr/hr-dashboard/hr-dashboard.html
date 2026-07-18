@@ -1,0 +1,96 @@
+<div class="dashboard-page">
+  <div class="dashboard-header">
+    <h2>Evaluation Dashboard</h2>
+
+    <div class="filter-bar">
+      <select [(ngModel)]="year" (ngModelChange)="onYearChange()">
+        <option *ngFor="let y of years" [ngValue]="y">
+          {{ y }}-{{ y + 1 }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="cycle" (ngModelChange)="onCycleChange()">
+        <option [ngValue]="null">Select Cycle</option>
+
+        <option *ngFor="let cycleNo of cycles" [ngValue]="cycleNo">
+          Q{{ cycleNo }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div
+      class="card"
+      [class.active-card]="selectedStage === 'ALL'"
+      (click)="filterByStage('ALL')"
+    >
+      <h3>{{ data.length }}</h3>
+
+      <p>Total Employees</p>
+    </div>
+
+    <div
+      class="card"
+      *ngFor="let item of stageCards"
+      [class.active-card]="selectedStage === item.stage"
+      (click)="filterByStage(item.stage)"
+    >
+      <h3>{{ item.count }}</h3>
+
+      <p>
+        {{ formatStage(item.stage) }}
+      </p>
+    </div>
+  </div>
+
+  <div class="dashboard-content" *ngIf="filteredData.length > 0">
+    <div class="table-wrapper">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th>Employee Name</th>
+            <th>Stage</th>
+            <th>Quarter</th>
+            <th>Employee Score</th>
+            <th>Supervisor Score</th>
+            <th>Delta</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of filteredData">
+            <td>{{ employeeMap[row.employeeId] || row.employeeId }}</td>
+
+            <td>
+              <span class="stage-badge">
+                {{ formatStage(row.stage) }}
+              </span>
+            </td>
+
+            <td>Q{{ row.cycle }}</td>
+            <td>{{ row.employeeFinalScore }}</td>
+            <td>{{ row.supervisorFinalScore }}</td>
+            <td>{{ row.delta || 0 }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart-section">
+      <div class="chart-card">
+        <canvas
+          baseChart
+          [data]="chartData"
+          [type]="chartType"
+          [options]="chartOptions"
+        >
+        </canvas>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="filteredData.length === 0" class="empty">
+    Click a card to view employees
+  </div>
+</div>

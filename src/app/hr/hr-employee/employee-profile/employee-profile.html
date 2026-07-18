@@ -1,0 +1,177 @@
+<div class="profile-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+
+  <div class="profile-header">
+    <h2>Employee Profiles</h2>
+  </div>
+
+  <div class="search-container">
+    <input
+      type="text"
+      [(ngModel)]="searchText"
+      placeholder="Search by name, employee ID, designation or email..."
+      class="search-input"
+    />
+  </div>
+
+  <div class="employee-grid">
+    <div
+      class="employee-card"
+      *ngFor="let emp of filteredEmployees"
+      (click)="openEmployeeModal(emp)"
+    >
+      <div class="card-avatar">
+        {{ emp.firstName?.charAt(0) }}{{ emp.lastName?.charAt(0) }}
+      </div>
+
+      <div class="card-content">
+        <h3>{{ emp.firstName }} {{ emp.lastName }}</h3>
+
+        <p class="designation">
+          Employee Designation :
+          <strong>{{ emp.designation }}</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showProfileModal">
+  <div class="profile-modal">
+    <div class="modal-header">
+      <h2>Employee Profile</h2>
+
+      <div class="header-actions">
+        <button class="edit-btn" (click)="toggleEdit()">
+          {{ isEditMode ? "Cancel" : "Edit Profile" }}
+        </button>
+
+        <button class="close-btn" (click)="closeProfileModal()">✕</button>
+      </div>
+    </div>
+
+    <div class="profile-top">
+      <div class="avatar-container">
+        <img
+          [src]="imagePreview || 'assets/images/favicon.ico'"
+          class="avatar"
+        />
+      </div>
+
+      <h3>
+        {{ employee.firstName }}
+        {{ employee.lastName }}
+      </h3>
+
+      <p class="role">
+        {{ employee.designation }}
+      </p>
+    </div>
+
+    <div class="profile-details">
+      <div class="info-row">
+        <label>First Name</label>
+        <span *ngIf="!isEditMode">{{ employee.firstName }}</span>
+        <input *ngIf="isEditMode" [(ngModel)]="employee.firstName" />
+      </div>
+
+      <div class="info-row">
+        <label>Last Name</label>
+        <span *ngIf="!isEditMode">{{ employee.lastName }}</span>
+        <input *ngIf="isEditMode" [(ngModel)]="employee.lastName" />
+      </div>
+
+      <div class="info-row">
+        <label>Role</label>
+        <span *ngIf="!isEditMode">{{ employee.role }}</span>
+        <input *ngIf="isEditMode" [(ngModel)]="employee.role" />
+      </div>
+
+      <div class="info-row">
+        <label>Supervisor Name</label>
+        <span *ngIf="!isEditMode">{{ employee.supervisorName }}</span>
+        <input *ngIf="isEditMode" [(ngModel)]="employee.supervisorName" />
+      </div>
+
+      <div class="info-row">
+        <label>Employee ID</label>
+        <span *ngIf="!isEditMode">{{ employee.employeeId }}</span>
+        <input *ngIf="isEditMode" [(ngModel)]="employee.employeeId" />
+      </div>
+
+      <div class="info-row">
+        <label>Email</label>
+        <span *ngIf="!isEditMode">{{ employee.email }}</span>
+        <input *ngIf="isEditMode" [(ngModel)]="employee.email" />
+      </div>
+
+      <div class="info-row">
+        <label>Department</label>
+        <span *ngIf="!isEditMode">{{ employee.department }}</span>
+        <input *ngIf="isEditMode" [(ngModel)]="employee.department" />
+      </div>
+
+      <div class="info-row">
+        <label>Designation</label>
+        <span *ngIf="!isEditMode">{{ employee.designation }}</span>
+        <input *ngIf="isEditMode" [(ngModel)]="employee.designation" />
+      </div>
+
+      <div class="info-row">
+        <label>Joining Date</label>
+        <span *ngIf="!isEditMode">{{ employee.joiningDate | date: "dd/MM/yyyy" }}</span>
+
+        <input
+          *ngIf="isEditMode"
+          type="date"
+          [(ngModel)]="employee.joiningDate"
+        />
+      </div>
+
+      <div class="info-row">
+        <label>Phone</label>
+        <span *ngIf="!isEditMode">{{ employee.phone }}</span>
+        <input *ngIf="isEditMode" [(ngModel)]="employee.phone" />
+      </div>
+
+      <div class="info-row full-width">
+        <label>Preferences</label>
+
+        <div class="preferences-box">
+          <label>
+            <input
+              type="checkbox"
+              [(ngModel)]="employee.preferences.emailEnabled"
+              [disabled]="!isEditMode"
+            />
+            Email
+          </label>
+
+          <label>
+            <input
+              type="checkbox"
+              [(ngModel)]="employee.preferences.inAppEnabled"
+              [disabled]="!isEditMode"
+            />
+            In-App
+          </label>
+
+          <label>
+            <input
+              type="checkbox"
+              [(ngModel)]="employee.preferences.reminderEnabled"
+              [disabled]="!isEditMode"
+            />
+            Reminder
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar" *ngIf="isEditMode">
+      <button class="save-btn" (click)="save()">Save Changes</button>
+    </div>
+  </div>
+</div>

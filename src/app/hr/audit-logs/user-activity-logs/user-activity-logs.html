@@ -1,0 +1,57 @@
+<div class="logs-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <h2>User Activity Logs</h2>
+
+  <div class="filter-bar">
+    <select [(ngModel)]="selectedEmployeeId">
+      <option [ngValue]="null">Select Employee</option>
+      <option *ngFor="let emp of employees" [ngValue]="emp.id">
+        {{ emp.firstName + " " + emp.lastName }}
+      </option>
+    </select>
+
+    <select [(ngModel)]="year" (ngModelChange)="onYearChange()">
+      <option *ngFor="let y of years" [ngValue]="y">
+        {{ y }} - {{ y + 1 }}
+      </option>
+    </select>
+
+    <select [(ngModel)]="cycle">
+      <option [ngValue]="null">Select Cycle</option>
+
+      <option *ngFor="let cycleNo of cycles" [ngValue]="cycleNo">
+        Q{{ cycleNo }}
+      </option>
+    </select>
+
+    <button (click)="loadLogs()">Load Logs</button>
+  </div>
+
+  <div class="timeline" *ngIf="logs.length > 0">
+    <div class="timeline-item" *ngFor="let log of logs">
+      <div class="timeline-dot"></div>
+
+      <div class="timeline-content">
+        <div class="top">
+          <span class="stage"> {{ log.fromStage }} → {{ log.toStage }} </span>
+
+          <span class="time">
+            {{ log.performedAt | date: "dd/MM/yyyy, hh:mm a" }}
+          </span>
+        </div>
+
+        <div class="meta">
+          Action: {{ log.action }} | By: {{ log.performedBy }}
+        </div>
+
+        <div class="comment" *ngIf="log.comment">
+          {{ log.comment }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="logs.length === 0" class="empty">No logs found</div>
+</div>

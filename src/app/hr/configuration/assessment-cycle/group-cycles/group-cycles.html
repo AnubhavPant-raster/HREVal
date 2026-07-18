@@ -1,0 +1,90 @@
+<div class="group-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <h2>Group Cycles</h2>
+
+  <div class="filter-card">
+    <div class="form-group">
+      <label>Select Year</label>
+
+      <select [(ngModel)]="selectedYear" (change)="loadCyclesByYear()">
+        <option [ngValue]="null">Select Year</option>
+
+        <option *ngFor="let year of years" [ngValue]="year">
+          {{ year }} -- {{ year + 1 }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <div class="quarter-card" *ngFor="let q of quarters">
+    <div class="quarter-header" (click)="toggleQuarter(q)">
+      <div class="quarter-left">
+        <span class="arrow" [class.rotate]="q.open"> ▶ </span>
+
+        <h3>{{ q.name }}</h3>
+      </div>
+
+      <div class="quarter-actions">
+        <button class="activate-btn" (click)="activateQuarter(q)">
+          Activate
+        </button>
+
+        <button class="deactivate-btn" (click)="deactivateQuarter(q)">
+          Deactivate
+        </button>
+      </div>
+    </div>
+
+    <div class="group-list" *ngIf="q.open">
+      <div class="group-section" *ngFor="let group of userGroups">
+        <div class="group-header">
+          <div
+            class="group-title"
+            (click)="loadEmployeesByGroup(group.id, q.cycle)"
+          >
+            {{ group.groupName }}
+          </div>
+
+          <button
+            class="open-group-btn"
+            *ngIf="q.isActive"
+            (click)="openGroup(group.id, q.cycle)"
+          >
+            Open Group
+          </button>
+        </div>
+
+        <div
+          class="group-row"
+          *ngFor="let emp of getEmployees(group.id, q.cycle)"
+        >
+          <div>
+            <div class="group-name">{{ emp.firstName }} {{ emp.lastName }}</div>
+
+            <div class="status">
+              {{ q.isActive ? "Cycle Opened" : "Cycle Not Opened" }}
+            </div>
+          </div>
+
+          <button
+            class="open-btn"
+            *ngIf="q.isActive && !emp.isOpened"
+            (click)="openEmployee(emp, q.cycle)"
+          >
+            Open
+          </button>
+
+          <button class="opened-btn" *ngIf="emp.isOpened" disabled>
+            Opened
+          </button>
+        </div>
+
+        <div class="empty" *ngIf="getEmployees(group.id, q.cycle).length === 0">
+          No users found
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

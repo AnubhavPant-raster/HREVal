@@ -1,120 +1,238 @@
-<div class="page-card">
-  <!-- HEADER -->
-  <div class="page-header">
-    <div>
-      <h2>Supervisor Review</h2>
-      <p>Review and approve employee KRAs & KPIs</p>
+<h2 class="page-title">Supervisor Review</h2>
+
+<div *ngIf="message" class="toast" [ngClass]="messageType">
+  {{ message }}
+</div>
+
+<div class="kra-container">
+  <!-- <div class="filter-bar">
+    <label>Select Employee:</label>
+
+    <div class="search-dropdown">
+      <input
+        type="text"
+        [(ngModel)]="employeeSearch"
+        (input)="filterEmployees()"
+        (focus)="showEmployeeDropdown = true"
+        placeholder="Search employee..."
+      />
+
+      <div
+        class="dropdown-list"
+        *ngIf="showEmployeeDropdown && filteredEmployees.length"
+      >
+        <div
+          class="dropdown-item"
+          *ngFor="let emp of filteredEmployees"
+          (click)="selectEmployee(emp)"
+        >
+          {{ emp.firstName }} {{ emp.lastName }}
+        </div>
+      </div>
     </div>
+  </div> -->
+
+  <button
+    class="finalize-btn"
+    [disabled]="!canFinalize()"
+    [title]="
+      canFinalize()
+        ? 'Finalize all KRAs'
+        : 'All KRAs must be approved and not already finalized'
+    "
+    (click)="openFinalizeModal()"
+  >
+    Finalize All
+  </button>
+
+  <div *ngIf="!selectedEmployeeId" class="empty-state">
+    Please select an employee to view KRAs
   </div>
 
-  <!-- TABLE HEADER -->
-  <div class="kra-table">
-    <div class="table-header">
-      <div>KRA</div>
-      <div>Weight</div>
-      <div>KPIs</div>
-      <div>Actions</div>
-    </div>
+  <div *ngFor="let emp of filteredGroupedData | keyvalue">
+    <h3 class="employee-title">{{ getEmployeeName(+emp.key) }}</h3>
 
-    <!-- KRA ROW -->
-    <div class="kra-row" *ngFor="let kra of kras">
-      <!-- LEFT SIDE -->
-      <div class="kra-info" (click)="toggleKra(kra.id)">
-        <div class="kra-number">
-          {{ kra.id }}
+    <div class="kra-card" *ngFor="let kra of emp.value">
+      <div class="kra-header" (click)="toggleKra(kra.kraId)">
+        <div class="kra-left">
+          <span class="arrow" [class.rotate]="openKraId === kra.kraId">▶</span>
+          <span class="kra-title">{{ kra.kraTitle }}</span>
         </div>
 
-        <div>
-          <h4>{{ kra.title }}</h4>
-          <p>Status: {{ kra.status || "Pending Review" }}</p>
-        </div>
-      </div>
-
-      <!-- WEIGHT -->
-      <div class="weight-cell">
-        <span>{{ kra.weightage }}%</span>
-      </div>
-
-      <!-- KPI COUNT -->
-      <div class="kpi-count">
-        <span class="circle">
-          {{ kra.kpis.length }}
-        </span>
-      </div>
-
-      <!-- ACTIONS -->
-      <div class="actions" (click)="$event.stopPropagation()">
-        <input type="checkbox" [(ngModel)]="kra.selected" />
-
-        <button
-          class="submit-btn"
-          (click)="submitKra(kra)"
-          [disabled]="!kra.selected"
+        <span
+          class="status"
+          [ngClass]="{
+            'status-approved': kra.status === 'APPROVED',
+            'status-submitted': kra.status === 'SUBMITTED',
+            'status-rejected': kra.status === 'REJECTED',
+          }"
+          >{{ kra.status }}</span
         >
-          Submit
-        </button>
-
-        <button
-          class="approve-btn"
-          (click)="approveKra(kra)"
-          [disabled]="!kra.selected"
-        >
-          Approve
-        </button>
-
-        <button
-          class="reject-btn"
-          (click)="openKraRejectModal(kra)"
-          [disabled]="!kra.selected"
-        >
-          Reject
-        </button>
       </div>
-    </div>
 
-    <!-- KPI DROPDOWN -->
-    <div class="kpi-dropdown" *ngFor="let kra of kras">
-      <div *ngIf="expandedKraId === kra.id" class="kpi-section">
-        <div class="kpi-header">
-          <button (click)="selectAll(kra)">Select All</button>
-
-          <button (click)="submitAll(kra)">Submit All</button>
+      <div *ngIf="openKraId === kra.kraId" class="kpi-list">
+        <div class="kpi-row header">
+          <span>S.No.</span>
+          <span>KPI</span>
+          <span>Weight</span>
+          <span>Action</span>
         </div>
 
-        <div class="kpi-row" *ngFor="let kpi of kra.kpis">
-          <div class="kpi-left">
-            {{ kpi.title }}
-          </div>
+        <div class="kpi-row" *ngFor="let kpi of kra.kpis; let i = index">
+          <span>{{ i + 1 }}</span>
+          <span>{{ kpi.kpi }}</span>
+          <span>{{ kpi.weightage }}</span>
 
-          <div class="kpi-actions">
-            <input type="checkbox" [(ngModel)]="kpi.approved" />
-
+          <div class="actions">
             <button
-              class="submit-btn"
-              (click)="submitKpi(kpi)"
-              [disabled]="!kpi.approved"
-            >
-              Submit
-            </button>
-
-            <button
-              class="approve-btn"
-              (click)="approveKpi(kpi)"
-              [disabled]="!kpi.approved"
+              class="approve"
+              (click)="openApproveModal(kpi)"
+              [disabled]="
+                kpi.status === 'APPROVED' || kpi.status === 'REJECTED'
+              "
             >
               Approve
             </button>
 
             <button
-              class="reject-btn"
-              (click)="openRejectModal(kpi)"
-              [disabled]="!kpi.approved"
+              class="comment"
+              (click)="openCommentModal(kpi)"
+              [disabled]="
+                kpi.status === 'APPROVED' || kpi.status === 'REJECTED'
+              "
             >
               Reject
             </button>
+
+            <!-- <button (click)="editKpi(kra)" *ngIf="kpi.status === 'REJECTED'">
+              Edit
+            </button> -->
           </div>
         </div>
+
+        <div *ngIf="!kra.kpis?.length" class="empty">No KPIs found</div>
+
+        <div class="kra-actions">
+          <button
+            class="approve"
+            (click)="openKraApproveModal(kra)"
+            [disabled]="
+              kra.status === 'APPROVED' || kra.status === 'PARTIALLY_APPROVED'
+            "
+          >
+            Approve KRA
+          </button>
+
+          <button
+            class="reject"
+            (click)="openKraRejectModal(kra)"
+            [disabled]="
+              kra.status === 'APPROVED' || kra.status === 'PARTIALLY_APPROVED'
+            "
+          >
+            Reject KRA
+          </button>
+
+          <!-- <button (click)="editKra(kra)" *ngIf="kra.status === 'REJECTED'">
+            Edit
+          </button> -->
+        </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showCommentModal">
+  <div class="modal-box">
+    <h3>Reject KPI</h3>
+    <p class="modal-subtext">Provide Rejection Reason</p>
+
+    <textarea
+      [(ngModel)]="commentText"
+      placeholder="Enter your comment"
+    ></textarea>
+
+    <div class="modal-actions">
+      <button class="submit" (click)="submitKpiReview(false)">Submit</button>
+      <button class="cancel" (click)="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- KRA REJECT MODAL -->
+<div class="modal-overlay" *ngIf="showKraModal">
+  <div class="modal-box">
+    <h3>Reject KRA</h3>
+    <p class="modal-subtext">Provide Rejection Reason</p>
+
+    <textarea
+      [(ngModel)]="kraComment"
+      placeholder="Enter your comment"
+    ></textarea>
+
+    <div class="modal-actions">
+      <button class="submit" (click)="submitKraReject()">Submit</button>
+      <button class="cancel" (click)="closeKraModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showFinalizeModal">
+  <div class="submit-modal">
+    <div class="success-icon">✓</div>
+
+    <h3>Finalize Review</h3>
+
+    <p>
+      Are you sure you want to finalize all KRAs and KPIs for
+      <strong>{{ getEmployeeName(+selectedEmployeeId) }}</strong
+      >? <br /><br />
+      After finalization, no further approval or rejection actions will be
+      allowed.
+    </p>
+
+    <div class="modal-actions">
+      <button class="cancel" (click)="closeFinalizeModal()">Cancel</button>
+
+      <button class="submit" (click)="confirmFinalizeAll()">Finalize</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showKraApproveModal">
+  <div class="modal-box">
+    <h3>Approve KRA</h3>
+
+    <p class="modal-subtext">Provide Approval Reason</p>
+
+    <textarea
+      [(ngModel)]="approveComment"
+      placeholder="Enter approval comment"
+    ></textarea>
+
+    <div class="modal-actions">
+      <button class="submit" (click)="submitKraApprove()">Submit</button>
+
+      <button class="cancel" (click)="closeKraApproveModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showKpiApproveModal">
+  <div class="modal-box">
+    <h3>Approve KPI</h3>
+
+    <p class="modal-subtext">Provide Approval Reason</p>
+
+    <textarea
+      [(ngModel)]="approveCommentText"
+      placeholder="Enter approval comment"
+    ></textarea>
+
+    <div class="modal-actions">
+      <button class="submit" (click)="submitKpiApprove()">Submit</button>
+
+      <button class="cancel" (click)="closeApproveModal()">Cancel</button>
     </div>
   </div>
 </div>

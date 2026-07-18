@@ -1,0 +1,145 @@
+<div class="pay-grade-page">
+  <div
+    *ngIf="message"
+    class="toast"
+    [ngClass]="messageType"
+  >
+    {{ message }}
+  </div>
+
+  <div class="pay-grade-card">
+    <div class="page-header">
+      <div>
+        <h2>Pay Grade</h2>
+        <p>Create and configure employee pay grades</p>
+      </div>
+    </div>
+
+    <form (ngSubmit)="savePayGrade()">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Grade Name</label>
+
+          <select
+            [(ngModel)]="payGrade.designationId"
+            name="designationId"
+            required
+          >
+            <option [ngValue]="null">
+              Select Grade Name
+            </option>
+
+            <option
+              *ngFor="let designation of designations"
+              [ngValue]="designation.id"
+            >
+              {{ designation.roleName }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Grade Code -->
+
+        <div class="form-group">
+          <label>Grade Code</label>
+
+          <input
+            type="text"
+            [(ngModel)]="payGrade.gradeCode"
+            name="gradeCode"
+            placeholder="Enter Grade Code"
+            required
+          />
+        </div>
+
+        <!-- Minimum CTC -->
+
+        <div class="form-group">
+          <label>Minimum CTC</label>
+
+          <input
+            type="number"
+            [(ngModel)]="payGrade.minimumCtc"
+            name="minimumCtc"
+            min="0"
+            placeholder="Enter minimum CTC"
+            required
+          />
+        </div>
+
+        <!-- Maximum CTC -->
+
+        <div class="form-group">
+          <label>Maximum CTC</label>
+
+          <input
+            type="number"
+            [(ngModel)]="payGrade.maximumCtc"
+            name="maximumCtc"
+            min="0"
+            placeholder="Enter maximum CTC"
+            required
+          />
+        </div>
+
+        
+
+        <div class="form-group full-width">
+          <label>Description</label>
+
+          <textarea
+            [(ngModel)]="payGrade.description"
+            name="description"
+            rows="4"
+            placeholder="Enter pay grade description"
+            required
+          ></textarea>
+        </div>
+
+        
+
+        <div class="form-group full-width">
+          <label>Status</label>
+
+          <div class="status-toggle">
+            <label class="switch">
+              <input
+                type="checkbox"
+                [(ngModel)]="payGrade.isActive"
+                name="isActive"
+              />
+
+              <span class="slider"></span>
+            </label>
+
+            <span
+              class="status-text"
+              [class.inactive]="!payGrade.isActive"
+            >
+              {{ payGrade.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="action-bar">
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="resetForm()"
+        >
+          Reset
+        </button>
+
+        <button
+          type="submit"
+          class="save-btn"
+        >
+          Save Pay Grade
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

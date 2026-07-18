@@ -1,0 +1,266 @@
+.mandatory-page {
+  padding: 28px;
+  background: #f8fafc;
+  min-height: 100vh;
+}
+
+.mandatory-card {
+  max-width: 1000px;
+  margin: 0 auto;
+  background: white;
+  padding: 28px;
+  border-radius: 20px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+}
+
+.mandatory-card h2 {
+  margin: 0 0 24px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.form-section {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.form-section input[type='text'] {
+  flex: 1;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid #dbe3ee;
+  border-radius: 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+.form-section input[type='text']:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+}
+
+.form-section button {
+  height: 48px;
+  padding: 0 22px;
+  border: none;
+  background: #1e40af;
+  color: white;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form-section button:hover {
+  background: #1d4ed8;
+}
+
+.active-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.active-checkbox input {
+  width: 18px;
+  height: 18px;
+}
+
+.kra-list-header {
+  display: grid;
+  grid-template-columns: 3fr 1fr 1.5fr;
+  padding: 14px 20px;
+  background: #eff6ff;
+  border-radius: 14px;
+  font-weight: 700;
+  color: #1e3a8a;
+  margin-bottom: 12px;
+}
+
+.kra-item {
+  display: grid;
+  grid-template-columns: 3fr 1fr 1.5fr;
+  align-items: center;
+  padding: 18px 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+
+.kra-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.edit-btn {
+  border: none;
+  background: #dbeafe;
+  color: #1d4ed8;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.delete-btn {
+  border: none;
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 28px;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  background: #cbd5e1;
+  border-radius: 999px;
+  transition: 0.25s ease;
+}
+
+.slider::before {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 3px;
+  top: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.25s ease;
+}
+
+.toggle-switch input:checked + .slider {
+  background: #2563eb;
+}
+
+.toggle-switch input:checked + .slider::before {
+  transform: translateX(24px);
+}
+
+.empty-state {
+  padding: 40px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  color: white;
+  font-weight: 600;
+  z-index: 99999;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  animation: slideIn 0.3s ease;
+}
+
+.success {
+  background: #16a34a;
+}
+
+.error {
+  background: #dc2626;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 9999;
+}
+
+.submit-modal {
+  width: 420px;
+  max-width: 95%;
+
+  background: white;
+  border-radius: 18px;
+
+  padding: 30px;
+  text-align: center;
+
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.warning-icon {
+  width: 72px;
+  height: 72px;
+
+  margin: 0 auto 18px;
+
+  border-radius: 50%;
+
+  border: 4px solid #ef4444;
+  color: #ef4444;
+
+  font-size: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+
+  margin-top: 24px;
+}
+
+.cancel-btn {
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+
+  background: #e5e7eb;
+  cursor: pointer;
+}
+
+.delete-btn {
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+
+  background: #dc2626;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  background: #b91c1c;
+}

@@ -1,0 +1,146 @@
+<div class="mapping-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+
+  <div class="page-header">
+    <div>
+      <h2>Supervisor Mapping</h2>
+      <p>Assign employees to supervisors and manage reporting hierarchy</p>
+    </div>
+
+    <button class="btn-map" (click)="mapSupervisor()">
+      Map Employees
+    </button>
+  </div>
+
+  <!-- SUPERVISOR SELECTION -->
+  <div class="card-section">
+    <div class="form-group">
+      <label>Select Supervisor</label>
+
+      <select
+        [(ngModel)]="selectedSupervisorId"
+        (change)="loadMappedEmployees()"
+      >
+        <option [ngValue]="null">Select Supervisor</option>
+
+        <option *ngFor="let s of supervisors" [ngValue]="s.id">
+          {{ s.firstName }} {{ s.lastName }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <!-- MAPPED EMPLOYEES -->
+  <div class="card-section" *ngIf="mappedEmployees.length > 0">
+    <div class="section-title">
+      <h3>Mapped Employees</h3>
+
+      <span class="count-badge">
+        {{ mappedEmployees.length }}
+      </span>
+    </div>
+
+    <div class="mapped-table-wrapper">
+      <table class="mapped-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Employee</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Designation</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let emp of mappedEmployees; let i = index">
+            <td>{{ i + 1 }}</td>
+
+            <td>
+              <div class="employee-cell">
+                <div class="avatar">
+                  {{ emp.firstName?.charAt(0) }}
+                </div>
+
+                <span>
+                  {{ emp.firstName }} {{ emp.lastName }}
+                </span>
+              </div>
+            </td>
+
+            <td>{{ emp.email }}</td>
+
+            <td>
+              <span class="chip">
+                {{ emp.department }}
+              </span>
+            </td>
+
+            <td>
+              <span class="chip role">
+                {{ emp.designation }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- AVAILABLE EMPLOYEES -->
+  <div class="card-section">
+    <div class="section-title">
+      <h3>Select Employees</h3>
+
+      <span class="count-badge">
+        {{ availableEmployees.length }}
+      </span>
+    </div>
+
+    <div class="employee-grid">
+      <div
+        class="employee-card"
+        *ngFor="let emp of availableEmployees"
+        (click)="toggleEmployee(emp.id)"
+      >
+        <div class="employee-left">
+          <input
+            type="checkbox"
+            [checked]="isSelected(emp.id)"
+            (click)="$event.stopPropagation()"
+            (change)="toggleEmployee(emp.id)"
+          />
+
+          <div class="avatar">
+            {{ emp.firstName?.charAt(0) }}
+          </div>
+
+          <div>
+            <h4>{{ emp.firstName }} {{ emp.lastName }}</h4>
+
+            <p>{{ emp.email }}</p>
+          </div>
+        </div>
+
+        <div class="employee-right">
+          <span class="chip">
+            {{ emp.department }}
+          </span>
+
+          <span class="chip role">
+            {{ emp.designation }}
+          </span>
+        </div>
+      </div>
+
+      <div
+        class="empty-state"
+        *ngIf="availableEmployees.length === 0"
+      >
+        No employees available for mapping
+      </div>
+    </div>
+  </div>
+</div>

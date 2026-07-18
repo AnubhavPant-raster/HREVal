@@ -1,0 +1,113 @@
+<div class="user-group-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="header">
+    <h2>User Groups</h2>
+
+    <button
+      mat-icon-button
+      (click)="openAddUserGroupModal()"
+    >
+      <mat-icon>add</mat-icon>
+
+    </button>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>S.No.</th>
+          <th>Group Name</th>
+          <th>Description</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let group of userGroups; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ group.groupName }}</td>
+          <td>{{ group.description || "N/A" }}</td>
+
+          <td>
+            <button
+              mat-icon-button
+              (click)="openEditUserGroupModal(group)"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="userGroups.length === 0">
+          <td colspan="4" class="empty">
+            No user groups found
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div
+  class="modal-backdrop"
+  *ngIf="showUserGroupModal"
+>
+  <div class="user-group-modal">
+
+    <div class="modal-header">
+      <h3>
+        {{ isEditMode ? 'Edit User Group' : 'Add User Group' }}
+      </h3>
+
+      <button
+        class="close-btn"
+        (click)="closeUserGroupModal()"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="form-group">
+        <label>Group Name</label>
+        <input
+          type="text"
+          [(ngModel)]="userGroupForm.groupName"
+          placeholder="Enter group name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea
+          rows="4"
+          [(ngModel)]="userGroupForm.description"
+          placeholder="Enter description"
+        ></textarea>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button
+        class="cancel-btn"
+        (click)="closeUserGroupModal()"
+      >
+        Cancel
+      </button>
+
+      <button
+        class="save-btn"
+        (click)="saveUserGroup()"
+      >
+        Save
+      </button>
+    </div>
+
+  </div>
+</div>

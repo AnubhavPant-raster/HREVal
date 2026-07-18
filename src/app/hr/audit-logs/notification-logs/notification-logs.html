@@ -1,0 +1,107 @@
+<div class="logs-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="logs-card">
+    <div class="header">
+      <h2>Notification Logs</h2>
+      <span>Total: {{ totalElements }}</span>
+    </div>
+
+    <div class="filter-bar">
+      <select [(ngModel)]="selectedEmployeeId">
+        <option [ngValue]="null">Select Employee</option>
+        <option *ngFor="let emp of employees" [ngValue]="emp.id">
+          {{ emp.firstName + " " + emp.lastName }}
+        </option>
+      </select>
+
+      <button (click)="loadLogs()">Load Logs</button>
+    </div>
+
+    <div *ngIf="loading" class="empty-state">Loading notification logs...</div>
+
+    <div *ngIf="!loading && logs.length === 0" class="empty-state">
+      No notification logs found
+    </div>
+
+    <div class="table-wrapper" *ngIf="!loading && logs.length > 0">
+      <table class="logs-table">
+        <thead>
+          <tr>
+            <th>S.No.</th>
+            <th>User</th>
+            <th>Title</th>
+            <th>Message</th>
+            <th>Read</th>
+            <th>Channels</th>
+            <th>Action URL</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let log of logs; let i = index">
+            <td>
+              {{ currentPage * pageSize + i + 1 }}
+            </td>
+
+            <td>{{ log.firstName }} {{ log.lastName }}</td>
+
+            <td>{{ log.title }}</td>
+
+            <td>{{ log.message }}</td>
+
+            <td>
+              <span
+                class="read-badge"
+                [class.read]="log.isRead"
+                [class.unread]="!log.isRead"
+              >
+                {{ log.isRead ? "Read" : "Unread" }}
+              </span>
+            </td>
+
+            <td>
+              <div class="channel-list">
+                <div *ngFor="let channel of log.channels" class="channel-item">
+                  <span class="channel-name">
+                    {{ channel.channel }}
+                  </span>
+
+                  <span
+                    class="status-badge"
+                    [ngClass]="getStatusClass(channel.status)"
+                  >
+                    {{ channel.status }}
+                  </span>
+
+                  <div *ngIf="channel.errorMessage" class="error-text">
+                    {{ channel.errorMessage }}
+                  </div>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              
+
+              {{log.actionUrl}}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" *ngIf="!loading && totalPages > 1">
+      <button (click)="previousPage()" [disabled]="currentPage === 0">
+        Previous
+      </button>
+
+      <span> Page {{ currentPage + 1 }} of {{ totalPages }} </span>
+
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">
+        Next
+      </button>
+    </div>
+  </div>
+</div>

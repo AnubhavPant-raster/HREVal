@@ -1,0 +1,115 @@
+<div class="template-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="template-card">
+    <h2>Template KRA Management</h2>
+
+    <div class="search-section">
+      <input
+        type="text"
+        [(ngModel)]="searchTitle"
+        placeholder="Search Template KRA"
+      />
+
+      <button class="search-btn" (click)="loadTemplateKras()">Search</button>
+
+      <button class="clear-btn" (click)="clearSearch()">Clear</button>
+    </div>
+
+    <div class="add-kra-section">
+      <div class="active-checkbox">
+        <input type="checkbox" id="activeCheck" [(ngModel)]="isActive" />
+      </div>
+      <input
+        class="kra-input"
+        type="text"
+        [(ngModel)]="kraTitle"
+        placeholder="Enter Template KRA"
+      />
+
+      <input
+        class="description-input"
+        type="text"
+        [(ngModel)]="description"
+        placeholder="Enter Description"
+      />
+
+      <select class="department-select" [(ngModel)]="selectedDepartment">
+        <option value="">Select Department</option>
+
+        <option *ngFor="let dept of departments" [value]="dept.departmentName">
+          {{ dept.departmentName }}
+        </option>
+      </select>
+
+      <button (click)="addKra()">Add KRA</button>
+    </div>
+
+    <div *ngIf="loading" class="empty-state">Loading template KRAs...</div>
+
+    <div *ngIf="!loading && templateKras.length === 0" class="empty-state">
+      No template KRAs found
+    </div>
+
+    <div class="kra-list" *ngIf="!loading && templateKras.length > 0">
+      <div class="kra-list-header">
+        <div class="header-title">KRA Title</div>
+        <div class="header-active">Active</div>
+      </div>
+
+      <div class="kra-item" *ngFor="let kra of templateKras" (dblclick)="openEditModal(kra)">
+        <div class="kra-left">
+          <div class="kra-title editable">
+            {{ kra.title }}
+          </div>
+        </div>
+
+        <div class="kra-right">
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              [checked]="kra.isActive"
+              (change)="toggleActive(kra)"
+            />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showEditModal">
+  <div class="modal-box">
+    <h3>Edit Template KRA</h3>
+
+    <input
+      type="text"
+      [(ngModel)]="editKra.title"
+      placeholder="Template KRA Title"
+    />
+
+    <input
+      type="text"
+      [(ngModel)]="editKra.description"
+      placeholder="Description"
+    />
+
+    <select [(ngModel)]="editKra.department">
+      <option value="">Select Department</option>
+
+      <option
+        *ngFor="let dept of departments"
+        [value]="dept.departmentName"
+      >
+        {{ dept.departmentName }}
+      </option>
+    </select>
+
+    <div class="modal-actions">
+      <button (click)="updateTemplateKra()">Update</button>
+      <button class="cancel-btn" (click)="closeEditModal()">Cancel</button>
+    </div>
+  </div>
+</div>

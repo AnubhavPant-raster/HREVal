@@ -1,0 +1,133 @@
+.review-progress-container {
+  min-height: 100vh;
+  padding: 32px;
+  background: linear-gradient(to bottom right, #f8fafc, #eef4ff);
+}
+
+.review-progress-container h2 {
+  margin-bottom: 28px;
+  font-size: 34px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* TABS */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.tab-btn {
+  border: none;
+  padding: 13px 20px;
+  border-radius: 14px;
+  background: white;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+.tab-btn:hover {
+  transform: translateY(-2px);
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: white;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
+}
+
+/* CHART CARD */
+
+.chart-card {
+  background: white;
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.chart-header h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+/* CHART AREA */
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  padding: 10px;
+}
+
+/* CANVAS */
+
+.chart-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 992px) {
+  .chart-container {
+    height: 420px;
+  }
+
+  .chart-header h3 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .review-progress-container {
+    padding: 20px;
+  }
+
+  .review-progress-container h2 {
+    font-size: 28px;
+  }
+
+  .tabs {
+    flex-direction: column;
+  }
+
+  .tab-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .chart-card {
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  .chart-container {
+    height: 320px;
+    padding: 0;
+  }
+
+  .chart-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

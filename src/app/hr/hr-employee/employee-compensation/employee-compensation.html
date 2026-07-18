@@ -1,0 +1,66 @@
+<div class="employee-compensation-page">
+  <div class="page-card compensation-card">
+    <div *ngIf="message" class="toast" [ngClass]="messageType">
+      {{ message }}
+    </div>
+
+    <h2>Employee Compensation</h2>
+
+    <form (ngSubmit)="saveCompensation()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Employee</label>
+
+          <select
+            [(ngModel)]="compensation.employeeId"
+            name="employeeId"
+            required
+          >
+            <option [ngValue]="null">Select Employee</option>
+
+            <option *ngFor="let emp of employees" [ngValue]="emp.id">
+              {{ emp.firstName }} {{ emp.lastName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Evaluation Year</label>
+
+          <select
+            [(ngModel)]="compensation.evaluationYear"
+            name="evaluationYear"
+            required
+          >
+            <option [ngValue]="null">Select Evaluation Year</option>
+
+            <option *ngFor="let year of years" [ngValue]="year">
+              {{ year }} - {{ year + 1 }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Annual CTC</label>
+
+          <input
+            type="number"
+            [(ngModel)]="compensation.annualCtc"
+            name="annualCtc"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="save-btn" type="submit">
+          {{ isEdit ? "Update" : "Save" }}
+        </button>
+
+        <button class="cancel-btn" type="button" (click)="resetForm()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

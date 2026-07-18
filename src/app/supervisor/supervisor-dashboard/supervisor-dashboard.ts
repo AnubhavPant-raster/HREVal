@@ -2,124 +2,439 @@ import { Component } from '@angular/core';
 import { KraService } from '../../services/kra.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { Kra } from '../../models/kra.model';
+import { HttpClient } from '@angular/common/http';
+import { ActivatedRoute, Router } from '@angular/router';
+import { HostListener } from '@angular/core';
 
 @Component({
   selector: 'app-supervisor-dashboard',
-  imports: [FormsModule,CommonModule],
+  imports: [FormsModule, CommonModule],
   templateUrl: './supervisor-dashboard.html',
   styleUrl: './supervisor-dashboard.css',
 })
 export class SupervisorDashboard {
-  kras: any[];
-  expandedKraId: number | null = null;
-  showRejectModal = false;
-  selectedKpiForReject: any = null;
-  rejectComment = '';
-  showKraRejectModal = false;
-  selectedKraForReject: any = null;
-  kraRejectComment = '';
+  kras: any[] = [];
+  groupedData: { [key: number]: any[] } = {};
+  filteredGroupedData: { [key: number]: any[] } = {};
+  showFinalizeButton: boolean = false;
 
-  constructor(private kraService: KraService) {
-    this.kras = this.kraService.getSupervisorKras();
-  }
+  openKraId: number | null = null;
 
-  toggleKra(kraId: number) {
-    this.expandedKraId = this.expandedKraId === kraId ? null : kraId;
-  }
+  employees: any[] = [];
+  selectedEmployeeId: number | '' = '';
 
-  selectAll(kra: any) {
-    kra.kpis.forEach((kpi: any) => {
-      kpi.approved = true;
-    });
-  }
+  showCommentModal = false;
+  selectedKpi: any = null;
+  selectedKra: any = null;
+  kraComment = '';
+  showKraModal = false;
+  commentText = '';
+  showFinalizeModal = false;
+  showKraApproveModal = false;
+  showKpiApproveModal = false;
+  approveCommentText = '';
+  selectedKpiForApprove: any = null;
+  approveComment = '';
+  selectedKraForApprove: any = null;
+  employeeSearch = '';
+  filteredEmployees: any[] = [];
+  showEmployeeDropdown = false;
+  message: string = '';
+  messageType: 'success' | 'error' | '' = '';
 
-  submitKra(kra: any) {
-    alert('KRA Submitted: ' + kra.title);
-  }
+  private baseUrl = 'http://localhost:8090/api/v1';
 
-  approveKra(kra: any) {
-    kra.status = 'Approved';
-    this.kraService.save();
-  }
+  constructor(
+    private http: HttpClient,
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {}
 
-  openKraRejectModal(kra: any) {
-    this.selectedKraForReject = kra;
-    this.showKraRejectModal = true;
-  }
+  @HostListener('document:click', ['$event'])
+  closeDropdown(event: MouseEvent) {
+    const target = event.target as HTMLElement;
 
-  closeKraRejectModal() {
-    this.showKraRejectModal = false;
-    this.kraRejectComment = '';
-    this.selectedKraForReject = null;
-  }
-
-  confirmKraReject() {
-    if (!this.kraRejectComment.trim()) return;
-
-    this.selectedKraForReject.status = 'Rejected';
-    this.selectedKraForReject.comment = this.kraRejectComment;
-
-    this.kraService.save();
-
-    this.closeKraRejectModal();
-  }
-
-  submitKpi(kpi: any) {
-    alert('Submitted KPI: ' + kpi.title);
-  }
-
-  submitAll(kra: any) {
-    alert('Submitted all KPIs for: ' + kra.title);
-  }
-
-  approveKpi(kpi: any) {
-    kpi.status = 'Approved';
-
-    // If all KPIs approved → mark KRA approved
-    const parentKra = this.kras.find((k) => k.kpis.includes(kpi));
-
-    const allApproved = parentKra.kpis.every(
-      (kp: any) => kp.status === 'Approved',
-    );
-
-    if (allApproved) {
-      parentKra.status = 'Approved';
+    if (!target.closest('.search-dropdown')) {
+      this.showEmployeeDropdown = false;
     }
   }
 
-  openRejectModal(kpi: any) {
-    this.selectedKpiForReject = kpi;
-    this.showRejectModal = true;
+  ngOnInit() {
+    this.route.paramMap.subscribe((params) => {
+      this.selectedEmployeeId = Number(params.get('employeeId'));
+      this.loadSubmittedKras();
+    });
   }
 
-  closeRejectModal() {
-    this.showRejectModal = false;
-    this.rejectComment = '';
-    this.selectedKpiForReject = null;
+  loadSubmittedKras() {
+    this.http
+      .get(`${this.baseUrl}/kra/temp/submitted`)
+      .subscribe((res: any) => {
+        const data = res.data ?? res;
+        this.kras = data;
+
+        const grouped: any = {};
+
+        const employeeMap = new Map();
+
+        data.forEach((kra: any) => {
+          if (!grouped[kra.employeeId]) {
+            grouped[kra.employeeId] = [];
+          }
+          grouped[kra.employeeId].push(kra);
+        });
+
+        this.groupedData = { ...grouped };
+
+        const supervisorId = Number(localStorage.getItem('userId'));
+
+        this.http
+          .get(`${this.baseUrl}/users/getAll`)
+          .subscribe((userRes: any) => {
+            const users = userRes.data ?? userRes;
+
+            this.employees = users.filter(
+              (user: any) =>
+                user.supervisorId === supervisorId && grouped[user.id],
+            );
+
+            this.filteredEmployees = [...this.employees];
+          });
+
+        if (this.selectedEmployeeId) {
+          this.filteredGroupedData = {
+            [this.selectedEmployeeId]: grouped[this.selectedEmployeeId],
+          };
+
+          const kras = this.filteredGroupedData[this.selectedEmployeeId] || [];
+
+          this.showFinalizeButton =
+            kras.length > 0 && kras.every((k: any) => k.status === 'APPROVED');
+        } else {
+          this.filteredGroupedData = {};
+          this.showFinalizeButton = false;
+        }
+      });
   }
 
-  confirmReject() {
-    if (!this.rejectComment.trim()) return;
+  filterEmployees() {
+    const search = this.employeeSearch.toLowerCase().trim();
 
-    this.selectedKpiForReject.status = 'Rejected';
-    this.selectedKpiForReject.comment = this.rejectComment;
+    this.filteredEmployees = this.employees.filter((emp: any) =>
+      `${emp.firstName} ${emp.lastName}`.toLowerCase().includes(search),
+    );
+  }
 
-    const parentKra = this.kras.find((k) =>
-      k.kpis.includes(this.selectedKpiForReject),
+  selectEmployee(emp: any) {
+    this.selectedEmployeeId = emp.id;
+
+    this.employeeSearch = `${emp.firstName} ${emp.lastName}`;
+
+    this.showEmployeeDropdown = false;
+
+    this.filterByEmployee();
+  }
+
+  getEmployeeName(employeeId: number | null): string {
+    if (!employeeId) {
+      return '';
+    }
+
+    const emp = this.employees.find((e: any) => e.id === employeeId);
+
+    return emp ? `${emp.firstName} ${emp.lastName}` : '';
+  }
+
+  canFinalize(): boolean {
+    if (!this.selectedEmployeeId) {
+      return false;
+    }
+
+    const kras = this.filteredGroupedData[this.selectedEmployeeId] || [];
+
+    if (kras.length === 0) {
+      return false;
+    }
+
+    const allApproved = kras.every((k: any) => k.status === 'APPROVED');
+
+    const alreadyFinalized = kras.every(
+      (k: any) => k.stage === 'SUPERVISOR_FINALIZED' || k.stage === 'HR_REVIEW',
     );
 
-    this.kraService.rejectKra(parentKra);
-    this.closeRejectModal();
+    return allApproved && !alreadyFinalized;
+  }
+  filterByEmployee() {
+    if (!this.selectedEmployeeId) {
+      this.filteredGroupedData = {};
+      return;
+    }
+
+    this.filteredGroupedData = {
+      [this.selectedEmployeeId]: this.groupedData[this.selectedEmployeeId],
+    };
   }
 
-  calculateProgress(kra: any): number {
-    if (!kra.kpis.length) return 0;
+  reloadWorkflow() {
+    const year = Number(localStorage.getItem('year')) || 2026;
+    const cycle = Number(localStorage.getItem('cycle')) || 1;
 
-    const total = kra.kpis.reduce(
-      (sum: number, k: any) => sum + (k.weightage || 0),
-      0,
-    );
+    console.log('YEAR:', year);
+    console.log('CYCLE:', cycle);
 
-    return total;
+    this.http
+      .get(
+        `${this.baseUrl}/workflow/getAllowedActions?year=${year}&cycle=${cycle}`,
+      )
+      .subscribe({
+        next: (res: any) => {
+          console.log('Workflow response:', res);
+
+          const workflow = res.data ?? res;
+
+          console.log('Allowed Actions:', workflow.allowedActions);
+
+          localStorage.setItem(
+            'allowedActions',
+            JSON.stringify(workflow.allowedActions ?? []),
+          );
+
+          localStorage.setItem('role', workflow.role);
+
+          window.location.reload();
+        },
+        error: (err) => {
+          console.error('Workflow API failed:', err);
+        },
+      });
+  }
+
+  finalizeAll() {
+    if (!this.selectedEmployeeId) return;
+
+    const kras = this.groupedData[this.selectedEmployeeId];
+    if (!kras || kras.length === 0) return;
+
+    const sample = kras[0];
+
+    const payload = {
+      employeeId: this.selectedEmployeeId,
+      year: Number(localStorage.getItem('year')) || 2026,
+      cycle: Number(localStorage.getItem('cycle')) || 1,
+    };
+
+    this.http
+      .post(`${this.baseUrl}/kra/temp/finalize-structure`, payload)
+      .subscribe({
+        next: () => {
+          this.showMessage('Structure finalized successfully', 'success');
+
+          this.reloadWorkflow();
+        },
+        error: (err) => {
+          this.showMessage(err.error?.message || 'Finalize failed', 'error');
+        },
+      });
+  }
+
+  toggleKra(kraId: number) {
+    this.openKraId = this.openKraId === kraId ? null : kraId;
+  }
+
+  submitKpiApprove() {
+    if (!this.approveCommentText.trim()) {
+      this.showMessage('Approval comment is required', 'error');
+      return;
+    }
+
+    const payload = {
+      kpiId: this.selectedKpiForApprove.kpiId,
+      approve: true,
+      comment: this.approveCommentText.trim(),
+    };
+
+    this.http.post(`${this.baseUrl}/kpi/temp/review`, payload).subscribe({
+      next: () => {
+        this.showMessage('KPI approved', 'success');
+        this.closeApproveModal();
+        this.loadSubmittedKras();
+      },
+      error: () => {
+        this.showMessage('Failed to approve KPI', 'error');
+      },
+    });
+  }
+
+  openCommentModal(kpi: any) {
+    this.selectedKpi = kpi;
+    this.showCommentModal = true;
+  }
+
+  openKraRejectModal(kra: any) {
+    this.selectedKra = kra;
+    this.showKraModal = true;
+  }
+
+  closeKraModal() {
+    this.showKraModal = false;
+    this.kraComment = '';
+    this.selectedKra = null;
+  }
+
+  closeModal() {
+    this.showCommentModal = false;
+    this.commentText = '';
+    this.selectedKpi = null;
+  }
+
+  openKraApproveModal(kra: any) {
+    this.selectedKraForApprove = kra;
+    this.approveComment = '';
+    this.showKraApproveModal = true;
+  }
+
+  closeKraApproveModal() {
+    this.showKraApproveModal = false;
+    this.approveComment = '';
+    this.selectedKraForApprove = null;
+  }
+
+  openApproveModal(kpi: any) {
+    this.selectedKpiForApprove = kpi;
+    this.approveCommentText = '';
+    this.showKpiApproveModal = true;
+  }
+
+  closeApproveModal() {
+    this.showKpiApproveModal = false;
+    this.approveCommentText = '';
+    this.selectedKpiForApprove = null;
+  }
+
+  submitKpiReview(approve: boolean) {
+    console.log('Selected KPI:', this.selectedKpi);
+    console.log('Comment:', this.commentText);
+
+    if (!approve && !this.commentText.trim()) {
+      this.showMessage('Comment is required for rejection', 'error');
+      return;
+    }
+
+    const payload = {
+      kpiId: this.selectedKpi?.kpiId,
+      approve: approve,
+      comment: this.commentText.trim(),
+    };
+
+    console.log('Sending payload:', payload);
+
+    this.http.post(`${this.baseUrl}/kpi/temp/review`, payload).subscribe({
+      next: () => {
+        this.showMessage('KPI rejected', 'success');
+        this.closeModal();
+        this.loadSubmittedKras();
+      },
+      error: (err) => {
+        console.error('ERROR:', err);
+        this.showMessage(err.error?.message || 'Action failed', 'error');
+      },
+    });
+  }
+
+  submitKraApprove() {
+    if (!this.approveComment.trim()) {
+      this.showMessage('Approval comment is required', 'error');
+      return;
+    }
+
+    const payload = {
+      tempKraId: this.selectedKraForApprove.kraId,
+      comment: this.approveComment.trim(),
+    };
+
+    this.http.post(`${this.baseUrl}/kra/temp/approve-kra`, payload).subscribe({
+      next: () => {
+        this.showMessage('KRA approved successfully', 'success');
+        this.closeKraApproveModal();
+        this.loadSubmittedKras();
+      },
+      error: (err) => {
+        this.showMessage(
+          err.error?.message || 'Failed to approve KRA',
+          'error',
+        );
+      },
+    });
+  }
+
+  editKpi(kpi: any) {
+    localStorage.setItem('editKpi', JSON.stringify(kpi));
+    this.router.navigate(['/dashboard/employee/add-kpi']);
+  }
+
+  submitKraReject() {
+    if (!this.kraComment.trim()) {
+      this.showMessage('Comment is required', 'error');
+      return;
+    }
+
+    const payload = {
+      tempKraId: this.selectedKra.kraId,
+      comment: this.kraComment.trim(),
+    };
+
+    this.http
+      .post(`${this.baseUrl}/kra/temp/reject-all`, payload, {
+        responseType: 'text',
+      })
+      .subscribe({
+        next: (res) => {
+          this.showMessage(res || 'KRA rejected', 'success');
+          this.closeKraModal();
+          this.loadSubmittedKras();
+        },
+        error: (err) => {
+          console.error(err);
+
+          let errorMessage = 'Failed to reject KRA';
+
+          if (typeof err.error === 'string') {
+            try {
+              const parsed = JSON.parse(err.error);
+              errorMessage = parsed.message || errorMessage;
+            } catch {
+              errorMessage = err.error;
+            }
+          } else {
+            errorMessage = err.error?.message || errorMessage;
+          }
+
+          this.showMessage(errorMessage, 'error');
+        },
+      });
+  }
+
+  openFinalizeModal() {
+    this.showFinalizeModal = true;
+  }
+
+  closeFinalizeModal() {
+    this.showFinalizeModal = false;
+  }
+
+  confirmFinalizeAll() {
+    this.showFinalizeModal = false;
+    this.finalizeAll();
+  }
+
+  showMessage(msg: string, type: 'success' | 'error') {
+    this.message = msg;
+    this.messageType = type;
+
+    setTimeout(() => {
+      this.message = '';
+      this.messageType = '';
+    }, 3000);
   }
 }

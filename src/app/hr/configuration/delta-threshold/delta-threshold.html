@@ -1,0 +1,108 @@
+<div class="container mt-4">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <h3>Delta Threshold Configuration</h3>
+
+  <div class="header-bar">
+    <div class="year-select">
+      <label>Evaluation Year</label>
+      <select [(ngModel)]="year" (change)="loadConfigs()">
+        <option *ngFor="let y of years" [value]="y">
+          {{ y }} -{{y+1}}
+        </option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary" (click)="openModal()">
+      + Create Threshold
+    </button>
+  </div>
+
+  <div class="card mt-3" *ngIf="configs.length > 0">
+    <div class="threshold-row" *ngFor="let c of configs">
+      <div class="left">
+        <div class="title">
+          {{ getGroupName(c.groupId) }}
+        </div>
+
+        <div class="value">Threshold: {{ c.thresholdValue }}</div>
+      </div>
+
+      <div class="right">
+        <button
+          mat-icon-button
+          *ngIf="!c.isActive"
+          class="icon-btn"
+          (click)="openEditModal(c)"
+        >
+          <mat-icon>edit</mat-icon>
+        </button>
+        <span
+          class="badge"
+          [ngClass]="c.isActive ? 'bg-success' : 'bg-secondary'"
+        >
+          {{ c.isActive ? "Active" : "Inactive" }}
+        </span>
+
+        <button
+          class="btn btn-sm"
+          [ngClass]="c.isActive ? 'btn-danger' : 'btn-success'"
+          (click)="toggle(c)"
+          [disabled]="!c.isActive"
+        >
+          {{ c.isActive ? "Deactivate" : "Activate" }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="configs.length === 0" class="empty-state">
+    No thresholds found for this year
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h5>Create Threshold</h5>
+      <span class="close" (click)="closeModal()">×</span>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Evaluation Year</label>
+        <select [(ngModel)]="form.evaluationYear">
+          <option *ngFor="let y of years" [value]="y">{{ y }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>User Group</label>
+        <select [(ngModel)]="form.groupId">
+          <option [ngValue]="null">Select User Group</option>
+          <option *ngFor="let g of groups" [ngValue]="g.id">
+            {{ g.groupName }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Threshold Value</label>
+        <input
+          type="number"
+          [(ngModel)]="form.thresholdValue"
+          placeholder="Enter value"
+        />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="cancelEdit()">Cancel</button>
+
+      <button class="btn-save" (click)="save()">
+        {{ isEditMode ? "Update" : "Save" }}
+      </button>
+    </div>
+  </div>
+</div>

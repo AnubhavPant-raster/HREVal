@@ -1,0 +1,78 @@
+<div class="cycle-overview-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+
+  <div class="header">
+    <h2>Assessment Cycle Overview</h2>
+  </div>
+
+  
+  <div class="filter-card">
+    <div class="form-group">
+      <label>Select Year</label>
+
+      <select
+        [(ngModel)]="selectedYear"
+        (change)="loadCycles()"
+      >
+        <option [ngValue]="null">Select Year</option>
+
+        <option
+          *ngFor="let year of years"
+          [ngValue]="year"
+        >
+          {{ year }}-{{year+1}}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  
+  <div
+    class="table-card"
+    *ngIf="selectedYear"
+  >
+    <table>
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Year</th>
+          <th>Quarter</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr
+          *ngFor="let cycle of cycles; let i = index"
+        >
+          <td>{{ i + 1 }}</td>
+
+          <td>{{ cycle.cycleYear }}-{{ cycle.cycleYear + 1 }}</td>
+
+          <td>Q{{ cycle.quarter }}</td>
+
+          <td>
+            <span
+              class="status-badge"
+              [ngClass]="cycle.isActive ? 'active' : 'inactive'"
+            >
+              {{ cycle.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+        </tr>
+
+        <tr *ngIf="cycles.length === 0">
+          <td
+            colspan="4"
+            class="empty"
+          >
+            No cycles found
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

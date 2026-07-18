@@ -1,0 +1,106 @@
+<div class="template-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <h2>Template</h2>
+
+  <div class="form-group">
+    <label>Template Code</label>
+
+    <select [(ngModel)]="form.templateCode">
+      <option value="">Select Code</option>
+
+      <option *ngFor="let code of templateCodes" [value]="code">
+        {{ code }}
+      </option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Template Name</label>
+
+    <input
+      type="text"
+      [(ngModel)]="form.templateName"
+      placeholder="Enter template name"
+    />
+  </div>
+
+  <div class="form-group">
+    <label>Template Type</label>
+
+    <select [(ngModel)]="form.templateType">
+      <option value="">Select Type</option>
+
+      <option *ngFor="let type of templateTypes" [value]="type">
+        {{ type }}
+      </option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Subject</label>
+
+    <input
+      type="text"
+      [(ngModel)]="form.subject"
+      placeholder="Enter subject"
+    />
+  </div>
+
+  <div class="form-group">
+    <label>Description</label>
+
+    <textarea
+      rows="3"
+      [(ngModel)]="form.description"
+      placeholder="Template description"
+    ></textarea>
+  </div>
+
+  <div class="form-group">
+    <label>Template Body</label>
+
+    <div class="editor-wrapper">
+
+      <div class="editor-section">
+
+        <div class="placeholder-toolbar">
+          <!-- <div
+            class="placeholder-chip"
+            *ngFor="let p of placeholders"
+            (click)="insertPlaceholder(p)"
+          >
+            {{ p }}
+          </div> -->
+        </div>
+
+        <ckeditor
+          [editor]="Editor"
+          [config]="config"
+          [(ngModel)]="form.body"
+          (ready)="onEditorReady($event)"
+        >
+        </ckeditor>
+
+      </div>
+
+      <div class="placeholder-panel">
+        <h4>Available Placeholders</h4>
+
+        <div
+          class="placeholder-item"
+          *ngFor="let p of placeholders"
+          (click)="insertPlaceholder(p)"
+        >
+          {{ p }}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <button (click)="saveTemplate()">
+    Save Template
+  </button>
+</div>

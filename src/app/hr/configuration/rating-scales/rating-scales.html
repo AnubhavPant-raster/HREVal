@@ -1,0 +1,68 @@
+<div class="container mt-4">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <h3>Rating Scale Configuration</h3>
+
+  <div class="card form-card mb-4">
+    <div class="form-header">Add Rating Range</div>
+
+    <div class="form-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Lower Limit</label>
+          <input type="number" [(ngModel)]="lowerLimit" placeholder="0" />
+        </div>
+
+        <div class="form-separator">to</div>
+
+        <div class="form-group">
+          <label>Upper Limit</label>
+          <input type="number" [(ngModel)]="upperLimit" placeholder="100" />
+        </div>
+
+        <div class="form-group">
+          <label>Grade</label>
+          <input type="text" [(ngModel)]="grade" placeholder="A / B / C" />
+        </div>
+
+        <div class="form-group wide">
+          <label>Description</label>
+          <input type="text" [(ngModel)]="description" placeholder="Optional" />
+        </div>
+
+        <div class="form-action">
+          <button class="btn-save" (click)="save()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="validate">
+    <button class="btn btn-primary" (click)="validateCoverage()">
+      Validate Coverage (0–100)
+    </button>
+  </div>
+
+  <div class="card p-3">
+    <div class="grading-row" *ngFor="let g of gradings">
+      <div class="left">
+        <div class="range">{{ g.lowerLimit }} - {{ g.upperLimit }}</div>
+
+        <div class="desc">
+          {{ g.description }}
+        </div>
+      </div>
+
+      <div class="right">
+        <span class="grade-badge" [ngClass]="getGradeClass(g.grade)">
+          {{ g.grade }}
+        </span>
+      </div>
+    </div>
+
+    <div *ngIf="gradings.length === 0" class="empty-state">
+      No grading configured
+    </div>
+  </div>
+</div>

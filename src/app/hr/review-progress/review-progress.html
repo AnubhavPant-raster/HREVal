@@ -1,0 +1,90 @@
+<div class="review-progress-container">
+  <h2>Review Progress</h2>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'department'"
+      (click)="changeTab('department')"
+    >
+      Department Performance
+    </button>
+
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'employee'"
+      (click)="changeTab('employee')"
+    >
+      Employee Performance
+    </button>
+
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'grade'"
+      (click)="changeTab('grade')"
+    >
+      Grade Distribution
+    </button>
+
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'top'"
+      (click)="changeTab('top')"
+    >
+      Top Performers
+    </button>
+
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'under'"
+      (click)="changeTab('under')"
+    >
+      Under Performers
+    </button>
+  </div>
+
+  <!-- CHART CARD -->
+  <div class="chart-card">
+
+    <div class="chart-header">
+
+      <h3 *ngIf="activeTab === 'department'">
+        Department Performance Report
+      </h3>
+
+      <h3 *ngIf="activeTab === 'employee'">
+        Employee Performance Report
+      </h3>
+
+      <h3 *ngIf="activeTab === 'grade'">
+        Grade Distribution Report
+      </h3>
+
+      <h3 *ngIf="activeTab === 'top'">
+        Top Performers Report
+      </h3>
+
+      <h3 *ngIf="activeTab === 'under'">
+        Under Performers Report
+      </h3>
+
+    </div>
+
+    <div class="chart-container">
+
+      <canvas
+        baseChart
+        [type]="chartType"
+        [data]="{
+          labels: chartLabels,
+          datasets: chartData
+        }"
+        [options]="chartOptions"
+      >
+      </canvas>
+
+    </div>
+
+  </div>
+</div>

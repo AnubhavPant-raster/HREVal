@@ -1,0 +1,119 @@
+<div class="form-container">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="header">
+    <h2>Designations</h2>
+    <button class="add-btn" (click)="openDesignationModal()">
+      Add Designation
+    </button>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>S.No.</th>
+          <th>Designation Name</th>
+          <th>Description</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let d of designations; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ d.roleName }}</td>
+          <td>{{ d.description }}</td>
+          <td>
+            <button class="edit-btn" (click)="openEditDesignationModal(d)">
+              Edit
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="designations.length === 0">
+          <td colspan="4" class="empty">No designations found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showDesignationModal">
+  <div class="form-modal">
+    <div class="modal-header">
+      <h3>Add Designation</h3>
+      <button class="close-btn" (click)="closeDesignationModal()">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Designation Name</label>
+        <input
+          type="text"
+          [(ngModel)]="newDesignationName"
+          placeholder="Enter designation name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea
+          rows="4"
+          [(ngModel)]="newDesignationDescription"
+          placeholder="Enter designation description"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="closeDesignationModal()">
+        Cancel
+      </button>
+
+      <button class="save-btn" (click)="addDesignation()">
+        Save Designation
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showEditDesignationModal">
+  <div class="form-modal">
+    <div class="modal-header">
+      <h3>Edit Designation</h3>
+      <button class="close-btn" (click)="closeEditDesignationModal()">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Designation Name</label>
+        <input
+          type="text"
+          [(ngModel)]="editDesignationName"
+          placeholder="Enter designation name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea
+          rows="4"
+          [(ngModel)]="editDesignationDescription"
+          placeholder="Enter designation description"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="cancel-btn" (click)="closeEditDesignationModal()">
+        Cancel
+      </button>
+
+      <button class="save-btn" (click)="updateDesignation()">
+        Save Designation
+      </button>
+    </div>
+  </div>
+</div>

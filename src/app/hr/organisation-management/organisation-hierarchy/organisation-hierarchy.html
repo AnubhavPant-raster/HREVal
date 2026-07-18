@@ -1,0 +1,179 @@
+<div class="hierarchy-container">
+
+  <h2>Organization Hierarchy</h2>
+
+  <div class="hierarchy-layout">
+
+    <!-- LEFT PANEL -->
+
+    <div class="hierarchy-summary">
+
+      <div class="summary-header">
+        <span>ORGANIZATION STRUCTURE</span>
+
+        <h3>Company Hierarchy</h3>
+
+        <p>
+          Employee reporting structure & designation flow
+        </p>
+      </div>
+
+      <!-- DIRECTOR -->
+
+      <div class="role-section">
+
+        <div class="role-title">
+          DIRECTOR
+          <span>{{ directors.length }}</span>
+        </div>
+
+        <div
+          class="user-card"
+          *ngFor="let user of directors"
+        >
+          <h4>{{ user.firstName }} {{ user.lastName }}</h4>
+          <p>{{ user.role }}</p>
+        </div>
+
+      </div>
+
+      <!-- HR -->
+
+      <div class="role-section">
+
+        <div class="role-title">
+          HR
+          <span>{{ hrUsers.length }}</span>
+        </div>
+
+        <div
+          class="user-card"
+          *ngFor="let user of hrUsers"
+        >
+          <h4>{{ user.firstName }} {{ user.lastName }}</h4>
+          <p>{{ user.role }}</p>
+        </div>
+
+      </div>
+
+      <!-- SUPERVISORS -->
+
+      <div class="role-section">
+
+        <div class="role-title">
+          SUPERVISOR
+          <span>{{ supervisors.length }}</span>
+        </div>
+
+        <div
+          class="user-card"
+          *ngFor="let user of supervisors"
+        >
+          <h4>{{ user.firstName }} {{ user.lastName }}</h4>
+          <p>{{ user.role }}</p>
+        </div>
+
+      </div>
+
+      <!-- EMPLOYEES -->
+
+      <div class="role-section">
+
+        <div class="role-title">
+          EMPLOYEE
+          <span>{{ employeesOnly.length }}</span>
+        </div>
+
+        <div
+          class="user-card"
+          *ngFor="let user of employeesOnly"
+        >
+          <h4>{{ user.firstName }} {{ user.lastName }}</h4>
+          <p>{{ user.role }}</p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- RIGHT TREE -->
+
+    <div
+      class="org-tree"
+      *ngIf="treeData.length"
+    >
+
+      <ul>
+
+        <ng-container *ngFor="let node of treeData">
+
+          <li>
+
+            <div class="tree-node director">
+              <h4>{{ node.firstName }} {{ node.lastName }}</h4>
+              <p>{{ node.role }}</p>
+            </div>
+
+            <ul *ngIf="node.children?.length">
+
+              <li *ngFor="let child of node.children">
+
+                <div
+                  class="tree-node"
+                  [class.hr-node]="child.role === 'HR'"
+                >
+                  <h4>{{ child.firstName }} {{ child.lastName }}</h4>
+                  <p>{{ child.role }}</p>
+                </div>
+
+                <ng-container
+                  *ngTemplateOutlet="
+                    recursiveTree;
+                    context: { $implicit: child.children }
+                  "
+                >
+                </ng-container>
+
+              </li>
+
+            </ul>
+
+          </li>
+
+        </ng-container>
+
+      </ul>
+
+    </div>
+
+  </div>
+
+</div>
+
+<ng-template #recursiveTree let-children>
+
+  <ul *ngIf="children?.length">
+
+    <li *ngFor="let child of children">
+
+      <div
+        class="tree-node"
+        [class.hr-node]="child.role === 'HR'"
+      >
+        <h4>{{ child.firstName }} {{ child.lastName }}</h4>
+        <p>{{ child.role }}</p>
+      </div>
+
+      <ng-container
+        *ngTemplateOutlet="
+          recursiveTree;
+          context: { $implicit: child.children }
+        "
+      >
+      </ng-container>
+
+    </li>
+
+  </ul>
+
+</ng-template>

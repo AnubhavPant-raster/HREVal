@@ -1,0 +1,45 @@
+<div class="reports-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
+  <div class="reports-card">
+    <h2>Evaluation Reports</h2>
+
+    <div *ngIf="loading" class="empty-state">Loading employees...</div>
+
+    <div *ngIf="!loading && employees.length === 0" class="empty-state">
+      No employees found
+    </div>
+
+    <table *ngIf="!loading && employees.length > 0" class="reports-table">
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Employee Name</th>
+          <th>Email</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let emp of employees; let i = index">
+          <td>{{ i + 1 }}</td>
+
+          <td>{{ emp.firstName }} {{ emp.lastName }}</td>
+
+          <td>{{ emp.email }}</td>
+
+          <td class="action-buttons">
+            <button class="download-btn pdf-btn" (click)="downloadPdf(emp)">
+              Download PDF
+            </button>
+
+            <button class="download-btn excel-btn" (click)="downloadExcel(emp)">
+              Download Excel
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

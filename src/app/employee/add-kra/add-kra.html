@@ -1,0 +1,155 @@
+<button class="floating-copy-btn" (click)="toggleCopyPanel()">Copy KRA</button>
+<div *ngIf="message" class="toast" [ngClass]="messageType">
+  {{ message }}
+</div>
+<div class="form-container">
+  <h2>Add KRA</h2>
+
+  <input
+    [(ngModel)]="title"
+    (input)="filterTemplateKras()"
+    placeholder="Enter KRA Title"
+    autocomplete="off"
+  />
+
+  <textarea
+    [(ngModel)]="customEntryReason"
+    placeholder="Enter reason for adding this KRA"
+    rows="4"
+  ></textarea>
+
+  <button (click)="save()">Save</button>
+</div>
+
+<div
+  class="kra-results"
+  *ngIf="filteredTemplateKras.length > 0 && title.trim()"
+>
+  <div
+    class="kra-card suggestion-card"
+    *ngFor="let kra of filteredTemplateKras"
+    (click)="selectTemplateKra(kra)"
+  >
+    <div class="kra-header">
+      <div class="kra-title">
+        <span class="arrow">▶</span>
+        <h3>{{ kra.title }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="saved-kra-section" *ngIf="savedKras.length > 0">
+  <h3>Your KRAs</h3>
+
+  <div class="kra-card" *ngFor="let kra of savedKras">
+    <div class="kra-header">
+      <div class="kra-title">
+        <span class="arrow">▶</span>
+        <h3>{{ kra.kraTitle }}</h3>
+      </div>
+
+      <button
+        class="delete-kra-btn"
+        (click)="deleteKra(kra, $event)"
+        [disabled]="isLockedStatus(kra.status)"
+      >
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="copy-overlay" *ngIf="showCopyPanel" (click)="closeCopyPanel()">
+  <div class="copy-panel" (click)="$event.stopPropagation()">
+    <div class="copy-header">
+      <h3>Copy Existing KRA</h3>
+      <span class="close-btn" (click)="closeCopyPanel()">✕</span>
+    </div>
+
+    <div class="copy-list">
+      <div class="copy-kra-card" *ngFor="let kra of copyKras; let i = index">
+        <div class="copy-kra-header" (click)="toggleCopyKra(i)">
+          <div class="copy-kra-left">
+            <input
+              type="checkbox"
+              [(ngModel)]="kra.selected"
+              (click)="$event.stopPropagation()"
+            />
+
+            <span
+              class="dropdown-arrow"
+              [class.rotate]="openCopyKraIndex === i"
+            >
+              ▶
+            </span>
+
+            <span class="copy-kra-title">
+              {{ kra.kraTitle }}
+            </span>
+          </div>
+        </div>
+
+        <div class="copy-kpi-dropdown" *ngIf="openCopyKraIndex === i">
+          <div class="copy-kpi-row" *ngFor="let kpi of kra.kpis">
+            <div class="copy-kpi-left">
+              <input
+                type="checkbox"
+                [(ngModel)]="kpi.selected"
+                (click)="$event.stopPropagation()"
+              />
+
+              <span>{{ kpi.kpi }}</span>
+            </div>
+
+            <span>{{ kpi.weightage }}</span>
+          </div>
+
+          <div *ngIf="!kra.kpis?.length" class="empty">No KPIs found</div>
+        </div>
+      </div>
+
+      <div *ngIf="copyKras.length === 0" class="empty">No KRAs found</div>
+
+      <div class="copy-panel-actions">
+        <button
+          class="copy-existing-btn"
+          [disabled]="!hasSelectedKras()"
+          (click)="copySelectedKras()"
+        >
+          Copy Selected KRAs
+        </button>
+
+        <button
+          class="copy-kpi-btn"
+          [disabled]="!hasSelectedKpis()"
+          (click)="copySelectedKpis()"
+        >
+          Copy Selected KPIs
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showDeleteModal">
+  <div class="submit-modal">
+    <div class="danger-icon">✕</div>
+
+    <h3>Delete KRA</h3>
+
+    <p>
+      Are you sure you want to delete
+      <strong>{{ selectedKraForDelete?.kraTitle }}</strong
+      >?
+    </p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeDeleteModal()">Cancel</button>
+
+      <button class="delete-btn-modal" (click)="confirmDeleteKra()">
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
