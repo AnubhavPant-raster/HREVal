@@ -73,10 +73,12 @@ import { Evaluation } from './hr/reports/evaluation/evaluation';
 import { QuarterlyYearlyReview } from './hr/reports/quarterly-yearly-review/quarterly-yearly-review';
 import { EmailTemplate } from './hr/configuration/email-template/email-template';
 import { CycleConfig } from './hr/configuration/assessment-cycle/cycle-config/cycle-config';
-import { ReopenRequest } from './director/reopen-request/reopen-request';
+
 import { SupervisorReviewList } from './supervisor/supervisor-review-list/supervisor-review-list';
 import { PayGrade } from './hr/configuration/pay-grade/pay-grade';
 import { EmployeeCompensation } from './hr/hr-employee/employee-compensation/employee-compensation';
+import { ReopenEvaluation } from './director/reopen-evaluation/reopen-evaluation';
+import { ReopenRequest } from './director/reopen-request/reopen-request';
 
 export const routes: Routes = [
   { path: '', component: Login },
@@ -110,6 +112,7 @@ export const routes: Routes = [
           { path: 'review-list', component: SupervisorReviewList },
           // {path:'supervisor-overview',component:SupervisorOverview},
           { path: 'supervisor-evaluation', component: SupervisorAssessment },
+          { path: 'reopen-request', component: ReopenRequest },
         ],
       },
       {
@@ -125,7 +128,10 @@ export const routes: Routes = [
             children: [
               { path: 'employee-profile', component: EmployeeProfile },
               { path: 'add-employee', component: AddEmployee },
-              { path: 'employee-compensation', component: EmployeeCompensation }
+              {
+                path: 'employee-compensation',
+                component: EmployeeCompensation,
+              },
             ],
           },
           {
@@ -151,6 +157,7 @@ export const routes: Routes = [
             children: [
               { path: 'quarterly-review', component: QuarterlyReview },
               { path: 'final-evaluation', component: FinalEvaluation },
+              {path:'reopen-request',component:ReopenRequest}
             ],
           },
           {
@@ -300,6 +307,7 @@ export const routes: Routes = [
           { path: 'overview', component: Overview },
           { path: 'quarterly-review', component: QuarterlyEval },
           { path: 'yearly-review', component: YearlyEval },
+          { path: 'reopen-evaluation', component: ReopenEvaluation },
           { path: 'reopen-request', component: ReopenRequest },
         ],
       },

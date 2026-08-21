@@ -23,6 +23,7 @@ export class SupervisorDashboard {
 
   employees: any[] = [];
   selectedEmployeeId: number | '' = '';
+  approvalExpired = false;
 
   showCommentModal = false;
   selectedKpi: any = null;
@@ -41,6 +42,10 @@ export class SupervisorDashboard {
   filteredEmployees: any[] = [];
   showEmployeeDropdown = false;
   message: string = '';
+  commentIssues: string[] = [];
+  kraCommentIssues: string[] = [];
+  approveCommentIssues: string[] = [];
+  approveKpiCommentIssues: string[] = [];
   messageType: 'success' | 'error' | '' = '';
 
   private baseUrl = 'http://localhost:8090/api/v1';
@@ -243,6 +248,13 @@ export class SupervisorDashboard {
   }
 
   submitKpiApprove() {
+    if (this.approveKpiCommentIssues.length > 0) {
+      this.showMessage(
+        'Please fix the validation errors before submitting.',
+        'error',
+      );
+      return;
+    }
     if (!this.approveCommentText.trim()) {
       this.showMessage('Approval comment is required', 'error');
       return;
@@ -280,11 +292,13 @@ export class SupervisorDashboard {
     this.showKraModal = false;
     this.kraComment = '';
     this.selectedKra = null;
+    this.kraCommentIssues = [];
   }
 
   closeModal() {
-    this.showCommentModal = false;
     this.commentText = '';
+    this.commentIssues = [];
+    this.showCommentModal = false;
     this.selectedKpi = null;
   }
 
@@ -297,6 +311,7 @@ export class SupervisorDashboard {
   closeKraApproveModal() {
     this.showKraApproveModal = false;
     this.approveComment = '';
+    this.approveCommentIssues = [];
     this.selectedKraForApprove = null;
   }
 
@@ -309,10 +324,18 @@ export class SupervisorDashboard {
   closeApproveModal() {
     this.showKpiApproveModal = false;
     this.approveCommentText = '';
+    this.approveKpiCommentIssues = [];
     this.selectedKpiForApprove = null;
   }
 
   submitKpiReview(approve: boolean) {
+    if (this.commentIssues.length > 0) {
+      this.showMessage(
+        'Please fix the validation errors before submitting.',
+        'error',
+      );
+      return;
+    }
     console.log('Selected KPI:', this.selectedKpi);
     console.log('Comment:', this.commentText);
 
@@ -343,6 +366,13 @@ export class SupervisorDashboard {
   }
 
   submitKraApprove() {
+    if (this.approveCommentIssues.length > 0) {
+      this.showMessage(
+        'Please fix the validation errors before submitting.',
+        'error',
+      );
+      return;
+    }
     if (!this.approveComment.trim()) {
       this.showMessage('Approval comment is required', 'error');
       return;
@@ -374,6 +404,13 @@ export class SupervisorDashboard {
   }
 
   submitKraReject() {
+    if (this.kraCommentIssues.length > 0) {
+      this.showMessage(
+        'Please fix the validation errors before submitting.',
+        'error',
+      );
+      return;
+    }
     if (!this.kraComment.trim()) {
       this.showMessage('Comment is required', 'error');
       return;
@@ -426,6 +463,119 @@ export class SupervisorDashboard {
   confirmFinalizeAll() {
     this.showFinalizeModal = false;
     this.finalizeAll();
+  }
+
+  checkEscalation(employeeId: number) {
+    const year = Number(localStorage.getItem('year')) || 2026;
+    const cycle = Number(localStorage.getItem('cycle')) || 1;
+
+    this.http
+      .get(`${this.baseUrl}/employeeCycleStatus`, {
+        params: {
+          employeeId,
+          year,
+          cycle,
+        },
+      })
+      .subscribe((statusRes: any) => {
+        const stage = statusRes.data.stage;
+
+        this.http
+          .get(`${this.baseUrl}/employeeCycleTransitionHistory`, {
+            params: {
+              employeeId,
+              year,
+              cycle,
+              stage,
+            },
+          })
+          .subscribe((historyRes: any) => {
+            const performedAt = historyRes.data.performedAt;
+
+            this.http
+              .get(`${this.baseUrl}/escalation/rules`)
+              .subscribe((ruleRes: any) => {
+                const rules = ruleRes.data ?? [];
+
+                const rule = rules.find((r: any) => r.workflowStage === stage);
+
+                if (!rule) {
+                  this.approvalExpired = false;
+                  return;
+                }
+
+                const diff =
+                  (Date.now() - new Date(performedAt).getTime()) /
+                  (1000 * 60 * 60 * 24);
+
+                this.approvalExpired = diff > rule.escalationAfterDays;
+              });
+          });
+      });
+  }
+
+  validateRejectComment() {
+    if (!this.commentText?.trim()) {
+      this.commentIssues = [];
+      return;
+    }
+
+    this.http
+      .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+        text: this.commentText,
+        type: 'COMMENT',
+      })
+      .subscribe((res) => {
+        this.commentIssues = res.issues || [];
+      });
+  }
+
+  validateKraRejectComment() {
+    if (!this.kraComment?.trim()) {
+      this.kraCommentIssues = [];
+      return;
+    }
+
+    this.http
+      .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+        text: this.kraComment,
+        type: 'COMMENT',
+      })
+      .subscribe((res) => {
+        this.kraCommentIssues = res.issues || [];
+      });
+  }
+
+  validateApproveComment() {
+    if (!this.approveComment?.trim()) {
+      this.approveCommentIssues = [];
+      return;
+    }
+
+    this.http
+      .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+        text: this.approveComment,
+        type: 'COMMENT',
+      })
+      .subscribe((res) => {
+        this.approveCommentIssues = res.issues || [];
+      });
+  }
+
+  validateApproveKpiComment() {
+    if (!this.approveCommentText?.trim()) {
+      this.approveKpiCommentIssues = [];
+      return;
+    }
+
+    this.http
+      .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+        text: this.approveCommentText,
+        type: 'COMMENT',
+      })
+      .subscribe((res) => {
+        this.approveKpiCommentIssues = res.issues || [];
+      });
   }
 
   showMessage(msg: string, type: 'success' | 'error') {

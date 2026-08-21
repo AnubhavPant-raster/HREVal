@@ -38,17 +38,12 @@
   transform: translateY(-2px);
 }
 
-.approve {
-  margin-right: 5px;
-}
 
-.approve:disabled,
-.reject:disabled,
-.comment:disabled {
-  background-color: #ccc !important;
-  color: #666 !important;
+button:disabled {
+  background: #cbd5e1 !important;
+  color: #64748b !important;
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .kra-header {
@@ -181,6 +176,7 @@ button {
 }
 
 .approve {
+  margin-right: 5px;
   background: #16a34a;
   color: white;
 }
@@ -407,7 +403,67 @@ button {
 .dropdown-item:hover {
   background: #f3f4f6;
 }
+.required-field {
+  position: relative;
+  width: 100%;
+}
 
+.required-star {
+  position: absolute;
+  top: -8px;
+  right: 2px;
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: 700;
+  z-index: 2;
+}
+
+.required-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.error-message {
+  margin-top: 6px;
+  min-height: 18px;
+}
+
+.error-message small {
+  display: block;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.modal-box textarea.ng-invalid.ng-touched {
+  border-color: #dc2626;
+  background: #fff8f8;
+}
+
+.modal-box textarea.ng-valid.ng-touched {
+  border-color: #16a34a;
+}
+
+.modal-box textarea:disabled {
+  background: #f3f4f6;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+.modal-actions button:disabled {
+  background: #cbd5e1 !important;
+  color: #64748b !important;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.modal-box textarea {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
 
 @keyframes modalFade {
   from {

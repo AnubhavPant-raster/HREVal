@@ -1,106 +1,60 @@
-<div class="reopen-container">
-  <div *ngIf="message" class="toast" [ngClass]="messageType">
-    {{ message }}
-  </div>
-
+<div class="reopen-page">
   <div class="card">
-    <h2>Reopen Evaluation Request</h2>
+    <h2>Pending Reopen Requests</h2>
 
-    <div class="form-group">
-      <label>Evaluation Year</label>
+    <div class="field">
+      <label>Select Employee</label>
 
-      <select
-        [(ngModel)]="selectedYear"
-        (change)="onYearChange()"
-      >
-        <option [ngValue]="null">Select Year</option>
+      <select [(ngModel)]="selectedEmployee" (change)="onEmployeeChange()">
+        <option value="">-- Select Employee --</option>
 
-        <option
-          *ngFor="let config of cycleConfigurations"
-          [ngValue]="config.evaluationYear"
-        >
-          {{ config.evaluationYear }}-{{config.evaluationYear+1}}
+        <option *ngFor="let employee of employeeNames" [value]="employee">
+          {{ employee }}
         </option>
       </select>
     </div>
 
-    <div class="form-group">
-      <label>Cycle</label>
-
-      <select
-        [(ngModel)]="selectedCycle"
-        [disabled]="!selectedYear"
-      >
-        <option [ngValue]="null">Select Cycle</option>
-
-        <option
-          *ngFor="let cycle of cycleOptions"
-          [ngValue]="cycle"
-        >
-          Cycle {{ cycle }}
-        </option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label>Employee</label>
-
-      <select [(ngModel)]="selectedEmployeeId">
-        <option [ngValue]="null">Select Employee</option>
-
-        <option
-          *ngFor="let emp of employees"
-          [ngValue]="emp.id"
-        >
-          {{ emp.firstName }} {{ emp.lastName }}
-        </option>
-      </select>
-    </div>
-
-    <button
-      class="open-btn"
-      (click)="reopenRequest()"
+    <table
+      class="table table-bordered table-striped mt-4"
+      *ngIf="filteredRequests.length"
     >
-      Open Group
-    </button>
-  </div>
-</div>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Evaluation Year</th>
+          <th>Cycle</th>
+          <th>Workflow Stage</th>
+          <th>Request Raised By</th>
+          <th>Action</th>
+        </tr>
+      </thead>
 
+      <tbody>
+        <tr *ngFor="let request of filteredRequests">
+          <td>{{ request.employeeName }}</td>
 
-<div class="modal-overlay" *ngIf="showOpenModal">
-  <div class="submit-modal">
+          <td>{{ request.evaluationYear }}</td>
 
-    <div class="success-icon">✓</div>
+          <td>Q{{ request.evaluationCycle }}</td>
 
-    <h3>Open Evaluation Group</h3>
+          <td>{{request.workflowStage}}</td>
 
-    <p>
-      Are you sure you want to open this evaluation group?
-      <br />
-      <strong>
-        {{ selectedYear }}-{{ selectedYear! + 1 }}
-      </strong>
-      &nbsp;|&nbsp;
-      <strong>Cycle {{ selectedCycle }}</strong>
-      <br /><br />
-      This will reopen the selected employee's evaluation.
-    </p>
+          <td>{{request.triggeredByName}}</td>
 
-    <div class="modal-actions">
-      <button
-        class="cancel-btn"
-        (click)="closeOpenModal()"
-      >
-        Cancel
-      </button>
+          <td>
+            <button class="btn btn-primary btn-sm" (click)="reopen(request)">
+              Reopen
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
 
-      <button
-        class="approve-btn-modal"
-        (click)="confirmOpenGroup()"
-      >
-        Open Group
-      </button>
+    <div
+      class="text-center mt-3"
+      *ngIf="selectedEmployee && !filteredRequests.length"
+    >
+      No pending reopen requests found.
     </div>
-
   </div>
 </div>

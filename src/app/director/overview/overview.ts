@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BaseChartDirective } from 'ng2-charts';
+import { ReopenRequestService } from '../../shared/reopen-request';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-overview',
@@ -50,7 +52,11 @@ export class Overview {
     maintainAspectRatio: false,
   };
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private reopenRequestService: ReopenRequestService,
+    private router: Router,
+  ) {}
 
   ngOnInit() {
     const currentYear = new Date().getFullYear();
@@ -64,6 +70,26 @@ export class Overview {
 
     this.loadEmployees();
     this.loadCycles(true);
+
+    this.reopenRequestService.reopenRequest$.subscribe((request) => {
+      if (!request) {
+        return;
+      }
+
+      console.log('received', request);
+
+      this.reopenRequestService.reopenRequest$.subscribe((request) => {
+        if (!request) {
+          return;
+        }
+
+        console.log('received', request);
+
+        this.router.navigate(['/dashboard/director/reopen-request']);
+
+        this.reopenRequestService.clear();
+      });
+    });
   }
 
   loadEmployees() {
@@ -322,7 +348,7 @@ export class Overview {
   }
 
   openEvaluation(row: any) {
-    if(this.cycle === null){
+    if (this.cycle === null) {
       return;
     }
     localStorage.setItem('employeeId', row.employeeId.toString());

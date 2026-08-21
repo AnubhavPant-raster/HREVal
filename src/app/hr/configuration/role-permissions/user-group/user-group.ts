@@ -4,12 +4,18 @@ import { Component } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-user-group',
   standalone: true,
-  imports: [CommonModule,FormsModule, MatIconModule, MatButtonModule, MatTooltipModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
+  ],
   templateUrl: './user-group.html',
   styleUrl: './user-group.css',
 })
@@ -77,9 +83,19 @@ export class UserGroup {
     this.showUserGroupModal = false;
   }
 
-  saveUserGroup() {
+  saveUserGroup(form: NgForm) {
+    if (form.invalid) {
+      this.showMessage('Please fill all mandatory fields', 'error');
+
+      Object.values(form.controls).forEach((control: any) => {
+        control.control.markAsTouched();
+      });
+
+      return;
+    }
+
     if (!this.userGroupForm.groupName.trim()) {
-      this.showMessage('Group name is required','error');
+      this.showMessage('Group name is required', 'error');
       return;
     }
 
@@ -99,7 +115,8 @@ export class UserGroup {
         this.showMessage(
           this.isEditMode
             ? 'User group updated successfully'
-            : 'User group added successfully','success'
+            : 'User group added successfully',
+          'success',
         );
 
         this.loadUserGroups();
@@ -107,7 +124,7 @@ export class UserGroup {
       },
       error: (error) => {
         console.error(error);
-        this.showMessage('Failed to save user group','error');
+        this.showMessage('Failed to save user group', 'error');
       },
     });
   }

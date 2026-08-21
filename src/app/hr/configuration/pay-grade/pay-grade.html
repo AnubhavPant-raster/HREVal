@@ -1,9 +1,5 @@
 <div class="pay-grade-page">
-  <div
-    *ngIf="message"
-    class="toast"
-    [ngClass]="messageType"
-  >
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
     {{ message }}
   </div>
 
@@ -17,18 +13,16 @@
 
     <form (ngSubmit)="savePayGrade()">
       <div class="form-grid">
-
         <div class="form-group">
-          <label>Grade Name</label>
+          <label>Grade Name <span class="required">*</span></label>
 
           <select
             [(ngModel)]="payGrade.designationId"
             name="designationId"
+            #designationId="ngModel"
             required
           >
-            <option [ngValue]="null">
-              Select Grade Name
-            </option>
+            <option [ngValue]="null">Select Grade Name</option>
 
             <option
               *ngFor="let designation of designations"
@@ -37,67 +31,108 @@
               {{ designation.roleName }}
             </option>
           </select>
+
+          <div
+            class="error-message"
+            *ngIf="designationId.invalid && designationId.touched"
+          >
+            <small>Grade Name is required</small>
+          </div>
         </div>
 
-        <!-- Grade Code -->
-
         <div class="form-group">
-          <label>Grade Code</label>
+          <label>Grade Code <span class="required">*</span></label>
 
           <input
             type="text"
             [(ngModel)]="payGrade.gradeCode"
             name="gradeCode"
+            #gradeCode="ngModel"
             placeholder="Enter Grade Code"
             required
           />
+
+          <div
+            class="error-message"
+            *ngIf="gradeCode.invalid && gradeCode.touched"
+          >
+            <small>Grade Code is required</small>
+          </div>
         </div>
 
-        <!-- Minimum CTC -->
-
         <div class="form-group">
-          <label>Minimum CTC</label>
+          <label>Minimum CTC <span class="required">*</span></label>
 
           <input
             type="number"
             [(ngModel)]="payGrade.minimumCtc"
             name="minimumCtc"
+            #minimumCtc="ngModel"
             min="0"
-            placeholder="Enter minimum CTC"
             required
+            placeholder="Enter minimum CTC"
           />
+
+          <div
+            class="error-message"
+            *ngIf="minimumCtc.invalid && minimumCtc.touched"
+          >
+            <small *ngIf="minimumCtc.errors?.['required']">
+              Minimum CTC is required
+            </small>
+
+            <small *ngIf="minimumCtc.errors?.['min']">
+              Minimum CTC cannot be negative
+            </small>
+          </div>
         </div>
 
-        <!-- Maximum CTC -->
-
         <div class="form-group">
-          <label>Maximum CTC</label>
+          <label>Maximum CTC <span class="required">*</span></label>
 
           <input
             type="number"
             [(ngModel)]="payGrade.maximumCtc"
             name="maximumCtc"
+            #maximumCtc="ngModel"
             min="0"
-            placeholder="Enter maximum CTC"
             required
+            placeholder="Enter maximum CTC"
           />
+
+          <div
+            class="error-message"
+            *ngIf="maximumCtc.invalid && maximumCtc.touched"
+          >
+            <small *ngIf="maximumCtc.errors?.['required']">
+              Maximum CTC is required
+            </small>
+
+            <small *ngIf="maximumCtc.errors?.['min']">
+              Maximum CTC cannot be negative
+            </small>
+          </div>
         </div>
 
-        
-
         <div class="form-group full-width">
-          <label>Description</label>
+          <label>Description <span class="required">*</span></label>
 
           <textarea
             [(ngModel)]="payGrade.description"
             name="description"
+            #description="ngModel"
             rows="4"
-            placeholder="Enter pay grade description"
             required
+            placeholder="Enter pay grade description"
           ></textarea>
-        </div>
 
-        
+          <div
+            class="error-message"
+            *ngIf="description.invalid && description.touched"
+          >
+            <small>Description is required</small>
+          </div>
+        </div>
 
         <div class="form-group full-width">
           <label>Status</label>
@@ -113,32 +148,19 @@
               <span class="slider"></span>
             </label>
 
-            <span
-              class="status-text"
-              [class.inactive]="!payGrade.isActive"
-            >
-              {{ payGrade.isActive ? 'Active' : 'Inactive' }}
+            <span class="status-text" [class.inactive]="!payGrade.isActive">
+              {{ payGrade.isActive ? "Active" : "Inactive" }}
             </span>
           </div>
         </div>
-
       </div>
 
       <div class="action-bar">
-        <button
-          type="button"
-          class="cancel-btn"
-          (click)="resetForm()"
-        >
+        <button type="button" class="cancel-btn" (click)="resetForm()">
           Reset
         </button>
 
-        <button
-          type="submit"
-          class="save-btn"
-        >
-          Save Pay Grade
-        </button>
+        <button type="submit" class="save-btn">Save Pay Grade</button>
       </div>
     </form>
   </div>

@@ -23,268 +23,156 @@
       <button class="load-btn" (click)="loadYearlyReview()">Load Review</button>
     </div>
 
-    <div class="section">
-      <h3>Quarter Summary</h3>
+    <form
+      #yearlyReviewForm="ngForm"
+      (ngSubmit)="saveYearlyReview(yearlyReviewForm)"
+    >
+      <div class="section">
+        <h3>Final Decisions</h3>
 
-      <table class="review-table">
-        <thead>
-          <tr>
-            <th>Quarter</th>
-            <th>Score</th>
-            <th>Rating</th>
-          </tr>
-        </thead>
+        <div class="form-grid">
+          <!-- Promotion -->
+          <div class="form-group">
+            <label>Promotion Decision <span class="required">*</span></label>
 
-        <tbody>
-          <tr *ngFor="let quarter of yearlyReview.quarters">
-            <td>Q{{ quarter.cycle }}</td>
-            <td>{{ quarter.score || "-" }}</td>
-            <td>{{ quarter.rating || "-" }}</td>
-          </tr>
+            <input
+              type="text"
+              name="promotionDecision"
+              [(ngModel)]="yearlyReview.promotionDecision"
+              #promotionDecision="ngModel"
+              required
+              (ngModelChange)="reviewSaved = false"
+              [disabled]="!canEdit()"
+              placeholder="Enter promotion decision"
+            />
 
-          <tr *ngIf="yearlyReview.quarters.length === 0">
-            <td colspan="3" class="empty-row">No quarterly data found</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+            <div
+              class="error-message"
+              *ngIf="promotionDecision.invalid && promotionDecision.touched"
+            >
+              <small *ngIf="promotionDecision.errors?.['required']">
+                Promotion Decision is required
+              </small>
+            </div>
+          </div>
 
-    <div class="section salary-history-section">
-      <h3>Salary History</h3>
-      <!-- *ngIf="salaryHistory.length > 0" -->
+          <!-- Increment -->
+          <div class="form-group">
+            <label>Increment Percentage <span class="required">*</span></label>
 
-      <div class="salary-table-wrapper">
-        <table class="salary-table">
-          <tbody>
-            <tr>
-              <th>Year</th>
+            <input
+              type="number"
+              name="incrementPercentage"
+              [(ngModel)]="yearlyReview.incrementPercentage"
+              #incrementPercentage="ngModel"
+              required
+              (ngModelChange)="reviewSaved = false"
+              [disabled]="!canEdit()"
+              placeholder="Enter increment %"
+            />
 
-              <ng-container *ngIf="salaryHistory.length > 0; else emptyYears">
-                <td *ngFor="let row of salaryHistory">
-                  <span *ngIf="!isEditingSalaryHistory">
-                    {{ row.year }}
-                  </span>
+            <div
+              class="error-message"
+              *ngIf="incrementPercentage.invalid && incrementPercentage.touched"
+            >
+              <small *ngIf="incrementPercentage.errors?.['required']">
+                Increment Percentage is required
+              </small>
+            </div>
+          </div>
 
-                  <input
-                    *ngIf="isEditingSalaryHistory"
-                    type="number"
-                    [(ngModel)]="row.year"
-                  />
-                </td>
-              </ng-container>
+          <!-- Bonus -->
+          <div class="form-group">
+            <label>Bonus Decision <span class="required">*</span></label>
 
-              <ng-template #emptyYears>
-                <td>No Data</td>
-              </ng-template>
-            </tr>
+            <input
+              type="text"
+              name="bonusDecision"
+              [(ngModel)]="yearlyReview.bonusDecision"
+              #bonusDecision="ngModel"
+              required
+              (ngModelChange)="reviewSaved = false"
+              [disabled]="!canEdit()"
+              placeholder="Enter bonus decision"
+            />
 
-            <tr>
-              <th>Salary</th>
+            <div
+              class="error-message"
+              *ngIf="bonusDecision.invalid && bonusDecision.touched"
+            >
+              <small *ngIf="bonusDecision.errors?.['required']">
+                Bonus Decision is required
+              </small>
+            </div>
+          </div>
 
-              <ng-container *ngIf="salaryHistory.length > 0; else emptyYears">
-                <td *ngFor="let row of salaryHistory">
-                  <span *ngIf="!isEditingSalaryHistory">
-                    {{ row.salary ?? "-" }}
-                  </span>
+          <!-- Retention -->
+          <div class="form-group">
+            <label>Retention Status <span class="required">*</span></label>
 
-                  <input
-                    *ngIf="isEditingSalaryHistory"
-                    type="number"
-                    [(ngModel)]="row.salary"
-                    placeholder="Enter Salary"
-                    (blur)="saveSalary(row)"
-                  />
-                </td>
-              </ng-container>
+            <input
+              type="text"
+              name="retentionStatus"
+              [(ngModel)]="yearlyReview.retentionStatus"
+              #retentionStatus="ngModel"
+              required
+              (ngModelChange)="reviewSaved = false"
+              [disabled]="!canEdit()"
+              placeholder="Enter retention status"
+            />
 
-              <ng-template #emptyYears>
-                <td>No Data</td>
-              </ng-template>
-            </tr>
-          </tbody>
-        </table>
-        <!-- <table class="salary-table">
-          <tbody>
-            <tr>
-              <th>Year</th>
+            <div
+              class="error-message"
+              *ngIf="retentionStatus.invalid && retentionStatus.touched"
+            >
+              <small *ngIf="retentionStatus.errors?.['required']">
+                Retention Status is required
+              </small>
+            </div>
+          </div>
+        </div>
 
-              <td *ngFor="let row of salaryHistory">
-                <span *ngIf="!isEditingSalaryHistory">
-                  {{ row.year }}
-                </span>
+        <!-- Director Remark -->
 
-                <input
-                  *ngIf="isEditingSalaryHistory"
-                  type="number"
-                  [(ngModel)]="row.year"
-                  placeholder="Year"
-                />
-              </td>
-            </tr>
+        <div class="form-group full-width">
+          <label>Director Final Remark <span class="required">*</span></label>
 
-            <tr>
-              <th>Salary</th>
+          <textarea
+            name="directorFinalRemark"
+            [(ngModel)]="yearlyReview.directorFinalRemark"
+            #directorFinalRemark="ngModel"
+            required
+            (ngModelChange)="reviewSaved = false"
+            [disabled]="!canEdit()"
+            placeholder="Enter final remark..."
+          ></textarea>
 
-              <td *ngFor="let row of salaryHistory">
-                <span *ngIf="!isEditingSalaryHistory">
-                  {{ row.salary }}
-                </span>
-
-                <input
-                  *ngIf="isEditingSalaryHistory"
-                  type="number"
-                  [(ngModel)]="row.salary"
-                  placeholder="Salary"
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table> -->
+          <div
+            class="error-message"
+            *ngIf="directorFinalRemark.invalid && directorFinalRemark.touched"
+          >
+            <small *ngIf="directorFinalRemark.errors?.['required']">
+              Director Final Remark is required
+            </small>
+          </div>
+        </div>
       </div>
 
-      <div class="salary-chart-card" *ngIf="salaryHistory.length > 0">
-        <canvas
-          baseChart
-          [type]="lineChartType"
-          [data]="salaryChartData"
-          [options]="salaryChartOptions"
-        >
-        </canvas>
-      </div>
-
-      <div class="salary-history-actions">
-        <button
-          type="button"
-          class="edit-salary-btn"
-          [disabled]="!canEdit()"
-          (click)="toggleSalaryEdit()"
-          [ngClass]="isEditingSalaryHistory ? 'save-salary-btn' : 'edit-salary-btn'"
-        >
-          {{ isEditingSalaryHistory ? "Save" : "Edit" }}
+      <div class="action-bar">
+        <button type="submit" class="save-btn" [disabled]="!canEdit()">
+          Save Review
         </button>
 
-        <!-- <button
-          *ngIf="isEditingSalaryHistory"
+        <button
           type="button"
-          class="save-salary-btn"
-          (click)="saveSalaryHistory()"
+          class="lock-btn"
+          (click)="openLockModal()"
+          [disabled]="!canLock()"
+          title="Please save the yearly review and complete all quarters before final lock"
         >
-          Save
-        </button> -->
-
-        <!-- <button
-          type="button"
-          class="delete-salary-btn"
-          (click)="deleteSalaryHistory()"
-          [disabled]="!canEdit()"
-        >
-          Delete
-        </button> -->
+          Final Lock
+        </button>
       </div>
-    </div>
-
-    <div class="section">
-      <h3>Final Decisions</h3>
-
-      <div class="form-grid">
-        <div class="form-group">
-          <label>Promotion Decision</label>
-          <input
-            type="text"
-            [(ngModel)]="yearlyReview.promotionDecision"
-            (ngModelChange)="reviewSaved = false"
-            [disabled]="!canEdit()"
-            placeholder="Enter promotion decision"
-          />
-        </div>
-
-        <div class="form-group">
-          <label>Increment Percentage</label>
-          <input
-            type="number"
-            [(ngModel)]="yearlyReview.incrementPercentage"
-            (ngModelChange)="reviewSaved = false"
-            [disabled]="!canEdit()"
-            placeholder="Enter increment %"
-          />
-        </div>
-
-        <div class="form-group">
-          <label>Bonus Decision</label>
-          <input
-            type="text"
-            [(ngModel)]="yearlyReview.bonusDecision"
-            (ngModelChange)="reviewSaved = false"
-            [disabled]="!canEdit()"
-            placeholder="Enter bonus decision"
-          />
-        </div>
-
-        <div class="form-group">
-          <label>Retention Status</label>
-          <input
-            type="text"
-            [(ngModel)]="yearlyReview.retentionStatus"
-            (ngModelChange)="reviewSaved = false"
-            [disabled]="!canEdit()"
-            placeholder="Enter retention status"
-          />
-        </div>
-      </div>
-
-      <div class="form-group full-width">
-        <label>Director Final Remark</label>
-        <textarea
-          [(ngModel)]="yearlyReview.directorFinalRemark"
-          (ngModelChange)="reviewSaved = false"
-          [disabled]="!canEdit()"
-          placeholder="Enter final remark..."
-        ></textarea>
-      </div>
-    </div>
-
-    <div class="action-bar">
-      <button
-        class="save-btn"
-        (click)="saveYearlyReview()"
-        [disabled]="!canEdit() || !canSaveReview()"
-        title="Please fill all the fields to save review"
-      >
-        Save Review
-      </button>
-
-      <button
-        class="lock-btn"
-        (click)="openLockModal()"
-        [disabled]="!canLock()"
-        title="Please save the yearly review and complete all quarters before final lock"
-      >
-        Final Lock
-      </button>
-    </div>
-
-    <div *ngIf="yearlyReview.isLocked" class="locked-msg">
-      Yearly Review Locked
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" *ngIf="showLockModal">
-  <div class="submit-modal">
-    <h3>Final Lock Review</h3>
-
-    <p>
-      Are you sure you want to lock this yearly review?
-      <br /><br />
-      After locking, no changes can be made to this review.
-    </p>
-
-    <div class="modal-actions">
-      <button class="cancel-btn" (click)="closeLockModal()">Cancel</button>
-
-      <button class="submit-btn" (click)="confirmLockYearlyReview()">
-        Final Lock
-      </button>
-    </div>
+    </form>
   </div>
 </div>

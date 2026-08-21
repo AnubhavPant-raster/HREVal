@@ -17,34 +17,96 @@
       <button class="clear-btn" (click)="clearSearch()">Clear</button>
     </div>
 
-    <div class="add-kra-section">
-      <div class="active-checkbox">
-        <input type="checkbox" id="activeCheck" [(ngModel)]="isActive" />
+    <form #kraForm="ngForm" (ngSubmit)="addKra(kraForm)">
+      <div class="add-kra-section">
+        <div class="active-checkbox">
+          <input
+            type="checkbox"
+            id="activeCheck"
+            [(ngModel)]="isActive"
+            name="isActive"
+          />
+        </div>
+
+        <!-- KRA Title -->
+
+        <div class="required-field">
+          <span class="required-star">*</span>
+
+          <input
+            class="kra-input"
+            type="text"
+            name="kraTitle"
+            [(ngModel)]="kraTitle"
+            #kraTitleModel="ngModel"
+            required
+            placeholder="Enter Template KRA"
+          />
+
+          <div
+            class="error-message"
+            *ngIf="kraTitleModel.invalid && kraTitleModel.touched"
+          >
+            <small>Template KRA is required</small>
+          </div>
+        </div>
+
+        <!-- Description -->
+
+        <div class="required-field">
+          <span class="required-star">*</span>
+
+          <input
+            class="description-input"
+            type="text"
+            name="description"
+            [(ngModel)]="description"
+            #descriptionModel="ngModel"
+            required
+            placeholder="Enter Description"
+          />
+
+          <div
+            class="error-message"
+            *ngIf="descriptionModel.invalid && descriptionModel.touched"
+          >
+            <small>Description is required</small>
+          </div>
+        </div>
+
+        <!-- Department -->
+
+        <div class="required-field">
+          <span class="required-star">*</span>
+
+          <select
+            class="department-select"
+            name="department"
+            [(ngModel)]="selectedDepartment"
+            #departmentModel="ngModel"
+            required
+          >
+            <option value="">Select Department</option>
+
+            <option
+              *ngFor="let dept of departments"
+              [value]="dept.departmentName"
+            >
+              {{ dept.departmentName }}
+            </option>
+          </select>
+
+          <div
+            class="error-message"
+            *ngIf="departmentModel.invalid && departmentModel.touched"
+          >
+            <small>Department is required</small>
+          </div>
+        </div>
+
+        <button type="submit">Add KRA</button>
       </div>
-      <input
-        class="kra-input"
-        type="text"
-        [(ngModel)]="kraTitle"
-        placeholder="Enter Template KRA"
-      />
-
-      <input
-        class="description-input"
-        type="text"
-        [(ngModel)]="description"
-        placeholder="Enter Description"
-      />
-
-      <select class="department-select" [(ngModel)]="selectedDepartment">
-        <option value="">Select Department</option>
-
-        <option *ngFor="let dept of departments" [value]="dept.departmentName">
-          {{ dept.departmentName }}
-        </option>
-      </select>
-
-      <button (click)="addKra()">Add KRA</button>
-    </div>
+    </form>
 
     <div *ngIf="loading" class="empty-state">Loading template KRAs...</div>
 
@@ -58,7 +120,11 @@
         <div class="header-active">Active</div>
       </div>
 
-      <div class="kra-item" *ngFor="let kra of templateKras" (dblclick)="openEditModal(kra)">
+      <div
+        class="kra-item"
+        *ngFor="let kra of templateKras"
+        (dblclick)="openEditModal(kra)"
+      >
         <div class="kra-left">
           <div class="kra-title editable">
             {{ kra.title }}
@@ -81,35 +147,108 @@
 </div>
 
 <div class="modal-overlay" *ngIf="showEditModal">
+
   <div class="modal-box">
+
     <h3>Edit Template KRA</h3>
 
-    <input
-      type="text"
-      [(ngModel)]="editKra.title"
-      placeholder="Template KRA Title"
-    />
+    <form
+      #editKraForm="ngForm"
+      (ngSubmit)="updateTemplateKra(editKraForm)"
+    >
 
-    <input
-      type="text"
-      [(ngModel)]="editKra.description"
-      placeholder="Description"
-    />
+      <div class="required-field tt">
 
-    <select [(ngModel)]="editKra.department">
-      <option value="">Select Department</option>
+        <span class="required-star">*</span>
 
-      <option
-        *ngFor="let dept of departments"
-        [value]="dept.departmentName"
-      >
-        {{ dept.departmentName }}
-      </option>
-    </select>
+        <input
+          type="text"
+          name="editTitle"
+          [(ngModel)]="editKra.title"
+          #editTitle="ngModel"
+          required
+          placeholder="Template KRA Title"
+        />
 
-    <div class="modal-actions">
-      <button (click)="updateTemplateKra()">Update</button>
-      <button class="cancel-btn" (click)="closeEditModal()">Cancel</button>
-    </div>
+        <div
+          class="error-message"
+          *ngIf="editTitle.invalid && editTitle.touched"
+        >
+          <small>Template KRA is required</small>
+        </div>
+
+      </div>
+
+      <div class="required-field tt">
+
+        <span class="required-star">*</span>
+
+        <input
+          type="text"
+          name="editDescription"
+          [(ngModel)]="editKra.description"
+          #editDescription="ngModel"
+          required
+          placeholder="Description"
+        />
+
+        <div
+          class="error-message"
+          *ngIf="editDescription.invalid && editDescription.touched"
+        >
+          <small>Description is required</small>
+        </div>
+
+      </div>
+
+      <div class="required-field tt">
+
+        <span class="required-star">*</span>
+
+        <select
+          name="editDepartment"
+          [(ngModel)]="editKra.department"
+          #editDepartment="ngModel"
+          required
+        >
+          <option value="">Select Department</option>
+
+          <option
+            *ngFor="let dept of departments"
+            [value]="dept.departmentName"
+          >
+            {{ dept.departmentName }}
+          </option>
+
+        </select>
+
+        <div
+          class="error-message"
+          *ngIf="editDepartment.invalid && editDepartment.touched"
+        >
+          <small>Department is required</small>
+        </div>
+
+      </div>
+
+      <div class="modal-actions">
+
+        <button type="submit">
+          Update
+        </button>
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="closeEditModal()"
+        >
+          Cancel
+        </button>
+
+      </div>
+
+    </form>
+
   </div>
+
 </div>

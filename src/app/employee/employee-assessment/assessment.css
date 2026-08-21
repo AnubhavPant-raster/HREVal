@@ -126,7 +126,9 @@
   background: #ffffff;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .evaluation-table input:focus {
@@ -154,7 +156,10 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease,
+    box-shadow 0.15s ease;
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
 }
 
@@ -182,10 +187,9 @@
   color: white;
 }
 
-.submit-section{
+.submit-section {
   margin-top: 10px;
 }
-
 
 .modal-overlay {
   position: fixed;
@@ -270,7 +274,7 @@
 
 .employee-comment-section label {
   font-weight: 600;
-  font-size:18px;
+  font-size: 18px;
 }
 
 .employee-comment-section textarea {
@@ -295,6 +299,92 @@
   margin-top: 8px;
 } */
 
+/* Overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  animation: fadeIn 0.25s ease;
+}
+
+/* Modal */
+.modal-box {
+  width: 420px;
+  max-width: 90%;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
+  text-align: center;
+  animation: slideUp 0.25s ease;
+}
+
+/* Heading */
+.modal-box h3 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+/* Message */
+.modal-box p {
+  margin: 0;
+  font-size: 15px;
+  color: #555;
+  line-height: 1.6;
+}
+
+/* Button container */
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+/* OK button */
+.modal-actions button {
+  min-width: 120px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.modal-actions button:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(25px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 
 .toast {
   position: fixed;
@@ -315,6 +405,98 @@
 
 .error {
   background: #dc2626;
+}
+
+.required-field {
+  position: relative;
+  width: 100%;
+}
+
+.required-star {
+  position: absolute;
+  top: -10px;
+  right: 2px;
+  color: #dc3545;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  z-index: 2;
+}
+
+.required-field input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.required {
+  color: #dc3545;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+.error-message {
+  margin-top: 6px;
+  min-height: 18px;
+}
+
+.error-message small {
+  display: block;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.employee-comment-section textarea.ng-invalid.ng-touched {
+  border-color: #dc2626;
+  background: #fff8f8;
+}
+
+.employee-comment-section textarea.ng-valid.ng-touched {
+  border-color: #16a34a;
+}
+
+
+.evaluation-table input.ng-invalid.ng-touched {
+  border-color: #dc2626;
+  background: #fff8f8;
+}
+
+.evaluation-table input.ng-valid.ng-touched {
+  border-color: #16a34a;
+}
+
+.evaluation-table input:disabled,
+.employee-comment-section textarea:disabled {
+  background: #f3f4f6;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.required-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.modal-actions button:disabled {
+  background: #cbd5e1 !important;
+  color: #64748b !important;
+  cursor: not-allowed;
+  opacity: .7;
+}
+
+.employee-comment-section textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+  outline: none;
+}
+
+.employee-comment-section textarea,
+.evaluation-table input {
+  transition:
+      border-color .2s ease,
+      box-shadow .2s ease,
+      background .2s ease;
 }
 
 @media (max-width: 1100px) {
@@ -344,4 +526,3 @@
     width: 100%;
   }
 }
-

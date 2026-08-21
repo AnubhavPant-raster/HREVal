@@ -2,155 +2,428 @@
   <div *ngIf="message" class="toast" [ngClass]="messageType">
     {{ message }}
   </div>
+
   <div class="card">
     <h2>Add New Employee</h2>
 
-    <form (ngSubmit)="addEmployee()">
+    <form #employeeForm="ngForm" (ngSubmit)="addEmployee(employeeForm)">
       <div class="form-grid">
+        <!-- First Name -->
         <div class="form-group">
-          <label>First Name</label>
+          <label>First Name <span class="required">*</span></label>
+
           <input
             type="text"
             [(ngModel)]="employee.firstName"
-            (ngModelChange)="employee.firstName = capitalize($event)"
+            (ngModelChange)="
+              employee.firstName = capitalize($event);
+              onTextChange(employee.firstName, 'COMMENT', 'firstName')
+            "
             name="firstName"
             required
+            #firstName="ngModel"
           />
+
+          <div
+            class="error-message"
+            *ngIf="
+              firstName.invalid && (firstName.touched || employeeForm.submitted)
+            "
+          >
+            <span *ngIf="firstName.errors?.['required']">
+              First Name is required.
+            </span>
+          </div>
+
+          <!-- <div
+            class="error-message"
+            *ngIf="validationErrors['firstName']?.length"
+          >
+            <small *ngFor="let issue of validationErrors['firstName']">
+              {{ issue }}
+            </small>
+          </div> -->
         </div>
 
+        <!-- Last Name -->
         <div class="form-group">
-          <label>Last Name</label>
+          <label>Last Name <span class="required">*</span></label>
+
           <input
             type="text"
             [(ngModel)]="employee.lastName"
             (ngModelChange)="employee.lastName = capitalize($event)"
             name="lastName"
             required
+            #lastName="ngModel"
           />
+
+          <div
+            class="error-message"
+            *ngIf="
+              lastName.invalid && (lastName.touched || employeeForm.submitted)
+            "
+          >
+            <span *ngIf="lastName.errors?.['required']">
+              Last Name is required.
+            </span>
+          </div>
         </div>
 
+        <!-- Username -->
         <div class="form-group">
-          <label>User Name</label>
+          <label>User Name <span class="required">*</span></label>
+
           <input
             type="text"
             [(ngModel)]="employee.username"
             name="username"
             required
+            #username="ngModel"
+            pattern="^[A-Za-z0-9._]+$"
           />
+
+          <div
+            class="error-message"
+            *ngIf="
+              username.invalid && (username.touched || employeeForm.submitted)
+            "
+          >
+            <span *ngIf="username.errors?.['required']">
+              User Name is required.
+            </span>
+          </div>
         </div>
 
+        <!-- Email -->
         <div class="form-group">
-          <label>Email</label>
+          <label>Email <span class="required">*</span></label>
+
           <input
             type="email"
             [(ngModel)]="employee.email"
             name="email"
             required
+            email
+            #email="ngModel"
           />
+
+          <div
+            class="error-message"
+            *ngIf="email.invalid && (email.touched || employeeForm.submitted)"
+          >
+            <span *ngIf="email.errors?.['required']"> Email is required. </span>
+
+            <span *ngIf="email.errors?.['email']">
+              Please enter a valid email.
+            </span>
+          </div>
         </div>
 
+        <!-- Phone -->
         <div class="form-group">
-          <label>Phone Number</label>
-          <input type="text" [(ngModel)]="employee.phone" name="phone" />
+          <label>Phone Number <span class="required">*</span></label>
+
+          <input
+            type="text"
+            [(ngModel)]="employee.phone"
+            name="phone"
+            #phone="ngModel"
+            required
+            pattern="^[0-9]{10}$"
+          />
+
+          <div class="error-message" *ngIf="phone.invalid && phone.touched">
+            <small *ngIf="phone.errors?.['required']">
+              Phone Number is required
+            </small>
+
+            <small *ngIf="phone.errors?.['pattern']">
+              Enter a valid 10-digit phone number
+            </small>
+          </div>
         </div>
 
+        <!-- Employee ID -->
         <div class="form-group">
-          <label>Employee ID</label>
+          <label>Employee ID <span class="required">*</span></label>
+
           <input
             type="text"
             [(ngModel)]="employee.employeeId"
             name="employeeId"
+            required
+            #employeeId="ngModel"
           />
+
+          <div
+            class="error-message"
+            *ngIf="
+              employeeId.invalid &&
+              (employeeId.touched || employeeForm.submitted)
+            "
+          >
+             <span *ngIf="employeeId.errors?.['required']">
+              Employee ID is required.
+            </span>
+          </div>
         </div>
 
+        <!-- Joining Date -->
         <div class="form-group">
-          <label>Joining Date</label>
-          <input type="date" [(ngModel)]="employee.joinDate" name="joinDate" />
+          <label>Joining Date <span class="required">*</span></label>
+
+          <input
+            type="date"
+            [(ngModel)]="employee.joinDate"
+            name="joinDate"
+            required
+            #joinDate="ngModel"
+          />
+
+          <div
+            class="error-message"
+            *ngIf="
+              joinDate.invalid && (joinDate.touched || employeeForm.submitted)
+            "
+          >
+            <span *ngIf="joinDate.errors?.['required']">
+              Joining Date is required.
+            </span>
+          </div>
         </div>
 
+        <!-- Department -->
         <div class="form-group">
-          <label>Department</label>
+          <label>Department <span class="required">*</span></label>
 
-          <select [(ngModel)]="employee.departmentId" name="departmentId">
+          <select
+            [(ngModel)]="employee.departmentId"
+            name="departmentId"
+            required
+            #departmentId="ngModel"
+          >
             <option [ngValue]="null">Select Department</option>
 
             <option *ngFor="let dept of departments" [ngValue]="dept.id">
               {{ dept.departmentName }}
             </option>
           </select>
+
+          <div
+            class="error-message"
+            *ngIf="
+              departmentId.invalid &&
+              (departmentId.touched || employeeForm.submitted)
+            "
+          >
+            <span *ngIf="departmentId.errors?.['required']">
+              Department is required.
+            </span>
+          </div>
         </div>
 
+        <!-- Designation -->
         <div class="form-group">
-          <label>Designation</label>
+          <label>Designation <span class="required">*</span></label>
 
-          <select [(ngModel)]="employee.designationId" name="designationId">
+          <select
+            [(ngModel)]="employee.designationId"
+            name="designationId"
+            required
+            #designationId="ngModel"
+          >
             <option [ngValue]="null">Select Designation</option>
 
             <option *ngFor="let d of designations" [ngValue]="d.id">
               {{ d.roleName }}
             </option>
           </select>
+
+          <div
+            class="error-message"
+            *ngIf="
+              designationId.invalid &&
+              (designationId.touched || employeeForm.submitted)
+            "
+          >
+            <span *ngIf="designationId.errors?.['required']">
+              Designation is required.
+            </span>
+          </div>
         </div>
 
+        <!-- Role -->
         <div class="form-group">
-          <label>Role</label>
+          <label>Role <span class="required">*</span></label>
 
-          <select [(ngModel)]="employee.role" name="userGroupId">
+          <select
+            [(ngModel)]="employee.role"
+            name="role"
+            required
+            #role="ngModel"
+          >
             <option [ngValue]="null">Select Role</option>
 
             <option *ngFor="let g of userRoles" [ngValue]="g.groupName">
               {{ g.groupName }}
             </option>
           </select>
+
+          <div
+            class="error-message"
+            *ngIf="role.invalid && (role.touched || employeeForm.submitted)"
+          >
+            <span *ngIf="role.errors?.['required']">
+              Role is required.
+            </span>
+          </div>
         </div>
 
+        <!-- Login Type -->
         <div class="form-group">
-          <label>Login Type</label>
+          <label>Login Type <span class="required">*</span></label>
 
-          <select [(ngModel)]="employee.loginType" name="loginType">
+          <select
+            [(ngModel)]="employee.loginType"
+            name="loginType"
+            required
+            #loginType="ngModel"
+          >
             <option [ngValue]="null">Select Login Type</option>
 
             <option *ngFor="let type of loginTypes" [ngValue]="type">
               {{ type }}
             </option>
           </select>
+
+          <div
+            class="error-message"
+            *ngIf="
+              loginType.invalid && (loginType.touched || employeeForm.submitted)
+            "
+          >
+            <span *ngIf="loginType.errors?.['required']">
+              Login is required.
+            </span>
+          </div>
         </div>
 
+        <!-- Supervisor -->
         <div class="form-group">
-          <label>Supervisor</label>
+          <label>Supervisor <span class="required">*</span></label>
 
-          <select [(ngModel)]="employee.supervisorId" name="supervisorId">
+          <select
+            [(ngModel)]="employee.supervisorId"
+            name="supervisorId"
+            required
+            #supervisorId="ngModel"
+          >
             <option [ngValue]="null">Select Supervisor</option>
 
             <option *ngFor="let s of supervisors" [ngValue]="s.id">
               {{ s.firstName }} {{ s.lastName }}
             </option>
           </select>
+
+          <div
+            class="error-message"
+            *ngIf="
+              supervisorId.invalid &&
+              (supervisorId.touched || employeeForm.submitted)
+            "
+          >
+            <span *ngIf="supervisorId.errors?.['required']">
+              Supervisor is required.
+            </span>
+          </div>
         </div>
 
+        <!-- HR -->
         <div class="form-group">
-          <label>User Group</label>
+          <label>HR <span class="required">*</span></label>
 
-          <select [(ngModel)]="employee.userGroupId" name="userGroupId">
+          <select
+            [(ngModel)]="employee.hrId"
+            name="hrId"
+            required
+            #hrId="ngModel"
+          >
+            <option [ngValue]="null">Select HR</option>
+
+            <option *ngFor="let hr of hrs" [ngValue]="hr.id">
+              {{ hr.firstName }} {{ hr.lastName }}
+            </option>
+          </select>
+
+          <div
+            class="error-message"
+            *ngIf="hrId.invalid && (hrId.touched || employeeForm.submitted)"
+          >
+            <span *ngIf="hrId.errors?.['required']">
+              HR is required.
+            </span>
+          </div>
+        </div>
+
+        <!-- User Group -->
+        <div class="form-group">
+          <label>User Group <span class="required">*</span></label>
+
+          <select
+            [(ngModel)]="employee.userGroupId"
+            name="userGroupId"
+            required
+            #userGroupId="ngModel"
+          >
             <option [ngValue]="null">Select User Group</option>
 
             <option *ngFor="let g of userGroups" [ngValue]="g.id">
               {{ g.groupName }}
             </option>
           </select>
+
+          <div
+            class="error-message"
+            *ngIf="
+              userGroupId.invalid &&
+              (userGroupId.touched || employeeForm.submitted)
+            "
+          >
+            <span *ngIf="userGroupId.errors?.['required']">
+              User Group is required.
+            </span>
+          </div>
         </div>
 
+        <!-- Password -->
         <div class="form-group">
-          <label>Password</label>
+          <label>Password <span class="required">*</span></label>
+
           <input
             type="password"
             [(ngModel)]="employee.password"
             name="password"
+            required
+            #password="ngModel"
+            minLength="8"
           />
+
+          <div
+            class="error-message"
+            *ngIf="
+              password.invalid && (password.touched || employeeForm.submitted)
+            "
+          >
+            <span *ngIf="password.errors?.['required']">
+              Password is required.
+            </span>
+          </div>
         </div>
 
+        <!-- Preferences -->
         <div class="form-group full-width">
-          <label>Preference</label>
+          <label>Preference <span class="required">*</span></label>
 
           <div class="checkbox-group">
             <label class="checkbox-item">
@@ -175,7 +448,7 @@
               <input
                 type="checkbox"
                 [(ngModel)]="employee.preferences.reminder"
-                name="prefInApp"
+                name="prefReminder"
               />
               Reminder
             </label>
@@ -185,6 +458,7 @@
 
       <div class="actions">
         <button type="submit" class="btn-save">Add Employee</button>
+
         <button type="button" class="btn-cancel" (click)="reset()">
           Cancel
         </button>

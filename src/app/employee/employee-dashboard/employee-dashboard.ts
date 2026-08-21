@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { KraService } from '../../services/kra.service';
 import { WorkflowService } from '../../services/workflow.service';
 import { Router } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 
 @Component({
@@ -22,7 +22,15 @@ export class EmployeeDashboard {
   messageType: 'success' | 'error' | '' = '';
   softTalents: string = '';
   nextYearVision: string = '';
+  showEscalationModal = false;
+  isEscalationExpired = false;
+  escalationMessage = '';
+  isSendingRequest = false;
+  kraIssues: string[] = [];
+  kpiIssues: { [index: number]: string[] } = {};
   private baseUrl = 'http://localhost:8090/api/v1';
+  softTalentIssues: string[] = [];
+  isValidatingSoftTalent = false;
 
   constructor(
     private kraService: KraService,
@@ -32,13 +40,7 @@ export class EmployeeDashboard {
   ) {}
 
   ngOnInit() {
-    if (!this.workflow.getActions().length) {
-      // reload workflow first
-      this.loadWorkflowAndThenLoadKras();
-    } else {
-      this.loadKras();
-    }
-    this.loadSoftTalents();
+    this.checkElapsedDays();
   }
 
   loadWorkflowAndThenLoadKras() {
@@ -72,7 +74,6 @@ export class EmployeeDashboard {
 
         localStorage.setItem('role', workflow.role);
 
-        // AFTER WORKFLOW → LOAD DATA
         this.loadKras();
       },
       error: () => {
@@ -115,12 +116,16 @@ export class EmployeeDashboard {
   }
 
   saveSoftTalents() {
-
-    if(!this.canEditSoftTalents()){
+    if (!this.canEditSoftTalents()) {
       return;
     }
 
     if (!this.softTalents?.trim()) {
+      return;
+    }
+
+    if (this.softTalentIssues.length > 0) {
+      this.showMessage('Please fix validation issues before saving.', 'error');
       return;
     }
 
@@ -157,13 +162,21 @@ export class EmployeeDashboard {
   }
 
   openEditModal(kra: any) {
+    if (this.isEscalationExpired) {
+      return;
+    }
+
     this.editingKra = JSON.parse(JSON.stringify(kra));
     this.showEditModal = true;
+    this.kraIssues = [];
+    this.kpiIssues = {};
   }
 
   closeEditModal() {
     this.showEditModal = false;
     this.editingKra = null;
+    this.kraIssues = [];
+    this.kpiIssues = {};
   }
 
   getKraDisplayStatus(kra: any): string {
@@ -241,6 +254,9 @@ export class EmployeeDashboard {
   }
 
   submitAll() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (this.getOverallKraTotal() > 100) {
       this.showMessage('Total KRA Weightage should be equal to 100', 'error');
       return;
@@ -248,6 +264,14 @@ export class EmployeeDashboard {
 
     if (!String(this.softTalents || '').trim()) {
       this.showMessage('Please enter Soft Talents first', 'error');
+      return;
+    }
+
+    if (this.softTalentIssues.length > 0) {
+      this.showMessage(
+        'Please fix the Soft Talents validation errors before submitting.',
+        'error',
+      );
       return;
     }
 
@@ -259,6 +283,31 @@ export class EmployeeDashboard {
     }
 
     this.showSubmitModal = true;
+  }
+
+  validateSoftTalents() {
+    if (!this.softTalents?.trim()) {
+      this.softTalentIssues = [];
+      return;
+    }
+
+    this.isValidatingSoftTalent = true;
+
+    this.http
+      .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+        text: this.softTalents,
+        type: 'SOFT_TALENT',
+      })
+      .subscribe({
+        next: (res) => {
+          this.softTalentIssues = res.issues || [];
+          this.isValidatingSoftTalent = false;
+        },
+
+        error: () => {
+          this.isValidatingSoftTalent = false;
+        },
+      });
   }
 
   getOverallKraTotal(): number {
@@ -340,7 +389,33 @@ export class EmployeeDashboard {
   //   );
   // }
 
-  updateAll() {
+  updateAll(form: NgForm) {
+    if (form.invalid) {
+      this.showMessage('Please fill all mandatory fields', 'error');
+
+      Object.values(form.controls).forEach((control: any) => {
+        control.control.markAsTouched();
+      });
+
+      return;
+    }
+
+    if (this.kraIssues.length > 0) {
+      this.showMessage('Please fix KRA validation errors.', 'error');
+
+      return;
+    }
+
+    for (const issues of Object.values(this.kpiIssues)) {
+      if (issues.length > 0) {
+        this.showMessage('Please fix KPI validation errors.', 'error');
+
+        return;
+      }
+    }
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (!this.editingKra) return;
 
     const kraPayload = {
@@ -356,6 +431,40 @@ export class EmployeeDashboard {
         this.showMessage(err.error?.message || 'KRA update failed', 'error');
       },
     });
+  }
+
+  validateKraTitle() {
+    if (!this.editingKra?.kraTitle?.trim()) {
+      this.kraIssues = [];
+      return;
+    }
+
+    this.http
+      .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+        text: this.editingKra.kraTitle,
+        type: 'KRA',
+      })
+      .subscribe((res) => {
+        this.kraIssues = res.issues || [];
+      });
+  }
+
+  validateKpi(index: number) {
+    const value = this.editingKra.kpis[index].kpi;
+
+    if (!value?.trim()) {
+      this.kpiIssues[index] = [];
+      return;
+    }
+
+    this.http
+      .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+        text: value,
+        type: 'KPI',
+      })
+      .subscribe((res) => {
+        this.kpiIssues[index] = res.issues || [];
+      });
   }
 
   updateKpisSequentially(index: number) {
@@ -410,6 +519,9 @@ export class EmployeeDashboard {
   }
 
   editKpi(kpi: any) {
+    if (this.isEscalationExpired) {
+      return;
+    }
     localStorage.setItem('editKpi', JSON.stringify(kpi));
     this.router.navigate(['/dashboard/employee/add-kpi']);
   }
@@ -437,6 +549,84 @@ export class EmployeeDashboard {
       (sum: number, k: any) => sum + (k.weightage || 0),
       0,
     );
+  }
+
+  checkElapsedDays() {
+    const employeeId = Number(localStorage.getItem('userId'));
+    const evaluationYear = Number(localStorage.getItem('year')) || 2026;
+    const evaluationCycle = Number(localStorage.getItem('cycle')) || 1;
+
+    this.http
+      .get(`${this.baseUrl}/cycleStatus/elapsed-days`, {
+        params: {
+          employeeId,
+          evaluationYear,
+          evaluationCycle,
+        },
+      })
+      .subscribe({
+        next: (res: any) => {
+          const data = res.data ?? res;
+
+          const elapsedDays = Number(data.remainingDays);
+
+          if (elapsedDays > 0) {
+            this.isEscalationExpired = true;
+
+            this.escalationMessage =
+              'Your escalation days have exceeded. Please contact HR.';
+            this.showEscalationModal = true;
+
+            return;
+          }
+
+          this.isEscalationExpired = false;
+
+          this.loadSoftTalents();
+
+          if (!this.workflow.getActions().length) {
+            this.loadWorkflowAndThenLoadKras();
+          } else {
+            this.loadKras();
+          }
+        },
+        error: (err) => {
+          this.showMessage(
+            err.error?.message || 'Unable to verify escalation status',
+            'error',
+          );
+        },
+      });
+  }
+
+  sendReopenRequest() {
+    this.isSendingRequest = true;
+
+    const payload = {
+      employeeId: Number(localStorage.getItem('userId')),
+      year: Number(localStorage.getItem('year')),
+      cycle: Number(localStorage.getItem('cycle')),
+    };
+
+    this.http
+      .post(`${this.baseUrl}/evaluation/reopen-request`, payload)
+      .subscribe({
+        next: () => {
+          this.isSendingRequest = false;
+          this.showEscalationModal = false;
+
+          this.showMessage('Open group request sent successfully.', 'success');
+        },
+
+        error: (err) => {
+          this.isSendingRequest = false;
+
+          this.showMessage(
+            err.error?.message || 'Failed to send request.',
+            'error',
+          );
+        },
+      });
   }
 
   showMessage(msg: string, type: 'success' | 'error') {

@@ -19,6 +19,7 @@
         "
         (click)="closeSidebarOnMobile()"
       >
+        <mat-icon class="sidebar-icon">dashboard</mat-icon>
         Dashboard
       </button>
 
@@ -30,6 +31,7 @@
         routerLink="/dashboard/employee/self-evaluation"
         (click)="closeSidebarOnMobile()"
       >
+        <mat-icon class="sidebar-icon">assignment</mat-icon>
         Self Evaluation
       </button>
 
@@ -38,7 +40,11 @@
         *ngIf="workflow.hasAction('CREATE_KRA')"
         (click)="toggleEmployeeMenu()"
       >
-        <span class="arrow" [class.rotate]="showEmployeeMenu">▶</span>KRA/KPI
+        <span class="arrow"
+          ><mat-icon class="sidebar-icon">account_tree</mat-icon></span
+        >
+
+        KRA/KPI
       </button>
 
       <div class="submenu" [class.open]="showEmployeeMenu">
@@ -63,19 +69,16 @@
     </div>
 
     <div class="menu" *ngIf="role === 'SUPERVISOR'">
-      <button class="menu-btn dropdown-btn" (click)="toggleSupervisorMenu()">
-        <span class="arrow" [class.rotate]="showSupervisorMenu">▶</span
-        >Dashboard
-      </button>
-      <div class="submenu" [class.open]="showSupervisorMenu">
-        <!-- <button
-          class="menu-btn dropdown-btn"
-          [routerLink]="'/dashboard/supervisor/supervisor-overview'"
+      <button class="menu-btn dropdown-btn" (click)="toggleEmployeeMenu()">
+        <span class="arrow"
+          ><mat-icon class="sidebar-icon">groups</mat-icon></span
         >
-          Overview
-        </button> -->
+        Team Performance
+      </button>
+
+      <div class="submenu" [class.open]="showEmployeeMenu">
         <button
-          class="menu-btn dropdown-btn"
+          class="menu-btn"
           [routerLink]="'/dashboard/supervisor/review-list'"
           (click)="closeSidebarOnMobile()"
         >
@@ -87,15 +90,68 @@
           [routerLink]="'/dashboard/supervisor/supervisor-evaluation'"
           (click)="closeSidebarOnMobile()"
         >
-          Evaluation
+          Employee Evaluation
+        </button>
+      </div>
+
+      <button class="menu-btn dropdown-btn" (click)="toggleSupervisorMenu()">
+        <span class="arrow"
+          ><mat-icon class="sidebar-icon">person</mat-icon></span
+        >
+        My Performance
+      </button>
+
+      <div class="submenu" [class.open]="showSupervisorMenu">
+        <button
+          class="menu-btn"
+          routerLink="/dashboard/employee"
+          *ngIf="
+            !workflow.hasAnyAction(['FILL_SELF_REVIEW', 'SUBMIT_SELF_REVIEW'])
+          "
+          (click)="closeSidebarOnMobile()"
+        >
+          Dashboard
+        </button>
+
+        <button
+          class="menu-btn"
+          *ngIf="
+            workflow.hasAnyAction(['FILL_SELF_REVIEW', 'SUBMIT_SELF_REVIEW'])
+          "
+          routerLink="/dashboard/employee/self-evaluation"
+          (click)="closeSidebarOnMobile()"
+        >
+          Self Evaluation
+        </button>
+
+        <button
+          class="menu-btn"
+          *ngIf="workflow.hasAction('CREATE_KRA')"
+          routerLink="/dashboard/employee/add-kra"
+          (click)="closeSidebarOnMobile()"
+        >
+          Add KRA
+        </button>
+
+        <button
+          class="menu-btn"
+          *ngIf="workflow.hasAction('ADD_KPI')"
+          routerLink="/dashboard/employee/add-kpi"
+          (click)="closeSidebarOnMobile()"
+        >
+          Add KPI
         </button>
       </div>
     </div>
 
     <div class="menu" *ngIf="role === 'SERVICE'">
       <button class="menu-btn dropdown-btn" (click)="toggleServiceMenu()">
-        <span class="arrow" [class.rotate]="showServiceMenu">▶</span>Service
+        <span class="arrow"
+          ><mat-icon class="sidebar-icon">business_center</mat-icon></span
+        >
+        Service
       </button>
+
       <div class="submenu" [class.open]="showServiceMenu">
         <button
           class="submenu-btn"
@@ -104,6 +160,7 @@
         >
           Department
         </button>
+
         <button
           class="submenu-btn"
           [routerLink]="'/dashboard/service/designation'"
@@ -111,6 +168,7 @@
         >
           Designation
         </button>
+
         <button
           class="submenu-btn"
           [routerLink]="'/dashboard/service/service-dashboard'"
@@ -122,11 +180,14 @@
     </div>
 
     <div class="menu" *ngIf="role === 'HR'">
-      <button class="menu-btn dropdown-btn" (click)="toggleHrMenu()">
-        <span class="arrow" [class.rotate]="showHrMenu">▶</span>Dashboard
+      <button class="menu-btn dropdown-btn" (click)="toggleHrDashboardMenu()">
+        <span class="arrow"
+          ><mat-icon class="sidebar-icon">dashboard</mat-icon></span
+        >
+        Dashboard
       </button>
 
-      <div class="submenu" [class.open]="showHrMenu">
+      <div class="submenu" [class.open]="showHrDashboardMenu">
         <button
           class="submenu-btn"
           routerLink="/dashboard/hr/overview"
@@ -143,109 +204,123 @@
           Review Progress
         </button>
       </div>
-
-      <button class="menu-btn dropdown-btn" (click)="toggleEmpMenu()">
-        <span class="arrow" [class.rotate]="showEmpMenu">▶</span>Employee
-        Management
+      <button class="menu-btn dropdown-btn" (click)="toggleHrTeamMenu()">
+        <span class="arrow"
+          ><mat-icon class="sidebar-icon">rate_review</mat-icon></span
+        >Team Performance
       </button>
-      <div class="submenu" [class.open]="showEmpMenu">
+
+      <div class="submenu" [class.open]="showHrTeamMenu">
         <button
           class="submenu-btn"
-          [routerLink]="'/dashboard/hr/employee/employee-profile'"
+          [routerLink]="'/dashboard/supervisor/review-list'"
           (click)="closeSidebarOnMobile()"
         >
-          Employee Profiles
+          Employee KRA/KPI
         </button>
+
         <button
           class="submenu-btn"
-          [routerLink]="'/dashboard/hr/employee/add-employee'"
+          [routerLink]="'/dashboard/supervisor/supervisor-evaluation'"
           (click)="closeSidebarOnMobile()"
         >
-          Add Employee
-        </button>
-        <button
-          class="submenu-btn"
-          [routerLink]="'/dashboard/hr/employee/employee-compensation'"
-        >
-          Employee Compensation
+          Employee Evaluation
         </button>
       </div>
 
-      <button class="menu-btn dropdown-btn" (click)="toggleOrgMenu()">
-        <span class="arrow" [class.rotate]="showOrgMenu">▶</span>Organisation
-        Management
-      </button>
-      <div class="submenu" [class.open]="showOrgMenu">
-        <button
-          class="submenu-btn"
-          [routerLink]="'/dashboard/hr/organisation-management/department'"
-          (click)="closeSidebarOnMobile()"
-        >
-          Department
-        </button>
-        <button
-          class="submenu-btn"
-          [routerLink]="'/dashboard/hr/organisation-management/designation'"
-          (click)="closeSidebarOnMobile()"
-        >
-          Designation
-        </button>
-        <button
-          class="submenu-btn"
-          [routerLink]="
-            '/dashboard/hr/organisation-management/supervisor-mapping'
-          "
-          (click)="closeSidebarOnMobile()"
-        >
-          Supervisor Mapping
-        </button>
-        <button
-          class="submenu-btn"
-          [routerLink]="
-            '/dashboard/hr/organisation-management/organisation-hierarchy'
-          "
-          (click)="closeSidebarOnMobile()"
-        >
-          Organisation Heirarchy
-        </button>
-      </div>
-
-      <!-- <button
-        class="menu-btn dropdown-btn"
-        [routerLink]="'/dashboard/hr/performance-management'"
-      >
-        Performance Management
-      </button> -->
-
-      <button class="menu-btn dropdown-btn" (click)="toggleEvalMenu()">
-        <span class="arrow" [class.rotate]="showEvalMenu">▶</span>Review and
-        Evaluation
-      </button>
-      <div class="submenu" [class.open]="showEvalMenu">
-        <button
-          class="submenu-btn"
-          [routerLink]="'/dashboard/hr/review-and-evaluation/quarterly-review'"
-          (click)="closeSidebarOnMobile()"
-        >
-          Quarterly Review
-        </button>
-        <button
-          class="submenu-btn"
-          [routerLink]="'/dashboard/hr/review-and-evaluation/final-evaluation'"
-          (click)="closeSidebarOnMobile()"
-        >
-          Yearly Review
-        </button>
+      <div class="submenu" [class.open]="showHrTeamMenu">
         <!-- <button
-          class="submenu-btn"
-          [routerLink]="'/dashboard/hr/review-and-evaluation/reports'"
+          class="menu-btn dropdown-btn"
+          [routerLink]="'/dashboard/hr/performance-management'"
+        >
+          Performance Management
+        </button> -->
+
+        <button class="menu-btn dropdown-btn" (click)="toggleEvalMenu()">
+          <span class="arrow" [class.rotate]="showEvalMenu">▶</span>Review and
+          Evaluation
+        </button>
+        <div class="submenu" [class.open]="showEvalMenu">
+          <button
+            class="submenu-btn"
+            [routerLink]="
+              '/dashboard/hr/review-and-evaluation/quarterly-review'
+            "
+            (click)="closeSidebarOnMobile()"
+          >
+            Quarterly Review
+          </button>
+          <button
+            class="submenu-btn"
+            [routerLink]="
+              '/dashboard/hr/review-and-evaluation/final-evaluation'
+            "
+            (click)="closeSidebarOnMobile()"
+          >
+            Yearly Review
+          </button>
+        </div>
+      </div>
+      <button class="menu-btn dropdown-btn" (click)="toggleHrMyMenu()">
+        <span class="arrow"
+          ><mat-icon class="sidebar-icon">assessment</mat-icon></span
+        >My Performance
+      </button>
+      <div class="submenu" [class.open]="showHrMyMenu">
+        <button
+          class="menu-btn"
+          routerLink="/dashboard/employee"
+          *ngIf="
+            !workflow.hasAnyAction(['FILL_SELF_REVIEW', 'SUBMIT_SELF_REVIEW'])
+          "
           (click)="closeSidebarOnMobile()"
         >
-          Reports
-        </button> -->
+          Dashboard
+        </button>
+
+        <button
+          class="menu-btn"
+          *ngIf="
+            workflow.hasAnyAction(['FILL_SELF_REVIEW', 'SUBMIT_SELF_REVIEW'])
+          "
+          routerLink="/dashboard/employee/self-evaluation"
+          (click)="closeSidebarOnMobile()"
+        >
+          Self Evaluation
+        </button>
+
+        <button
+          class="menu-btn dropdown-btn"
+          *ngIf="workflow.hasAction('CREATE_KRA')"
+          (click)="toggleEmployeeMenu()"
+        >
+          <span class="arrow" [class.rotate]="showEmployeeMenu">▶</span>KRA/KPI
+        </button>
+
+        <div class="submenu" [class.open]="showEmployeeMenu">
+          <button
+            class="menu-btn"
+            *ngIf="workflow.hasAction('CREATE_KRA')"
+            routerLink="/dashboard/employee/add-kra"
+            (click)="closeSidebarOnMobile()"
+          >
+            Add KRA
+          </button>
+
+          <button
+            class="menu-btn"
+            *ngIf="workflow.hasAction('ADD_KPI')"
+            routerLink="/dashboard/employee/add-kpi"
+            (click)="closeSidebarOnMobile()"
+          >
+            Add KPI
+          </button>
+        </div>
       </div>
       <button class="menu-btn dropdown-btn" (click)="toggleReportMenu()">
-        <span class="arrow" [class.rotate]="showReportMenu">▶</span>Reports
+        <span class="arrow"
+          ><mat-icon class="sidebar-icon">notifications</mat-icon></span
+        >Reports
       </button>
       <div class="submenu" [class.open]="showReportMenu">
         <button
@@ -272,8 +347,10 @@
           Quarterly/Yearly Reports
         </button>
       </div>
+
       <button class="menu-btn dropdown-btn" (click)="toggleNoticeMenu()">
-        <span class="arrow" [class.rotate]="showNoticeMenu">▶</span
+        <span class="arrow"
+          ><mat-icon class="sidebar-icon">history</mat-icon></span
         >Notifications
       </button>
       <div class="submenu" [class.open]="showNoticeMenu">
@@ -287,7 +364,9 @@
       </div>
 
       <button class="menu-btn dropdown-btn" (click)="toggleLogMenu()">
-        <span class="arrow" [class.rotate]="showLogMenu">▶</span>Audit Logs
+        <span class="arrow"
+          ><mat-icon class="sidebar-icon">settings</mat-icon></span
+        >Audit Logs
       </button>
       <div class="submenu" [class.open]="showLogMenu">
         <button
@@ -307,17 +386,85 @@
           User Activity Logs
         </button>
       </div>
+
       <button class="menu-btn dropdown-btn" (click)="toggleConfigMenu()">
-        <span class="arrow" [class.rotate]="showConfigMenu">▶</span
+        <span class="arrow"
+          ><mat-icon class="sidebar-icon">tune</mat-icon></span
         >Configuration
       </button>
       <div class="submenu" [class.open]="showConfigMenu">
         <!-- <button
-          class="submenu-btn"
-          [routerLink]="'/dashboard/hr/configuration/assessment-cycle'"
-        >
-          Assessment Cycles
-        </button> -->
+            class="submenu-btn"
+            [routerLink]="'/dashboard/hr/configuration/assessment-cycle'"
+          >
+            Assessment Cycles
+          </button> -->
+
+        <button class="submenu-btn dropdown-btn" (click)="toggleEmpMenu()">
+          <span class="arrow" [class.rotate]="showEmpMenu">▶</span>Employee
+          Management
+        </button>
+        <div class="submenu" [class.open]="showEmpMenu">
+          <button
+            class="submenu-btn"
+            [routerLink]="'/dashboard/hr/employee/employee-profile'"
+            (click)="closeSidebarOnMobile()"
+          >
+            Employee Profiles
+          </button>
+          <button
+            class="submenu-btn"
+            [routerLink]="'/dashboard/hr/employee/add-employee'"
+            (click)="closeSidebarOnMobile()"
+          >
+            Add Employee
+          </button>
+          <button
+            class="submenu-btn"
+            [routerLink]="'/dashboard/hr/employee/employee-compensation'"
+          >
+            Employee Compensation
+          </button>
+        </div>
+
+        <button class="submenu-btn dropdown-btn" (click)="toggleOrgMenu()">
+          <span class="arrow" [class.rotate]="showOrgMenu">▶</span>Organisation
+          Management
+        </button>
+        <div class="submenu" [class.open]="showOrgMenu">
+          <button
+            class="submenu-btn"
+            [routerLink]="'/dashboard/hr/organisation-management/department'"
+            (click)="closeSidebarOnMobile()"
+          >
+            Department
+          </button>
+          <button
+            class="submenu-btn"
+            [routerLink]="'/dashboard/hr/organisation-management/designation'"
+            (click)="closeSidebarOnMobile()"
+          >
+            Designation
+          </button>
+          <button
+            class="submenu-btn"
+            [routerLink]="
+              '/dashboard/hr/organisation-management/supervisor-mapping'
+            "
+            (click)="closeSidebarOnMobile()"
+          >
+            Supervisor Mapping
+          </button>
+          <button
+            class="submenu-btn"
+            [routerLink]="
+              '/dashboard/hr/organisation-management/organisation-hierarchy'
+            "
+            (click)="closeSidebarOnMobile()"
+          >
+            Organisation Heirarchy
+          </button>
+        </div>
 
         <button class="submenu-btn dropdown-btn" (click)="toggleCycleMenu()">
           <span class="arrow" [class.rotate]="showCycleMenu">▶</span>Assessment
@@ -376,30 +523,6 @@
           >
             Template KPI
           </button>
-
-          <button
-            class="submenu-btn dropdown-btn"
-            (click)="toggleApproveMenu()"
-          >
-            <span class="arrow" [class.rotate]="showApproveMenu">▶</span>Approve
-          </button>
-
-          <div class="submenu" [class.open]="showApproveMenu">
-            <button
-              class="submenu-btn"
-              routerLink="/dashboard/hr/configuration/template/approve/approve-kra"
-              (click)="closeSidebarOnMobile()"
-            >
-              Approve KRA
-            </button>
-            <button
-              class="submenu-btn"
-              routerLink="/dashboard/hr/configuration/template/approve/approve-kpi"
-              (click)="closeSidebarOnMobile()"
-            >
-              Approve KPI
-            </button>
-          </div>
         </div>
 
         <button class="submenu-btn dropdown-btn" (click)="toggleMasterMenu()">
@@ -503,7 +626,11 @@
 
     <div class="menu" *ngIf="role === 'DIRECTOR'">
       <button class="menu-btn dropdown-btn" (click)="toggleDirectorMenu()">
-        <span class="arrow" [class.rotate]="showDirectorMenu">▶</span>Dashboard
+        <span class="arrow" 
+          ><mat-icon class="sidebar-icon">dashboard</mat-icon></span
+        >
+
+        Dashboard
       </button>
 
       <div class="submenu" [class.open]="showDirectorMenu">
@@ -514,13 +641,25 @@
         >
           Overview
         </button>
+      </div>
 
+      <button
+        class="menu-btn dropdown-btn"
+        (click)="toggleDirectorReviewMenu()"
+      >
+        <span class="arrow"
+          ><mat-icon class="sidebar-icon">rate_review</mat-icon>
+        </span>
+        Review and Evaluation
+      </button>
+
+      <div class="submenu" [class.open]="showDirectorReviewMenu">
         <button
           class="submenu-btn"
           routerLink="/dashboard/director/quarterly-review"
           (click)="closeSidebarOnMobile()"
         >
-          Quarterly-review
+          Quarterly Review
         </button>
 
         <button
@@ -528,7 +667,50 @@
           routerLink="/dashboard/director/yearly-review"
           (click)="closeSidebarOnMobile()"
         >
-          Yearly-review
+          Yearly Review
+        </button>
+      </div>
+
+      <button class="menu-btn dropdown-btn" (click)="toggleTeamMenu()">
+        <span class="arrow" 
+          ><mat-icon class="sidebar-icon">groups</mat-icon></span
+        >
+
+        Team Performance
+      </button>
+
+      <div class="submenu" [class.open]="showTeamMenu">
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/supervisor/review-list'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Employee KRA/KPI
+        </button>
+
+        <button
+          class="submenu-btn"
+          [routerLink]="'/dashboard/supervisor/supervisor-evaluation'"
+          (click)="closeSidebarOnMobile()"
+        >
+          Evaluation
+        </button>
+      </div>
+
+      <button class="menu-btn dropdown-btn" (click)="toggleReopenMenu()">
+        <span class="arrow" 
+          ><mat-icon class="sidebar-icon">restore</mat-icon></span
+        >
+        Reopen
+      </button>
+
+      <div class="submenu" [class.open]="showReopenMenu">
+        <button
+          class="submenu-btn"
+          routerLink="/dashboard/director/reopen-evaluation"
+          (click)="closeSidebarOnMobile()"
+        >
+          Reopen Evaluation
         </button>
 
         <button
@@ -588,10 +770,14 @@
       </div>
     </div>
 
-    <div class="content">
+    <!-- <div class="content">
       <app-assessment *ngIf="showEvaluation"></app-assessment>
 
       <router-outlet *ngIf="!showEvaluation"></router-outlet>
+    </div> -->
+
+    <div class="content">
+      <router-outlet></router-outlet>
     </div>
   </div>
 </div>

@@ -23,6 +23,11 @@ export class SupervisorAssessment implements OnInit {
   employeeSearch = '';
   filteredEmployees: any[] = [];
   employeeDetails: any = {};
+  isEscalationExpired = false;
+
+  showEscalationModal = false;
+
+  escalationMessage = '';
 
   showEmployeeDropdown = false;
 
@@ -35,6 +40,10 @@ export class SupervisorAssessment implements OnInit {
   showSubmitModal = false;
   softTalents: string = '';
   employeeVision: string = '';
+  isSendingRequest = false;
+  supervisorRecommendationIssues: string[] = [];
+
+  supervisorCommentIssues: { [kpiId: number]: string[] } = {};
   messageType: 'success' | 'error' | '' = '';
 
   private baseUrl = 'http://localhost:8090/api/v1';
@@ -100,6 +109,49 @@ export class SupervisorAssessment implements OnInit {
       });
   }
 
+  checkElapsedDays() {
+    if (!this.selectedEmployeeId) {
+      return;
+    }
+
+    const evaluationYear = Number(localStorage.getItem('year')) || 2026;
+    const evaluationCycle = Number(localStorage.getItem('cycle')) || 1;
+
+    this.http
+      .get(`${this.baseUrl}/cycleStatus/elapsed-days`, {
+        params: {
+          employeeId: this.selectedEmployeeId,
+          evaluationYear,
+          evaluationCycle,
+        },
+      })
+      .subscribe({
+        next: (res: any) => {
+          const data = res.data ?? res;
+
+          this.isEscalationExpired = Number(data.remainingDays) > 0;
+
+          if (this.isEscalationExpired) {
+            this.escalationMessage =
+              'Escalation days have exceeded. Evaluation is now read-only.';
+
+            this.showEscalationModal = true;
+          }
+
+          this.loadSoftTalents();
+          this.loadVision();
+          this.loadSupervisorData();
+        },
+        error: (err) => {
+          console.error(err);
+
+          this.loadSoftTalents();
+          this.loadVision();
+          this.loadSupervisorData();
+        },
+      });
+  }
+
   showMessage(msg: string, type: 'success' | 'error') {
     this.message = msg;
     this.messageType = type;
@@ -111,6 +163,9 @@ export class SupervisorAssessment implements OnInit {
   }
 
   finalizeEvaluation() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (!this.supervisorRecommendation.trim()) {
       this.showMessage('Please enter recommendation', 'error');
       return;
@@ -185,6 +240,13 @@ export class SupervisorAssessment implements OnInit {
   }
 
   saveSupervisor(row: any) {
+    if (this.supervisorCommentIssues[row.kpiId]?.length) {
+      return;
+    }
+
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (this.isSubmitted || this.isFinalized) return;
 
     if (row.selfScore == null) return;
@@ -250,6 +312,9 @@ export class SupervisorAssessment implements OnInit {
   }
 
   showModal() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (this.hasIncompleteRatings()) {
       this.showMessage('Please enter supervisor ratings for all KPIs', 'error');
       return;
@@ -345,6 +410,9 @@ export class SupervisorAssessment implements OnInit {
   }
 
   openFinalizeModal() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (!this.supervisorRecommendation.trim()) {
       this.showMessage('Please enter recommendation', 'error');
       return;
@@ -358,6 +426,16 @@ export class SupervisorAssessment implements OnInit {
   }
 
   confirmFinalizeEvaluation() {
+    if (this.supervisorRecommendationIssues.length) {
+      this.showMessage(
+        'Please resolve Supervisor Recommendation validation errors.',
+        'error',
+      );
+      return;
+    }
+    if (this.isEscalationExpired) {
+      return;
+    }
     this.showFinalizeModal = false;
     this.finalizeEvaluation();
   }
@@ -451,6 +529,9 @@ export class SupervisorAssessment implements OnInit {
   }
 
   confirmSubmitSupervisorEvaluation() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     const params = {
       employeeId: this.selectedEmployeeId!,
       year: Number(localStorage.getItem('year')) || 2026,
@@ -478,16 +559,13 @@ export class SupervisorAssessment implements OnInit {
         },
       });
   }
-
   onEmployeeChange() {
     if (!this.selectedEmployeeId) {
       this.groupedData = [];
       return;
     }
 
-    this.loadSoftTalents();
-    this.loadVision();
-    this.loadSupervisorData();
+    this.checkElapsedDays();
   }
 
   getTotalWeightage(kra: any): number {
@@ -495,5 +573,73 @@ export class SupervisorAssessment implements OnInit {
       (sum: number, kpi: any) => sum + Number(kpi.weightage || 0),
       0,
     );
+  }
+  sendReopenRequest() {
+    if (!this.selectedEmployeeId) {
+      this.showMessage('Please select an employee first.', 'error');
+      return;
+    }
+
+    this.isSendingRequest = true;
+
+    const payload = {
+      employeeId: this.selectedEmployeeId,
+      year: Number(localStorage.getItem('year')) || 2026,
+      cycle: Number(localStorage.getItem('cycle')) || 1,
+    };
+
+    this.http
+      .post(`${this.baseUrl}/evaluation/reopen-request`, payload)
+      .subscribe({
+        next: () => {
+          this.isSendingRequest = false;
+          this.showEscalationModal = false;
+
+          this.showMessage('Open group request sent successfully.', 'success');
+        },
+
+        error: (err) => {
+          this.isSendingRequest = false;
+
+          this.showMessage(
+            err.error?.message || 'Failed to send reopen request.',
+            'error',
+          );
+        },
+      });
+  }
+  validateText(
+    text: string,
+    type: string,
+    callback: (issues: string[]) => void,
+  ) {
+    if (!text?.trim()) {
+      callback([]);
+      return;
+    }
+
+    this.http
+      .post<any>('http://localhost:8090/api/text-validation/validate', {
+        text,
+        type,
+      })
+      .subscribe({
+        next: (res) => {
+          callback(res.issues || []);
+        },
+        error: () => callback([]),
+      });
+  }
+
+  validateSupervisorComment(row: any) {
+    this.validateText(row.supervisorComment, 'COMMENT', (issues) => {
+      this.supervisorCommentIssues[row.kpiId] = issues;
+    });
+  }
+
+  validateSupervisorRecommendation() {
+    this.validateText(this.supervisorRecommendation, 'COMMENT', (issues) => {
+      this.supervisorRecommendationIssues = issues;
+    });
   }
 }

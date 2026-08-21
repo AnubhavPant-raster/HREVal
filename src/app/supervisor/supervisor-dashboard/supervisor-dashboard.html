@@ -147,10 +147,21 @@
     <h3>Reject KPI</h3>
     <p class="modal-subtext">Provide Rejection Reason</p>
 
-    <textarea
-      [(ngModel)]="commentText"
-      placeholder="Enter your comment"
-    ></textarea>
+    <div class="required-field">
+      <span class="required-star">*</span>
+
+      <textarea
+        [(ngModel)]="commentText"
+        (ngModelChange)="validateRejectComment()"
+        placeholder="Enter your comment"
+      ></textarea>
+
+      <div class="error-message" *ngIf="commentIssues.length">
+        <small *ngFor="let issue of commentIssues">
+          {{ issue }}
+        </small>
+      </div>
+    </div>
 
     <div class="modal-actions">
       <button class="submit" (click)="submitKpiReview(false)">Submit</button>
@@ -165,10 +176,21 @@
     <h3>Reject KRA</h3>
     <p class="modal-subtext">Provide Rejection Reason</p>
 
-    <textarea
-      [(ngModel)]="kraComment"
-      placeholder="Enter your comment"
-    ></textarea>
+    <div class="required-field">
+      <span class="required-star">*</span>
+
+      <textarea
+        [(ngModel)]="kraComment"
+        (ngModelChange)="validateKraRejectComment()"
+        placeholder="Enter your comment"
+      ></textarea>
+
+      <div class="error-message" *ngIf="kraCommentIssues.length">
+        <small *ngFor="let issue of kraCommentIssues">
+          {{ issue }}
+        </small>
+      </div>
+    </div>
 
     <div class="modal-actions">
       <button class="submit" (click)="submitKraReject()">Submit</button>
@@ -205,10 +227,21 @@
 
     <p class="modal-subtext">Provide Approval Reason</p>
 
-    <textarea
-      [(ngModel)]="approveComment"
-      placeholder="Enter approval comment"
-    ></textarea>
+    <div class="required-field">
+      <span class="required-star">*</span>
+
+      <textarea
+        [(ngModel)]="approveComment"
+        (ngModelChange)="validateApproveComment()"
+        placeholder="Enter approval comment"
+      ></textarea>
+
+      <div class="error-message" *ngIf="approveCommentIssues.length">
+        <small *ngFor="let issue of approveCommentIssues">
+          {{ issue }}
+        </small>
+      </div>
+    </div>
 
     <div class="modal-actions">
       <button class="submit" (click)="submitKraApprove()">Submit</button>
@@ -224,10 +257,21 @@
 
     <p class="modal-subtext">Provide Approval Reason</p>
 
-    <textarea
-      [(ngModel)]="approveCommentText"
-      placeholder="Enter approval comment"
-    ></textarea>
+    <div class="required-field">
+      <span class="required-star">*</span>
+
+      <textarea
+        [(ngModel)]="approveCommentText"
+        (ngModelChange)="validateApproveKpiComment()"
+        placeholder="Enter approval comment"
+      ></textarea>
+      
+      <div class="error-message" *ngIf="approveKpiCommentIssues.length">
+        <small *ngFor="let issue of approveKpiCommentIssues">
+          {{ issue }}
+        </small>
+      </div>
+    </div>
 
     <div class="modal-actions">
       <button class="submit" (click)="submitKpiApprove()">Submit</button>

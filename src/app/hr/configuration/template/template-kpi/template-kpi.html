@@ -67,36 +67,135 @@
 
 <div class="modal-overlay" *ngIf="showModal">
   <div class="modal-box">
+
     <h3>
       {{
-        editingKpi ? "Edit Template KPI" : "Add KPI for " + selectedKra?.title
+        editingKpi
+          ? "Edit Template KPI"
+          : "Add KPI for " + selectedKra?.title
       }}
     </h3>
 
-    <input type="text" [(ngModel)]="kpiName" placeholder="Enter KPI" />
+    <form #kpiForm="ngForm"
+          (ngSubmit)="editingKpi ? updateKpi(kpiForm) : saveKpi(kpiForm)">
 
-    <input
-      type="text"
-      [(ngModel)]="description"
-      placeholder="Enter Description"
-    />
+      <!-- KPI -->
 
-    <input
-      type="number"
-      [(ngModel)]="weightage"
-      placeholder="Enter Weightage"
-    />
+      <div class="required-field">
 
-    <div class="active-checkbox">
-      <input type="checkbox" id="kpiActive" [(ngModel)]="isActive" />
-      <label for="kpiActive">Active</label>
-    </div>
+        <span class="required-star">*</span>
 
-    <div class="modal-actions">
-      <button (click)="editingKpi ? updateKpi() : saveKpi()">
-        {{ editingKpi ? "Update" : "Save" }}
-      </button>
-      <button class="cancel-btn" (click)="closeModal()">Cancel</button>
-    </div>
+        <input
+          type="text"
+          name="kpiName"
+          [(ngModel)]="kpiName"
+          #kpiNameModel="ngModel"
+          required
+          placeholder="Enter KPI"
+        />
+
+        <div
+          class="error-message"
+          *ngIf="kpiNameModel.invalid && kpiNameModel.touched"
+        >
+          <small>KPI is required</small>
+        </div>
+
+      </div>
+
+      <!-- Description -->
+
+      <div class="required-field">
+
+        <span class="required-star">*</span>
+
+        <input
+          type="text"
+          name="description"
+          [(ngModel)]="description"
+          #descriptionModel="ngModel"
+          required
+          placeholder="Enter Description"
+        />
+
+        <div
+          class="error-message"
+          *ngIf="descriptionModel.invalid && descriptionModel.touched"
+        >
+          <small>Description is required</small>
+        </div>
+
+      </div>
+
+      <!-- Weightage -->
+
+      <div class="required-field">
+
+        <span class="required-star">*</span>
+
+        <input
+          type="number"
+          name="weightage"
+          [(ngModel)]="weightage"
+          #weightageModel="ngModel"
+          required
+          min="1"
+          max="100"
+          placeholder="Enter Weightage"
+        />
+
+        <div
+          class="error-message"
+          *ngIf="weightageModel.invalid && weightageModel.touched"
+        >
+
+          <small *ngIf="weightageModel.errors?.['required']">
+            Weightage is required
+          </small>
+
+          <small
+            *ngIf="
+              weightageModel.errors?.['min'] ||
+              weightageModel.errors?.['max']
+            "
+          >
+            Weightage must be between 1 and 100
+          </small>
+
+        </div>
+
+      </div>
+
+      <!-- Active -->
+
+      <div class="active-checkbox">
+        <input
+          type="checkbox"
+          id="kpiActive"
+          name="isActive"
+          [(ngModel)]="isActive"
+        />
+
+        <label for="kpiActive">Active</label>
+      </div>
+
+      <div class="modal-actions">
+
+        <button type="submit">
+          {{ editingKpi ? "Update" : "Save" }}
+        </button>
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="closeModal()"
+        >
+          Cancel
+        </button>
+
+      </div>
+
+    </form>
+
   </div>
 </div>

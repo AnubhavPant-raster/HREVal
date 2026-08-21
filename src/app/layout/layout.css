@@ -52,7 +52,7 @@
   font-size: 28px;
   font-weight: 900;
   letter-spacing: 3px;
-  color: #1e40af;
+  color: #aabefd;
 }
 
 .project-sub {
@@ -161,7 +161,7 @@
   background: #ffffff;
   border-bottom: 1px solid #e5e7eb;
   padding: 0 24px;
-
+  background-color: rgb(55, 38, 155);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -407,6 +407,37 @@
   font-size: 14px;
 }
 
+.menu-btn,
+.submenu-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  flex-shrink: 0;
+}
+
+.dropdown-btn .sidebar-icon {
+  margin-right: 2px;
+}
+
+.submenu .sidebar-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.arrow {
+  font-size: 10px;
+  width: 10px;
+  transition: transform 0.2s ease;
+}
+
 /* ================= PROFILE ================= */
 
 .profile {
@@ -419,14 +450,19 @@
   transition: 0.25s ease;
 }
 
-.profile:hover {
+/* .profile:hover {
   background: #f1f5f9;
-}
+} */
 
 .profile img {
   width: 36px;
   height: 36px;
   border-radius: 50%;
+}
+
+.profile span{
+  color: white;
+  font-weight: 500;
 }
 
 /* ================= CONTENT ================= */

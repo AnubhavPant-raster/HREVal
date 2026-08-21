@@ -10,7 +10,13 @@
       <span>{{ getOverallKraTotal() }}</span>
     </div>
 
-    <button class="submit-btn" (click)="submitAll()">Submit All</button>
+    <button
+      class="submit-btn"
+      (click)="submitAll()"
+      [disabled]="isEscalationExpired"
+    >
+      Submit All
+    </button>
   </div>
 </div>
 
@@ -44,6 +50,7 @@
       <button
         class="edit-btn"
         *ngIf="kra.status !== 'APPROVED' && kra.status !== 'LOCKED'"
+        [disabled]="isEscalationExpired"
         (click)="openEditModal(kra); $event.stopPropagation()"
       >
         Edit
@@ -78,7 +85,11 @@
           {{ getKpiDisplayStatus(kpi) }}
         </span>
 
-        <button *ngIf="kpi.status === 'REJECTED'" (click)="editKpi(kpi)">
+        <button
+          *ngIf="kpi.status === 'REJECTED'"
+          [disabled]="isEscalationExpired"
+          (click)="editKpi(kpi)"
+        >
           Edit
         </button>
       </div>
@@ -88,15 +99,22 @@
   </div>
 
   <div class="development-plan-card">
-    <h3>Soft Talents</h3>
+    <h3>Soft Talents <span class="required">*</span></h3>
 
     <textarea
       [(ngModel)]="softTalents"
+      (ngModelChange)="validateSoftTalents()"
       (blur)="saveSoftTalents()"
       rows="5"
       placeholder="Enter Soft Talents Development Plan"
-      [disabled]="!canEditSoftTalents()"
+      [disabled]="isEscalationExpired || !canEditSoftTalents()"
     ></textarea>
+
+    <div class="error-message" *ngIf="softTalentIssues.length > 0">
+      <small *ngFor="let issue of softTalentIssues">
+        {{ issue }}
+      </small>
+    </div>
   </div>
 </div>
 
@@ -104,34 +122,98 @@
   <div class="modal-box">
     <h3>Edit KRA & KPIs</h3>
 
-    <div class="form-group">
-      <label>KRA Title</label>
-      <input [(ngModel)]="editingKra.kraTitle" />
-    </div>
+    <form #editKraForm="ngForm" (ngSubmit)="updateAll(editKraForm)">
+      <div class="form-group">
+        <label>KRA Title <span class="required">*</span></label>
 
-    <div
-      class="kpi-edit-row"
-      *ngFor="let kpi of editingKra.kpis; let i = index"
-    >
-      <label>KPI {{ i + 1 }}</label>
+        <input
+          [(ngModel)]="editingKra.kraTitle"
+          (ngModelChange)="validateKraTitle()"
+          name="kraTitle"
+          #kraTitle="ngModel"
+          [disabled]="isEscalationExpired"
+          placeholder="KRA Title"
+          required
+        />
 
-      <input [(ngModel)]="kpi.kpi" placeholder="KPI Name" />
+        <div class="error-message" *ngIf="kraIssues.length">
+          <small *ngFor="let issue of kraIssues">
+            {{ issue }}
+          </small>
+        </div>
 
-      <input
-        type="number"
-        [min]="0"
-        [max]="100"
-        [(ngModel)]="kpi.weightage"
-        placeholder="Weightage"
-      />
-    </div>
+        <div class="error-message" *ngIf="kraTitle.invalid && kraTitle.touched">
+          <small *ngIf="kraTitle.errors?.['required']">
+            KRA Title is required
+          </small>
+        </div>
+      </div>
 
-    <div class="modal-actions">
-      <button (click)="closeEditModal()">Cancel</button>
-      <button (click)="updateAll()">Update All</button>
-    </div>
+      <div
+        class="kpi-edit-row"
+        *ngFor="let kpi of editingKra.kpis; let i = index"
+      >
+        <label>
+          KPI {{ i + 1 }}
+          <span class="required">*</span>
+        </label>
+
+        <input
+          [(ngModel)]="kpi.kpi"
+          (ngModelChange)="validateKpi(i)"
+          name="kpi{{ i }}"
+          #kpiName="ngModel"
+          [disabled]="isEscalationExpired"
+          placeholder="KPI Name"
+          required
+        />
+
+        <div class="error-message" *ngIf="kpiIssues[i]?.length">
+          <small *ngFor="let issue of kpiIssues[i]">
+            {{ issue }}
+          </small>
+        </div>
+
+        <div class="error-message" *ngIf="kpiName.invalid && kpiName.touched">
+          <small *ngIf="kpiName.errors?.['required']">
+            KPI Name is required
+          </small>
+        </div>
+
+        <input
+          type="number"
+          name="weight{{ i }}"
+          #weight="ngModel"
+          [(ngModel)]="kpi.weightage"
+          [disabled]="isEscalationExpired"
+          placeholder="Weightage"
+          min="1"
+          max="100"
+          required
+        />
+
+        <div class="error-message" *ngIf="weight.invalid && weight.touched">
+          <small *ngIf="weight.errors?.['required']">
+            Weightage is required
+          </small>
+
+          <small *ngIf="weight.errors?.['min'] || weight.errors?.['max']">
+            Weightage must be between 1 and 100
+          </small>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" (click)="closeEditModal()">Cancel</button>
+
+        <button type="submit" [disabled]="isEscalationExpired">
+          Update All
+        </button>
+      </div>
+    </form>
   </div>
 </div>
+
 <div class="modal-overlay" *ngIf="showSubmitModal">
   <div class="submit-modal">
     <div class="submit-icon">!</div>
@@ -149,6 +231,28 @@
 
       <button class="submit-confirm-btn" (click)="confirmSubmit()">
         Submit
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showEscalationModal">
+  <div class="modal-box">
+    <h3>Access Restricted</h3>
+
+    <p>{{ escalationMessage }}</p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="showEscalationModal = false">
+        Cancel
+      </button>
+
+      <button
+        class="submit-confirm-btn"
+        (click)="sendReopenRequest()"
+        [disabled]="isSendingRequest"
+      >
+        {{ isSendingRequest ? "Sending..." : "Send Reopen Request" }}
       </button>
     </div>
   </div>

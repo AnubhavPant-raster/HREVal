@@ -37,7 +37,7 @@ export class Announcement {
       next: (res: any) => {
         console.log('Users:', res);
         this.employees = res.data.filter(
-          (user: any) => user.role === 'EMPLOYEE',
+          (user: any) => user.role !== 'DIRECTOR' && user.role !== 'SERVICE',
         );
       },
       error: (err) => {

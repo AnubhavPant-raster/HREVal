@@ -9,6 +9,8 @@ import { NotificationService } from '../services/notifications.service';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import {MatDividerModule} from '@angular/material/divider';
+import { ReopenRequestService } from '../shared/reopen-request';
 
 @Component({
   selector: 'app-layout',
@@ -19,7 +21,7 @@ import { MatIconModule } from '@angular/material/icon';
     FormsModule,
     MatIconModule,
     MatButtonModule,
-    MatTooltipModule,
+    MatTooltipModule
   ],
   templateUrl: './layout.html',
   styleUrl: './layout.css',
@@ -49,9 +51,15 @@ export class Layout {
   showLogoutModal = false;
   showEmployeeMenu = false;
   showMasterMenu = false;
+  showTeamMenu = false;
+  showHrTeamMenu = false;
+  showHrMyMenu = false;
   loggedInUser: any = {};
   isSidebarCollapsed = false;
   showNotificationPanel = false;
+  showHrDashboardMenu = false;
+  showDirectorReviewMenu = false;
+  showReopenMenu = false;
 
   notifications: any[] = [];
 
@@ -75,6 +83,7 @@ export class Layout {
     public workflow: WorkflowService,
     private http: HttpClient,
     private notificationService: NotificationService,
+    private reopenRequestService: ReopenRequestService,
   ) {}
 
   ngOnInit() {
@@ -146,6 +155,9 @@ export class Layout {
       console.error('Year/Cycle missing in localStorage');
       return;
     }
+
+    console.log('Allowed Actions:', this.workflow.getActions());
+    console.log('showEvaluation:', this.showEvaluation);
 
     const year = Number(yearStr);
     const cycle = Number(cycleStr);
@@ -314,20 +326,26 @@ export class Layout {
     if (!notification?.actionUrl) return;
 
     if (!notification.isRead) {
-      this.notificationService.markAsRead(notification.id).subscribe({
-        next: () => {
-          notification.isRead = true;
-          this.unreadCount = Math.max(0, this.unreadCount - 1);
-        },
-        error: (err) => {
-          console.error('Failed to mark notification as read', err);
-        },
+      this.notificationService.markAsRead(notification.id).subscribe(() => {
+        notification.isRead = true;
+        this.unreadCount = Math.max(0, this.unreadCount - 1);
       });
     }
 
     const route = notification.actionUrl.replace('http://localhost:4200', '');
 
-    this.router.navigateByUrl(route).then(()=>{
+    // Special handling for reopen request
+    if (notification.entityType === 'REOPEN_REQUEST') {
+      this.router
+        .navigate(['/dashboard/director/reopen-request'])
+        .then(() => window.location.reload());
+
+      this.closeNotificationPanel();
+      return;
+    }
+
+    // Default navigation for every other notification
+    this.router.navigateByUrl(route).then(() => {
       window.location.reload();
     });
 
@@ -409,6 +427,30 @@ export class Layout {
 
   toggleMasterMenu() {
     this.showMasterMenu = !this.showMasterMenu;
+  }
+
+  toggleTeamMenu() {
+    this.showTeamMenu = !this.showTeamMenu;
+  }
+
+  toggleHrTeamMenu() {
+    this.showHrTeamMenu = !this.showHrTeamMenu;
+  }
+
+  toggleHrMyMenu() {
+    this.showHrMyMenu = !this.showHrMyMenu;
+  }
+
+  toggleHrDashboardMenu() {
+    this.showHrDashboardMenu = !this.showHrDashboardMenu;
+  }
+
+  toggleDirectorReviewMenu() {
+    this.showDirectorReviewMenu = !this.showDirectorReviewMenu;
+  }
+
+  toggleReopenMenu() {
+    this.showReopenMenu = !this.showReopenMenu;
   }
 
   showProfileModal = false;

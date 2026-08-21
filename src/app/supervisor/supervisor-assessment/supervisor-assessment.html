@@ -117,21 +117,40 @@
               </td>
 
               <td>
-                <input
-                  [(ngModel)]="row.supervisorScore"
-                  (change)="saveSupervisor(row)"
-                  [disabled]="
-                    row.selfScore == null || isSubmitted || isFinalized
-                  "
-                />
+                <div class="required-field">
+                  <span class="required-star">*</span>
+
+                  <input
+                    [(ngModel)]="row.supervisorScore"
+                    (change)="saveSupervisor(row)"
+                    [disabled]="
+                      row.selfScore == null ||
+                      isSubmitted ||
+                      isFinalized ||
+                      isEscalationExpired
+                    "
+                  />
+                </div>
               </td>
 
               <td>
                 <input
                   [(ngModel)]="row.supervisorComment"
+                  (ngModelChange)="validateSupervisorComment(row)"
                   (change)="saveSupervisor(row)"
-                  [disabled]="isSubmitted || isFinalized"
+                  [disabled]="isSubmitted || isFinalized || isEscalationExpired"
+                  [class.invalid]="supervisorCommentIssues[row.kpiId]?.length"
                 />
+                <div
+                  class="error-message"
+                  *ngIf="supervisorCommentIssues[row.kpiId]?.length"
+                >
+                  <small
+                    *ngFor="let issue of supervisorCommentIssues[row.kpiId]"
+                  >
+                    {{ issue }}
+                  </small>
+                </div>
               </td>
             </tr>
           </ng-container>
@@ -159,24 +178,32 @@
       <button
         class="submit-btn"
         (click)="showModal()"
-        [disabled]="isSubmitted || isFinalized"
+        [disabled]="isSubmitted || isFinalized || isEscalationExpired"
       >
         Submit Evaluation
       </button>
     </div>
     <div class="finalize-section" *ngIf="isSubmitted && !isFinalized">
-      <h3>Supervisor Recommendation</h3>
+      <h3>Supervisor Recommendation <span class="required">*</span></h3>
 
       <textarea
         [(ngModel)]="supervisorRecommendation"
-        [disabled]="isFinalized"
+        (ngModelChange)="validateSupervisorRecommendation()"
+        [disabled]="isFinalized || isEscalationExpired"
         placeholder="Enter final recommendation..."
+        [class.invalid]="supervisorRecommendationIssues.length"
       ></textarea>
+
+      <div class="error-message" *ngIf="supervisorRecommendationIssues.length">
+        <small *ngFor="let issue of supervisorRecommendationIssues">
+          {{ issue }}
+        </small>
+      </div>
 
       <button
         class="finalize-btn"
         (click)="openFinalizeModal()"
-        [disabled]="isFinalized"
+        [disabled]="isFinalized || isEscalationExpired"
       >
         Finalize Submit
       </button>
@@ -228,6 +255,28 @@
 
       <button class="approve-btn-modal" (click)="confirmFinalizeEvaluation()">
         Finalize
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showEscalationModal">
+  <div class="modal-box">
+    <h3>Access Restricted</h3>
+
+    <p>{{ escalationMessage }}</p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="showEscalationModal = false">
+        Cancel
+      </button>
+
+      <button
+        class="approve-btn-modal"
+        [disabled]="isSendingRequest"
+        (click)="sendReopenRequest()"
+      >
+        {{ isSendingRequest ? "Sending..." : "Open Group" }}
       </button>
     </div>
   </div>

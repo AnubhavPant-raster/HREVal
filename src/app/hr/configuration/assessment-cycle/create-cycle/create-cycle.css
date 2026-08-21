@@ -237,6 +237,34 @@
   background: #b91c1c;
 }
 
+.required {
+  color: #dc2626;
+  font-weight: 700;
+  margin-left: 3px;
+}
+
+.form-group input.ng-invalid.ng-touched,
+.form-group select.ng-invalid.ng-touched {
+  border: 1px solid #dc2626;
+  background: #fff8f8;
+}
+
+.form-group input.ng-valid.ng-touched,
+.form-group select.ng-valid.ng-touched {
+  border: 1px solid #16a34a;
+}
+
+.error-message {
+  margin-top: 4px;
+  min-height: 16px;
+}
+
+.error-message small {
+  display: block;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
+}
 
 @keyframes slideIn {
   from {

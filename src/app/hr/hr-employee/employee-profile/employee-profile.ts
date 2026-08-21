@@ -18,27 +18,42 @@ export class EmployeeProfile {
   selectedEmployee: any = null;
   searchText = '';
   message: string = '';
+  hrName: string = '';
   messageType: 'success' | 'error' | '' = '';
 
   isEditMode: boolean = false;
   imagePreview: string | ArrayBuffer | null = null;
 
+  supervisors: any[] = [];
+  hrs: any[] = [];
+  departments: any[] = [];
+  designations: any[] = [];
+  roles: any[] = [];
+
   constructor(private http: HttpClient) {}
+
+  private baseUrl = 'http://localhost:8090/api/v1';
 
   ngOnInit() {
     this.loadEmployees();
+
+    this.loadSupervisors();
+    this.loadHrs();
+    this.loadDepartments();
+    this.loadDesignations();
+    this.loadRoles();
   }
 
   loadEmployees() {
-    this.http
-      .get('http://localhost:8090/api/v1/users/getAll')
-      .subscribe((res: any) => {
-        const users = res.data ?? res;
+    this.http.get(`${this.baseUrl}/users/getAll`).subscribe((res: any) => {
+      const users = res.data ?? res;
 
-        this.employees = users.filter(
-          (u: any) => (u.role || '').toUpperCase() !== 'SERVICE',
-        );
-      });
+      console.log(this.hrName);
+
+      this.employees = users.filter(
+        (u: any) => (u.role || '').toUpperCase() !== 'SERVICE',
+      );
+    });
   }
 
   get filteredEmployees() {
@@ -57,6 +72,69 @@ export class EmployeeProfile {
     );
   }
 
+  loadSupervisors() {
+    this.http
+      .get(`${this.baseUrl}/users/by-role`, {
+        params: { role: 'SUPERVISOR' },
+      })
+      .subscribe((res: any) => {
+        this.supervisors = res.data ?? res;
+      });
+  }
+  loadHrs() {
+    this.http
+      .get(`${this.baseUrl}/users/by-role`, {
+        params: { role: 'HR' },
+      })
+      .subscribe((res: any) => {
+        this.hrs = res.data ?? res;
+      });
+  }
+
+  loadDepartments() {
+    this.http
+      .get(`${this.baseUrl}/organization/departments`)
+      .subscribe((res: any) => {
+        this.departments = res.data ?? res;
+      });
+  }
+
+  loadDesignations() {
+    this.http
+      .get(`${this.baseUrl}/organization/designations`)
+      .subscribe((res: any) => {
+        this.designations = res.data ?? res;
+      });
+  }
+
+  loadRoles() {
+    this.http
+      .get(`${this.baseUrl}/organization/user-groups`)
+      .subscribe((res: any) => {
+        this.roles = res.data ?? res;
+      });
+  }
+
+  private capitalizeName(value: string): string {
+    if (!value) {
+      return '';
+    }
+
+    return value
+      .toLowerCase()
+      .split(' ')
+      .map((word) => (word ? word.charAt(0).toUpperCase() + word.slice(1) : ''))
+      .join(' ');
+  }
+
+  capitalizeFirstName(value: string): void {
+    this.employee.firstName = this.capitalizeName(value);
+  }
+
+  capitalizeLastName(value: string): void {
+    this.employee.lastName = this.capitalizeName(value);
+  }
+
   onEmployeeChange() {
     if (
       this.selectedEmployeeId === null ||
@@ -67,9 +145,7 @@ export class EmployeeProfile {
     }
 
     this.http
-      .get(
-        `http://localhost:8090/api/v1/users/employees?id=${this.selectedEmployeeId}`,
-      )
+      .get(`${this.baseUrl}/users/employees?id=${this.selectedEmployeeId}`)
       .subscribe({
         next: (res: any) => {
           const emp = res.data ?? res;
@@ -84,7 +160,14 @@ export class EmployeeProfile {
 
             supervisorName: emp.supervisorName || '',
 
+            hrId: emp.hrId || null,
+
             employeeId: emp.employeeId || '',
+
+            supervisorId: emp.supervisorId || null,
+
+            departmentId: emp.departmentId || null,
+            designationId: emp.designationId || null,
 
             email: emp.email || '',
 
@@ -105,9 +188,15 @@ export class EmployeeProfile {
 
           this.imagePreview = emp.profileImage || '';
 
+          const hr = this.employees.find(
+            (u: any) => u.id === this.employee.hrId,
+          );
+
+          this.hrName = hr ? `${hr.firstName} ${hr.lastName}` : '';
+
           this.http
             .get(
-              `http://localhost:8090/api/v1/notifications/preferences/${this.selectedEmployeeId}`,
+              `${this.baseUrl}/notifications/preferences/${this.selectedEmployeeId}`,
             )
             .subscribe({
               next: (prefRes: any) => {
@@ -166,17 +255,19 @@ export class EmployeeProfile {
 
       email: this.employee.email,
 
-      username: this.employee.email,
-
       employeeId: this.employee.employeeId,
 
       phone: this.employee.phone,
 
+      departmentId: this.employee.departmentId,
+
+      designationId: this.employee.designationId,
+
+      supervisorId: this.employee.supervisorId,
+
+      hrId: this.employee.hrId,
+
       role: this.employee.role,
-
-      department: this.employee.department,
-
-      designation: this.employee.designation,
 
       joiningDate: this.employee.joiningDate
         ? `${this.employee.joiningDate}T00:00:00`
@@ -184,15 +275,12 @@ export class EmployeeProfile {
     };
 
     this.http
-      .post(
-        `http://localhost:8090/api/v1/users/addEmployee?id=${this.employee.id}`,
-        payload,
-      )
+      .post(`${this.baseUrl}/users/addEmployee?id=${this.employee.id}`, payload)
       .subscribe({
         next: (res: any) => {
           this.http
             .put(
-              `http://localhost:8090/api/v1/notifications/preferences/${this.employee.id}`,
+              `${this.baseUrl}/notifications/preferences/${this.employee.id}`,
               {},
               {
                 params: {
@@ -238,7 +326,7 @@ export class EmployeeProfile {
         },
       });
   }
-  
+
   onImageChange(event: any) {
     const file = event.target.files[0];
 

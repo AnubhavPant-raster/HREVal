@@ -142,11 +142,21 @@
               <td>
                 <input
                   [(ngModel)]="row.directorComment"
+                  (ngModelChange)="validateDirectorComment(row)"
                   [disabled]="!selectedEmployeeId || isFinalized"
                   (blur)="saveDirectorComment(row)"
                   (keydown.enter)="saveDirectorComment(row)"
+                  [class.invalid]="directorCommentIssues[row.kpiId]?.length"
                   placeholder="Enter Director Comment"
                 />
+                <div
+                  class="error-message"
+                  *ngIf="directorCommentIssues[row.kpiId]?.length"
+                >
+                  <small *ngFor="let issue of directorCommentIssues[row.kpiId]">
+                    {{ issue }}
+                  </small>
+                </div>
               </td>
             </tr>
           </ng-container>
@@ -188,18 +198,29 @@
 
     <div class="section">
       <h3>Director's Final Comment</h3>
-      <textarea
-        [(ngModel)]="directorComment"
-        [disabled]="!selectedEmployeeId || isFinalized"
-        placeholder="Enter final decision..."
-      ></textarea>
+
+      <div class="required-field">
+        <span class="required-star">*</span>
+
+        <textarea
+          [(ngModel)]="directorComment"
+          (ngModelChange)="validateDirectorFinalComment()"
+          [disabled]="!selectedEmployeeId || isFinalized"
+          placeholder="Enter final decision..."
+        ></textarea>
+        <div class="error-message" *ngIf="directorFinalCommentIssues.length">
+          <small *ngFor="let issue of directorFinalCommentIssues">
+            {{ issue }}
+          </small>
+        </div>
+      </div>
     </div>
 
     <div class="submit-section">
       <button
         class="finalize-btn"
         (click)="openFinalizeModal()"
-        [disabled]="isFinalized || !selectedEmployeeId"
+        [disabled]="isFinalized || !selectedEmployeeId || isEscalationExpired"
       >
         Finalize
       </button>
@@ -229,6 +250,18 @@
       <button class="approve-btn-modal" (click)="confirmFinalize()">
         Finalize
       </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showEscalationModal">
+  <div class="modal-box">
+    <h3>Access Restricted</h3>
+
+    <p>{{ escalationMessage }}</p>
+
+    <div class="modal-actions">
+      <button (click)="showEscalationModal = false">OK</button>
     </div>
   </div>
 </div>

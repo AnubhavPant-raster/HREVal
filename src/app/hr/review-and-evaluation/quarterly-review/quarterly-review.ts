@@ -39,6 +39,13 @@ export class QuarterlyReview {
   employeeVision: string = '';
   message: string = '';
   forwardedMessage = '';
+  isEscalationExpired = false;
+  hrCommentIssues: { [kpiId: number]: string[] } = {};
+  hrFinalCommentIssues: string[] = [];
+
+  showEscalationModal = false;
+
+  escalationMessage = '';
   messageType: 'success' | 'error' | '' = '';
 
   groupedData: any[] = [];
@@ -49,6 +56,7 @@ export class QuarterlyReview {
   hrFinalComment: string = '';
   isForwarded: boolean = false;
   showDeltaModal = false;
+  sendBackReasonIssues: string[] = [];
 
   private baseUrl = 'http://localhost:8090/api/v1';
 
@@ -115,7 +123,50 @@ export class QuarterlyReview {
       });
   }
 
+  checkElapsedDays() {
+    if (!this.selectedEmployeeId) {
+      return;
+    }
+
+    const evaluationYear = Number(localStorage.getItem('year')) || 2026;
+    const evaluationCycle = Number(localStorage.getItem('cycle')) || 1;
+
+    this.http
+      .get(`${this.baseUrl}/cycleStatus/elapsed-days`, {
+        params: {
+          employeeId: this.selectedEmployeeId,
+          evaluationYear,
+          evaluationCycle,
+        },
+      })
+      .subscribe({
+        next: (res: any) => {
+          const data = res.data ?? res;
+
+          this.isEscalationExpired = Number(data.remainingDays) > 0;
+
+          if (this.isEscalationExpired) {
+            this.showEscalationModal = true;
+            this.escalationMessage =
+              'Escalation days have exceeded. This evaluation is now read-only.';
+          }
+
+          this.loadSoftTalents();
+          this.loadHrData();
+        },
+        error: (err) => {
+          console.error(err);
+
+          this.loadSoftTalents();
+          this.loadHrData();
+        },
+      });
+  }
+
   saveDeltaOverride() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (!this.selectedEmployeeId || this.deltaValue == null) {
       return;
     }
@@ -134,7 +185,7 @@ export class QuarterlyReview {
           employeeId: this.selectedEmployeeId,
           year,
           cycle,
-          newDelta:0.0,
+          newDelta: 0.0,
           comment: this.deltaComment,
         },
       })
@@ -186,6 +237,13 @@ export class QuarterlyReview {
   }
 
   saveHrComment(row: any) {
+    if (this.hrCommentIssues[row.kpiId]?.length) {
+      this.showMessage('Please fix validation errors.', 'error');
+      return;
+    }
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (this.isForwarded) return;
 
     const payload = {
@@ -206,7 +264,37 @@ export class QuarterlyReview {
     });
   }
 
+  validateSendBackReason() {
+    const text = (this.sendBackReason || '').trim();
+
+    if (!text) {
+      this.sendBackReasonIssues = [];
+      return;
+    }
+
+    this.http
+      .post<any>('http://localhost:8090/api/text-validation/validate', {
+        text,
+        type: 'COMMENT',
+      })
+      .subscribe({
+        next: (res) => {
+          this.sendBackReasonIssues = res.valid ? [] : res.issues;
+        },
+        error: () => {
+          this.sendBackReasonIssues = [];
+        },
+      });
+  }
+
   openActionModal(action: 'DIRECTOR' | 'SUPERVISOR' | 'EMPLOYEE') {
+    if (this.hrFinalCommentIssues.length) {
+      this.showMessage('Please fix validation errors.', 'error');
+      return;
+    }
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (!this.hrFinalComment?.trim()) {
       this.showMessage('Please enter HR final comment', 'error');
       return;
@@ -236,6 +324,8 @@ export class QuarterlyReview {
     }
 
     this.showActionModal = true;
+    this.sendBackReason = '';
+    this.sendBackReasonIssues = [];
   }
 
   closeActionModal() {
@@ -244,6 +334,17 @@ export class QuarterlyReview {
   }
 
   confirmAction() {
+    if (this.hrFinalCommentIssues.length) {
+      this.showMessage('Please fix validation errors.', 'error');
+      return;
+    }
+    if (
+    this.selectedAction !== 'DIRECTOR' &&
+    this.sendBackReasonIssues.length
+  ) {
+    this.showMessage('Please fix validation errors.', 'error');
+    return;
+  }
     if (this.selectedAction !== 'DIRECTOR' && !this.sendBackReason.trim()) {
       this.showMessage('Please enter a reason.', 'error');
       return;
@@ -268,6 +369,7 @@ export class QuarterlyReview {
 
   loadEmployees() {
     if (this.employeesLoaded) return;
+    const userId = localStorage.getItem('userId');
 
     this.http.get(`${this.baseUrl}/users/getAll`).subscribe((res: any) => {
       const users = res.data ?? res;
@@ -275,7 +377,12 @@ export class QuarterlyReview {
       console.log(users);
 
       this.employees = users
-        .filter((u: any) => u.role === 'EMPLOYEE')
+        .filter(
+          (u: any) =>
+            u.role === 'EMPLOYEE' ||
+            u.role === 'SUPERVISOR' ||
+            (u.role === 'HR' && u.id != userId),
+        )
         .map((u: any) => ({
           id: u.id,
           firstName: u.firstName,
@@ -314,6 +421,9 @@ export class QuarterlyReview {
   }
 
   forwardToDirector() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (this.isForwarded) return;
 
     if (!this.hrFinalComment?.trim()) {
@@ -343,6 +453,9 @@ export class QuarterlyReview {
   }
 
   sendBackToSupervisor() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (!this.selectedEmployeeId || !this.hrFinalComment?.trim()) {
       return;
     }
@@ -373,6 +486,9 @@ export class QuarterlyReview {
   }
 
   sendBackToEmployee() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (!this.selectedEmployeeId || !this.hrFinalComment?.trim()) {
       return;
     }
@@ -465,8 +581,82 @@ export class QuarterlyReview {
       return;
     }
 
-    this.loadSoftTalents();
-    this.loadHrData();
+    this.checkElapsedDays();
+  }
+
+  sendReopenRequest() {
+    if (!this.selectedEmployeeId) {
+      this.showMessage('Please select an employee', 'error');
+      return;
+    }
+
+    const payload = {
+      employeeId: this.selectedEmployeeId,
+      year: Number(localStorage.getItem('year')) || 2026,
+      cycle: Number(localStorage.getItem('cycle')) || 1,
+    };
+
+    this.http
+      .post(`${this.baseUrl}/evaluation/reopen-request`, payload)
+      .subscribe({
+        next: () => {
+          this.showEscalationModal = false;
+
+          this.showMessage('Reopen request sent successfully.', 'success');
+        },
+        error: (err) => {
+          this.showMessage(
+            err.error?.message || 'Failed to send reopen request',
+            'error',
+          );
+        },
+      });
+  }
+
+  validateHrComment(row: any) {
+    const text = (row.hrComment || '').trim();
+
+    if (!text) {
+      this.hrCommentIssues[row.kpiId] = [];
+      return;
+    }
+
+    this.http
+      .post<any>('http://localhost:8090/api/text-validation/validate', {
+        text,
+        type: 'COMMENT',
+      })
+      .subscribe({
+        next: (res) => {
+          this.hrCommentIssues[row.kpiId] = res.valid ? [] : res.issues;
+        },
+        error: () => {
+          this.hrCommentIssues[row.kpiId] = [];
+        },
+      });
+  }
+
+  validateHrFinalComment() {
+    const text = (this.hrFinalComment || '').trim();
+
+    if (!text) {
+      this.hrFinalCommentIssues = [];
+      return;
+    }
+
+    this.http
+      .post<any>('http://localhost:8090/api/text-validation/validate', {
+        text,
+        type: 'COMMENT',
+      })
+      .subscribe({
+        next: (res) => {
+          this.hrFinalCommentIssues = res.valid ? [] : res.issues;
+        },
+        error: () => {
+          this.hrFinalCommentIssues = [];
+        },
+      });
   }
 
   showMessage(msg: string, type: 'success' | 'error') {
@@ -487,6 +677,9 @@ export class QuarterlyReview {
   }
 
   openDeltaModal() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     this.deltaComment = '';
     this.showDeltaModal = true;
   }

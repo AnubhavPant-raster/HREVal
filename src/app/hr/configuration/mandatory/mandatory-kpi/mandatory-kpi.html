@@ -5,9 +5,7 @@
   <div class="mandatory-kpi-card">
     <h2>Mandatory KPI Management</h2>
 
-    <div *ngIf="loading" class="empty-state">
-      Loading mandatory KPIs...
-    </div>
+    <div *ngIf="loading" class="empty-state">Loading mandatory KPIs...</div>
 
     <div *ngFor="let kra of mandatoryKras" class="kra-card">
       <div class="kra-header" (click)="toggleKra(kra.id)">
@@ -32,10 +30,7 @@
           <span>Action</span>
         </div>
 
-        <div
-          class="kpi-row"
-          *ngFor="let kpi of getKpisForKra(kra.id)"
-        >
+        <div class="kpi-row" *ngFor="let kpi of getKpisForKra(kra.id)">
           <span>{{ kpi.title }}</span>
           <span>{{ kpi.weightage }}</span>
 
@@ -51,10 +46,7 @@
           </span>
 
           <div class="action-buttons">
-            <button
-              class="edit-btn"
-              (click)="editKpi(kpi, kra, $event)"
-            >
+            <button class="edit-btn" (click)="editKpi(kpi, kra, $event)">
               Edit
             </button>
 
@@ -67,10 +59,7 @@
           </div>
         </div>
 
-        <div
-          *ngIf="getKpisForKra(kra.id).length === 0"
-          class="empty-kpi"
-        >
+        <div *ngIf="getKpisForKra(kra.id).length === 0" class="empty-kpi">
           No KPIs found
         </div>
       </div>
@@ -81,51 +70,71 @@
 <div class="modal-overlay" *ngIf="showModal">
   <div class="modal-box">
     <h3>
-      {{ editingKpi ? 'Edit Mandatory KPI' : 'Add Mandatory KPI' }}
+      {{ editingKpi ? "Edit Mandatory KPI" : "Add Mandatory KPI" }}
     </h3>
 
-    <input
-      type="text"
-      [(ngModel)]="title"
-      placeholder="Enter KPI Title"
-    />
+    <div class="required-field">
+      <span class="required-star">*</span>
 
-    <input
-      type="number"
-      [(ngModel)]="weightage"
-      placeholder="Enter Weightage"
-    />
+      <input
+        type="text"
+        [(ngModel)]="title"
+        name="title"
+        #kpiTitle="ngModel"
+        required
+        placeholder="Enter KPI Title"
+      />
+
+      <div class="error-message" *ngIf="kpiTitle.invalid && kpiTitle.touched">
+        <small>KPI Title is required</small>
+      </div>
+    </div>
+
+    <div class="required-field">
+      <span class="required-star">*</span>
+
+      <input
+        type="number"
+        [(ngModel)]="weightage"
+        name="weightage"
+        #kpiWeightage="ngModel"
+        required
+        min="1"
+        placeholder="Enter Weightage"
+      />
+
+      <div
+        class="error-message"
+        *ngIf="kpiWeightage.invalid && kpiWeightage.touched"
+      >
+        <small *ngIf="kpiWeightage.errors?.['required']">
+          Weightage is required
+        </small>
+
+        <small *ngIf="kpiWeightage.errors?.['min']">
+          Weightage must be greater than 0
+        </small>
+      </div>
+    </div>
 
     <div class="active-checkbox">
-      <input
-        type="checkbox"
-        id="activeCheck"
-        [(ngModel)]="isActive"
-      />
+      <input type="checkbox" id="activeCheck" [(ngModel)]="isActive" name="isActive" />
       <label for="activeCheck">Active</label>
     </div>
 
     <div class="modal-actions">
       <button (click)="saveKpi()">
-        {{ editingKpi ? 'Update' : 'Save' }}
+        {{ editingKpi ? "Update" : "Save" }}
       </button>
 
-      <button class="cancel-btn" (click)="closeModal()">
-        Cancel
-      </button>
+      <button class="cancel-btn" (click)="closeModal()">Cancel</button>
     </div>
   </div>
 </div>
 
-<div
-  class="modal-overlay"
-  *ngIf="showDeleteModal"
->
+<div class="modal-overlay" *ngIf="showDeleteModal">
   <div class="submit-modal">
-
-    <div class="warning-icon">
-      🗑️
-    </div>
+    <div class="warning-icon">🗑️</div>
 
     <h3>Delete Mandatory KPI</h3>
 
@@ -136,22 +145,9 @@
     </p>
 
     <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeDeleteModal()">Cancel</button>
 
-      <button
-        class="cancel-btn"
-        (click)="closeDeleteModal()"
-      >
-        Cancel
-      </button>
-
-      <button
-        class="delete-btn"
-        (click)="confirmDeleteKpi()"
-      >
-        Delete
-      </button>
-
+      <button class="delete-btn" (click)="confirmDeleteKpi()">Delete</button>
     </div>
-
   </div>
 </div>

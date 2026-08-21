@@ -1,115 +1,105 @@
-import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-reopen-request',
-  imports: [CommonModule, FormsModule],
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './reopen-request.html',
   styleUrl: './reopen-request.css',
 })
 export class ReopenRequest {
   private baseUrl = 'http://localhost:8090/api/v1';
 
-  cycleConfigurations: any[] = [];
-  cycleOptions: number[] = [];
-  employees: any[] = [];
+  requests: any[] = [];
 
-  selectedYear: number | null = null;
-  selectedCycle: number | null = null;
-  selectedEmployeeId: number | null = null;
-  showOpenModal = false;
+  employeeNames: string[] = [];
 
-  message = '';
-  messageType: 'success' | 'error' | '' = '';
+  selectedEmployee = '';
+
+  filteredRequests: any[] = [];
 
   constructor(private http: HttpClient) {}
 
-  ngOnInit() {
-    this.loadConfigurations();
-    this.loadEmployees();
+  ngOnInit(): void {
+    this.loadPendingRequests();
   }
 
-  loadConfigurations() {
-    this.http.get(`${this.baseUrl}/cycles/configurations`).subscribe({
-      next: (res: any) => {
-        this.cycleConfigurations = res.data ?? res;
-      },
-    });
-  }
-
-  onYearChange() {
-    this.selectedCycle = null;
-    this.cycleOptions = [];
-
-    const config = this.cycleConfigurations.find(
-      (c: any) => c.evaluationYear === this.selectedYear,
-    );
-
-    if (!config) {
-      return;
-    }
-
-    for (let i = 1; i <= config.totalCycles; i++) {
-      this.cycleOptions.push(i);
-    }
-  }
-
-  loadEmployees() {
-    this.http.get(`${this.baseUrl}/users/getAll`).subscribe({
-      next: (res: any) => {
-        const users = res.data ?? res;
-
-        this.employees = users.filter((u: any) => u.role === 'EMPLOYEE');
-      },
-    });
-  }
-
-  reopenRequest() {
-    if (!this.selectedYear || !this.selectedCycle || !this.selectedEmployeeId) {
-      this.showMessage('Please select year, cycle and employee', 'error');
-      return;
-    }
-
-    this.showOpenModal = true;
-  }
-
-  closeOpenModal() {
-    this.showOpenModal = false;
-  }
-
-  confirmOpenGroup() {
-    const payload = {
-      employeeId: this.selectedEmployeeId,
-      year: this.selectedYear,
-      cycle: this.selectedCycle,
-    };
+  loadPendingRequests() {
+    const loggedInUserId = Number(localStorage.getItem('userId'));
 
     this.http
-      .post(`${this.baseUrl}/evaluation/reopen-request`, payload)
+      .get<any>(`${this.baseUrl}/evaluation/reopen-requests/pending`)
       .subscribe({
-        next: () => {
-          this.showMessage('Evaluation reopened successfully', 'success');
-          this.showOpenModal = false;
+        next: (pendingRes) => {
+          const pendingRequests = pendingRes.data ?? [];
+
+          this.http.get<any>(`${this.baseUrl}/users/getAll`).subscribe({
+            next: (userRes) => {
+              const employees = userRes.data ?? [];
+
+              this.requests = pendingRequests.filter((request: any) => {
+                const triggeredByUser = employees.find(
+                  (emp: any) => emp.id === request.triggeredBy,
+                );
+
+                if (!triggeredByUser) {
+                  return false;
+                }
+
+                return (
+                  triggeredByUser.supervisorId === loggedInUserId ||
+                  triggeredByUser.hrId === loggedInUserId
+                );
+              });
+
+              this.employeeNames = [
+                ...new Set(this.requests.map((r) => r.employeeName)),
+              ];
+            },
+
+            error: (err) => console.error(err),
+          });
         },
-        error: (err) => {
-          this.showMessage(
-            err.error?.message || 'Failed to reopen evaluation',
-            'error',
-          );
-          this.showOpenModal = false;
-        },
+
+        error: (err) => console.error(err),
       });
   }
 
-  showMessage(msg: string, type: 'success' | 'error') {
-    this.message = msg;
-    this.messageType = type;
+  onEmployeeChange() {
+    this.filteredRequests = this.requests.filter(
+      (r) => r.employeeName === this.selectedEmployee,
+    );
+  }
 
-    setTimeout(() => {
-      this.message = '';
-      this.messageType = '';
-    }, 3000);
+  reopen(request: any) {
+    this.http
+      .post(
+        `${this.baseUrl}/evaluation/reopens/process`,
+        {},
+        {
+          params: {
+            transitionHistoryId: request.transitionHistoryId,
+          },
+        },
+      )
+      .subscribe({
+        next: () => {
+          alert('Assessment reopened successfully.');
+
+          this.filteredRequests = this.filteredRequests.filter(
+            (x) => x.transitionHistoryId !== request.transitionHistoryId,
+          );
+
+          this.requests = this.requests.filter(
+            (x) => x.transitionHistoryId !== request.transitionHistoryId,
+          );
+        },
+
+        error: (err) => console.error(err),
+      });
   }
 }

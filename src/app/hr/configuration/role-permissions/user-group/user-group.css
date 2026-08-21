@@ -282,6 +282,57 @@ td button[mat-icon-button]:hover {
   background: #dc2626;
 }
 
+/* ==========================
+   REQUIRED
+========================== */
+
+.required {
+  color: #dc2626;
+  font-weight: 700;
+  margin-left: 3px;
+}
+
+/* ==========================
+   VALIDATION
+========================== */
+
+.user-group-modal input.ng-invalid.ng-touched,
+.user-group-modal textarea.ng-invalid.ng-touched {
+  border: 1px solid #dc2626;
+  background: #fff8f8;
+}
+
+.user-group-modal input.ng-valid.ng-touched,
+.user-group-modal textarea.ng-valid.ng-touched {
+  border: 1px solid #16a34a;
+}
+
+/* ==========================
+   ERROR MESSAGE
+========================== */
+
+.error-message {
+  margin-top: 4px;
+  min-height: 16px;
+}
+
+.error-message small {
+  display: block;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ==========================
+   INPUTS
+========================== */
+
+.user-group-modal input,
+.user-group-modal textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
 /* ================= ANIMATION ================= */
 
 @keyframes modalFade {

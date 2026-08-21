@@ -26,7 +26,7 @@
       <button
         class="add-btn"
         (click)="openModal(kra); $event.stopPropagation()"
-        [disabled]="isLockedStatus(kra.status)"
+        [disabled]="isLockedStatus(kra.status) || isEscalationExpired"
       >
         + Add KPI
       </button>
@@ -57,7 +57,7 @@
         <button
           class="delete-kpi-btn"
           (click)="deleteKpi(kpi, $event)"
-          [disabled]="isLockedStatus(kpi.status)"
+          [disabled]="isLockedStatus(kpi.status) || isEscalationExpired"
         >
           Delete
         </button>
@@ -74,59 +74,136 @@
       {{ editingKpi ? "Edit KPI" : "Add KPI" }}
     </h3>
 
-    <div class="autocomplete-wrapper">
-      <input
-        [(ngModel)]="kpiDescription"
-        (keydown)="resetTemplateSelection()"
-        (input)="filterTemplateKpis()"
-        placeholder="KPI Description"
-        autocomplete="off"
-      />
+    <form #kpiForm="ngForm" (ngSubmit)="saveKpi(kpiForm)">
+      <!-- KPI Description -->
 
-      <div
-        class="autocomplete-dropdown"
-        *ngIf="filteredTemplateKpis.length > 0"
-      >
-        <div
-          class="autocomplete-option"
-          *ngFor="let kpi of filteredTemplateKpis"
-          (mousedown)="selectTemplateKpi(kpi)"
-        >
-          <div class="option-left">
-            <div class="option-title">
-              {{ kpi.kpi }}
+      <div class="form-group">
+        <label>
+          KPI Description
+          <span class="required">*</span>
+        </label>
+
+        <div class="autocomplete-wrapper">
+          <input
+            [(ngModel)]="kpiDescription"
+            name="kpiDescription"
+            #kpiDesc="ngModel"
+            (keydown)="resetTemplateSelection()"
+            (input)="filterTemplateKpis()"
+            placeholder="KPI Description"
+            autocomplete="off"
+            [disabled]="isEscalationExpired"
+            required
+          />
+
+          <div class="error-message" *ngIf="kpiIssues.length">
+            <small *ngFor="let issue of kpiIssues">
+              {{ issue }}
+            </small>
+          </div>
+
+          <div
+            class="autocomplete-dropdown"
+            *ngIf="filteredTemplateKpis.length > 0"
+          >
+            <div
+              class="autocomplete-option"
+              *ngFor="let kpi of filteredTemplateKpis"
+              (mousedown)="selectTemplateKpi(kpi)"
+            >
+              <div class="option-left">
+                <div class="option-title">
+                  {{ kpi.kpi }}
+                </div>
+              </div>
+
+              <div class="option-weight">
+                {{ kpi.weightage }}
+              </div>
             </div>
           </div>
+        </div>
 
-          <div class="option-weight">
-            {{ kpi.weightage }}
-          </div>
+        <div class="error-message" *ngIf="kpiDesc.invalid && kpiDesc.touched">
+          <small *ngIf="kpiDesc.errors?.['required']">
+            KPI Description is required
+          </small>
         </div>
       </div>
-    </div>
 
-    <input
-      type="number"
-      [(ngModel)]="kpiWeightage"
-      [min]="0"
-      [max]="100"
-      placeholder="Weightage"
-    />
+      <!-- Weightage -->
 
-    <textarea
-      *ngIf="!isMandatoryKpi"
-      [(ngModel)]="customEntryReason"
-      placeholder="Enter reason for adding KPI"
-      rows="4"
-    ></textarea>
+      <div class="form-group">
+        <label>
+          Weightage
+          <span class="required">*</span>
+        </label>
 
-    <div class="modal-actions">
-      <button (click)="saveKpi()">
-        {{ editingKpi ? "Update" : "Submit" }}
-      </button>
+        <input
+          type="number"
+          [(ngModel)]="kpiWeightage"
+          name="kpiWeightage"
+          #weight="ngModel"
+          [min]="0"
+          [max]="100"
+          placeholder="Weightage"
+          [disabled]="isEscalationExpired"
+          required
+        />
 
-      <button class="cancel" (click)="closeModal()">Cancel</button>
-    </div>
+        <div class="error-message" *ngIf="weight.invalid && weight.touched">
+          <small *ngIf="weight.errors?.['required']">
+            Weightage is required
+          </small>
+
+          <small *ngIf="weight.errors?.['min'] || weight.errors?.['max']">
+            Weightage must be between 0 and 100
+          </small>
+        </div>
+      </div>
+
+      <!-- Reason -->
+
+      <div class="form-group" *ngIf="!isMandatoryKpi">
+        <label>
+          Reason
+          <span class="required">*</span>
+        </label>
+
+        <textarea
+          [(ngModel)]="customEntryReason"
+          name="customEntryReason"
+          #reason="ngModel"
+          (ngModelChange)="validateReason()"
+          placeholder="Enter reason for adding KPI"
+          rows="4"
+          [disabled]="isEscalationExpired"
+          required
+        ></textarea>
+
+        <div class="error-message" *ngIf="reasonIssues.length">
+          <small *ngFor="let issue of reasonIssues">
+            {{ issue }}
+          </small>
+        </div>
+
+        <div class="error-message" *ngIf="reason.invalid && reason.touched">
+          <small *ngIf="reason.errors?.['required']">
+            Reason is required
+          </small>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit" [disabled]="isEscalationExpired">
+          {{ editingKpi ? "Update" : "Submit" }}
+        </button>
+
+        <button type="button" class="cancel" (click)="closeModal()">
+          Cancel
+        </button>
+      </div>
+    </form>
   </div>
 </div>
 

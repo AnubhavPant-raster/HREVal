@@ -74,25 +74,49 @@
       <div class="info-row">
         <label>First Name</label>
         <span *ngIf="!isEditMode">{{ employee.firstName }}</span>
-        <input *ngIf="isEditMode" [(ngModel)]="employee.firstName" />
+        <input *ngIf="isEditMode" [(ngModel)]="employee.firstName" (ngModelChange)="capitalizeFirstName($event)" />
       </div>
 
       <div class="info-row">
         <label>Last Name</label>
         <span *ngIf="!isEditMode">{{ employee.lastName }}</span>
-        <input *ngIf="isEditMode" [(ngModel)]="employee.lastName" />
+        <input *ngIf="isEditMode" [(ngModel)]="employee.lastName" (ngModelChange)="capitalizeLastName($event)" />
       </div>
 
       <div class="info-row">
         <label>Role</label>
         <span *ngIf="!isEditMode">{{ employee.role }}</span>
-        <input *ngIf="isEditMode" [(ngModel)]="employee.role" />
+        <select *ngIf="isEditMode" [(ngModel)]="employee.role">
+          <option [ngValue]="null">Select Role</option>
+
+          <option *ngFor="let r of roles" [ngValue]="r.groupName">
+            {{ r.groupName }}
+          </option>
+        </select>
       </div>
 
       <div class="info-row">
         <label>Supervisor Name</label>
         <span *ngIf="!isEditMode">{{ employee.supervisorName }}</span>
-        <input *ngIf="isEditMode" [(ngModel)]="employee.supervisorName" />
+        <select *ngIf="isEditMode" [(ngModel)]="employee.supervisorId">
+          <option [ngValue]="null">Select Supervisor</option>
+
+          <option *ngFor="let s of supervisors" [ngValue]="s.id">
+            {{ s.firstName }} {{ s.lastName }}
+          </option>
+        </select>
+      </div>
+
+      <div class="info-row">
+        <label>HR Name</label>
+        <span *ngIf="!isEditMode">{{ hrName }}</span>
+        <select *ngIf="isEditMode" [(ngModel)]="employee.hrId">
+          <option [ngValue]="null">Select HR</option>
+
+          <option *ngFor="let h of hrs" [ngValue]="h.id">
+            {{ h.firstName }} {{ h.lastName }}
+          </option>
+        </select>
       </div>
 
       <div class="info-row">
@@ -110,18 +134,32 @@
       <div class="info-row">
         <label>Department</label>
         <span *ngIf="!isEditMode">{{ employee.department }}</span>
-        <input *ngIf="isEditMode" [(ngModel)]="employee.department" />
+        <select *ngIf="isEditMode" [(ngModel)]="employee.departmentId">
+          <option [ngValue]="null">Select Department</option>
+
+          <option *ngFor="let d of departments" [ngValue]="d.id">
+            {{ d.departmentName }}
+          </option>
+        </select>
       </div>
 
       <div class="info-row">
         <label>Designation</label>
         <span *ngIf="!isEditMode">{{ employee.designation }}</span>
-        <input *ngIf="isEditMode" [(ngModel)]="employee.designation" />
+        <select *ngIf="isEditMode" [(ngModel)]="employee.designationId">
+          <option [ngValue]="null">Select Designation</option>
+
+          <option *ngFor="let d of designations" [ngValue]="d.id">
+            {{ d.roleName }}
+          </option>
+        </select>
       </div>
 
       <div class="info-row">
         <label>Joining Date</label>
-        <span *ngIf="!isEditMode">{{ employee.joiningDate | date: "dd/MM/yyyy" }}</span>
+        <span *ngIf="!isEditMode">{{
+          employee.joiningDate | date: "dd/MM/yyyy"
+        }}</span>
 
         <input
           *ngIf="isEditMode"

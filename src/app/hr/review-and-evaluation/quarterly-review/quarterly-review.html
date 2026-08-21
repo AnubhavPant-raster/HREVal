@@ -70,16 +70,17 @@
               'status-approved': deltaFlagged === true,
               'status-rejected': deltaFlagged === false,
             }"
-            >{{ deltaFlagged === true ? 'flagged':'not-flagged' }}</span
+            >{{ deltaFlagged === true ? "flagged" : "not-flagged" }}</span
           >
         </strong>
 
         <div class="delta-row" *ngIf="deltaFlagged">
           <strong>Delta Value:</strong>
-          <span>{{deltaValue}}</span>
+          <span>{{ deltaValue }}</span>
           <button
             class="override-btn"
             (click)="openDeltaModal()"
+            [disabled]="isEscalationExpired"
           >
             Override Delta
           </button>
@@ -159,10 +160,22 @@
               <td>
                 <input
                   [(ngModel)]="row.hrComment"
-                  [disabled]="!isHrReview()"
+                  [disabled]="
+                    !isHrReview() || isForwarded || isEscalationExpired
+                  "
                   (blur)="saveHrComment(row)"
+                  (ngModelChange)="validateHrComment(row)"
+                  [class.invalid]="hrCommentIssues[row.kpiId]?.length"
                   placeholder="Enter comment"
                 />
+                <div
+                  class="error-message"
+                  *ngIf="hrCommentIssues[row.kpiId]?.length"
+                >
+                  <small *ngFor="let issue of hrCommentIssues[row.kpiId]">
+                    {{ issue }}
+                  </small>
+                </div>
               </td>
             </tr>
           </ng-container>
@@ -198,19 +211,27 @@
     </div>
 
     <div class="hr-final-section" *ngIf="selectedEmployeeId && !isForwarded">
-      <h3>HR Final Comment</h3>
+      <h3>HR Final Comment <span class="required">*</span></h3>
 
       <textarea
         [(ngModel)]="hrFinalComment"
-        [disabled]="!isHrReview()"
+        (ngModelChange)="validateHrFinalComment()"
+        [disabled]="!isHrReview() || isForwarded || isEscalationExpired"
+        [class.invalid]="hrFinalCommentIssues.length"
         placeholder="Enter HR final comment..."
       ></textarea>
+
+      <div class="error-message" *ngIf="hrFinalCommentIssues.length">
+        <small *ngFor="let issue of hrFinalCommentIssues">
+          {{ issue }}
+        </small>
+      </div>
 
       <div class="hr-action-buttons">
         <button
           class="director-btn"
           (click)="openActionModal('DIRECTOR')"
-          [disabled]="!hrFinalComment?.trim() || isForwarded"
+          [disabled]="!isHrReview() || isForwarded || isEscalationExpired"
         >
           Forward to Director
         </button>
@@ -218,7 +239,9 @@
         <button
           class="supervisor-btn"
           (click)="openActionModal('SUPERVISOR')"
-          [disabled]="!hrFinalComment?.trim() || isForwarded"
+          [disabled]="
+            !hrFinalComment?.trim() || isForwarded || isEscalationExpired
+          "
         >
           Send Back to Supervisor
         </button>
@@ -226,7 +249,9 @@
         <button
           class="employee-btn"
           (click)="openActionModal('EMPLOYEE')"
-          [disabled]="!hrFinalComment?.trim() || isForwarded"
+          [disabled]="
+            !hrFinalComment?.trim() || isForwarded || isEscalationExpired
+          "
         >
           Send Back to Employee
         </button>
@@ -249,12 +274,23 @@
 
     <p>{{ modalMessage }}</p>
 
-    <textarea
-      *ngIf="selectedAction !== 'DIRECTOR'"
-      [(ngModel)]="sendBackReason"
-      rows="4"
-      placeholder="Enter reason..."
-    ></textarea>
+    <div class="required-field" *ngIf="selectedAction !== 'DIRECTOR'">
+      <span class="required-star">*</span>
+
+      <textarea
+        [(ngModel)]="sendBackReason"
+        (ngModelChange)="validateSendBackReason()"
+        [class.invalid]="sendBackReasonIssues.length"
+        rows="4"
+        placeholder="Enter reason..."
+      ></textarea>
+
+      <div class="error-message" *ngIf="sendBackReasonIssues.length">
+        <small *ngFor="let issue of sendBackReasonIssues">
+          {{ issue }}
+        </small>
+      </div>
+    </div>
 
     <div class="modal-actions">
       <button class="cancel-btn" (click)="closeActionModal()">Cancel</button>
@@ -266,12 +302,9 @@
 
 <div class="modal-overlay" *ngIf="showDeltaModal">
   <div class="submit-modal">
-
     <h3>Override Delta</h3>
 
-    <p>
-      Please provide a reason to override the delta.
-    </p>
+    <p>Please provide a reason to override the delta.</p>
 
     <div class="form-group">
       <label>Comment</label>
@@ -280,24 +313,38 @@
         rows="4"
         [(ngModel)]="deltaComment"
         placeholder="Enter override reason..."
+        [disabled]="isEscalationExpired"
       ></textarea>
     </div>
 
     <div class="modal-actions">
-      <button
-        class="cancel-btn"
-        (click)="closeDeltaModal()"
-      >
-        Cancel
-      </button>
+      <button class="cancel-btn" (click)="closeDeltaModal()">Cancel</button>
 
       <button
         class="confirm-btn"
         (click)="saveDeltaOverride()"
+        [disabled]="isEscalationExpired"
       >
         Save
       </button>
     </div>
+  </div>
+</div>
 
+<div class="modal-overlay" *ngIf="showEscalationModal">
+  <div class="modal-box">
+    <h3>Access Restricted</h3>
+
+    <p>{{ escalationMessage }}</p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="showEscalationModal = false">
+        Cancel
+      </button>
+
+      <button class="confirm-btn" (click)="sendReopenRequest()">
+        Reopen Request
+      </button>
+    </div>
   </div>
 </div>

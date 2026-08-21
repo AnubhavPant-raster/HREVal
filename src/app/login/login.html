@@ -1,109 +1,56 @@
-<!-- <div class="login-wrapper">
-
-  <div class="login-card">
-
-   
-    <div class="login-header">
-      <div class="logo">
-        <img src="assets/images/Raster-Images-Private-Limited.svg" alt="">
-      </div>
-    </div>
-
-    
-    <div class="login-body">
-
-      <h3>Welcome Back</h3>
-      <p class="subtitle">Login to your account</p>
-
-      <form [formGroup]="loginForm" (ngSubmit)="login()">
-
-        
-        <div class="input-group">
-          <span class="icon">📧</span>
-          <input type="email"
-                 formControlName="email"
-                 placeholder="Email">
-        </div>
-
-        
-        <div class="input-group">
-          <span class="icon">🔒</span>
-          <input type="password"
-                 formControlName="password"
-                 placeholder="Password">
-        </div>
-
-        <div class="forgot">
-          <a href="#">Forgot Password?</a>
-        </div>
-
-        <button type="submit"
-                class="login-btn"
-                [disabled]="loginForm.invalid">
-          Log In
-        </button>
-
-      </form>
-
-  
-
-    </div>
-
-  </div>
-
-</div> -->
-
 <div class="login-page">
   <div *ngIf="message" class="toast" [ngClass]="messageType">
     {{ message }}
   </div>
-  <div class="login-left">
-    <div class="overlay">
-      <div class="company-info">
-        <img
-          src="assets/images/Raster-Images-Private-Limited.svg"
-          class="company-logo"
-        />
 
-        <h1>Performance Management System</h1>
-      </div>
-    </div>
+  <div class="login-background">
+    <div class="overlay"></div>
   </div>
 
-  <div class="login-right">
-    <div class="login-card">
-      <h2>Welcome Back 👋</h2>
-      <p class="subtitle">Sign in to continue</p>
+  <div class="page-title">Performance Management System</div>
 
-      <form [formGroup]="loginForm" (ngSubmit)="login()">
-        <div class="input-group">
-          <label>Name</label>
+  <div class="login-card">
+    <img
+      src="assets/images/Raster-Images-Private-Limited.svg"
+      class="company-logo"
+      alt="Company Logo"
+    />
 
-          <input
-            type="text"
-            formControlName="username"
-            placeholder="Enter your name"
-          />
-        </div>
+    <h2>Welcome Back 👋</h2>
+    <p class="subtitle">Sign in to continue</p>
 
-        <div class="input-group">
-          <label>Password</label>
+    <form [formGroup]="loginForm" (ngSubmit)="login()">
+      <div class="input-group">
+        <label>Name</label>
 
-          <input
-            type="password"
-            formControlName="password"
-            placeholder="Enter your password"
-          />
-        </div>
+        <input
+          type="text"
+          formControlName="username"
+          placeholder="Enter your name"
+        />
+      </div>
 
-        <div class="forgot">
-          <a (click)="goToForgotPassword()">Forgot Password?</a>
-        </div>
+      <div class="input-group">
+        <label>Password</label>
 
-        <button type="submit" class="login-btn" [disabled]="loginForm.invalid">
-          Login
-        </button>
-      </form>
-    </div>
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="Enter your password"
+        />
+      </div>
+
+      <div class="forgot">
+        <a (click)="goToForgotPassword()">Forgot Password?</a>
+      </div>
+
+      <button
+        type="submit"
+        class="login-btn"
+        [disabled]="loginForm.invalid"
+      >
+        Login
+      </button>
+    </form>
   </div>
 </div>

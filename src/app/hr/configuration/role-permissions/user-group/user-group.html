@@ -2,15 +2,12 @@
   <div *ngIf="message" class="toast" [ngClass]="messageType">
     {{ message }}
   </div>
+
   <div class="header">
     <h2>User Groups</h2>
 
-    <button
-      mat-icon-button
-      (click)="openAddUserGroupModal()"
-    >
+    <button mat-icon-button (click)="openAddUserGroupModal()">
       <mat-icon>add</mat-icon>
-
     </button>
   </div>
 
@@ -64,6 +61,7 @@
       </h3>
 
       <button
+        type="button"
         class="close-btn"
         (click)="closeUserGroupModal()"
       >
@@ -71,43 +69,71 @@
       </button>
     </div>
 
-    <div class="modal-body">
+    <form
+      #userGroupNgForm="ngForm"
+      (ngSubmit)="saveUserGroup(userGroupNgForm)"
+    >
 
-      <div class="form-group">
-        <label>Group Name</label>
-        <input
-          type="text"
-          [(ngModel)]="userGroupForm.groupName"
-          placeholder="Enter group name"
-        />
+      <div class="modal-body">
+
+        <div class="form-group">
+          <label>
+            Group Name
+            <span class="required">*</span>
+          </label>
+
+          <input
+            type="text"
+            [(ngModel)]="userGroupForm.groupName"
+            name="groupName"
+            #groupName="ngModel"
+            placeholder="Enter group name"
+            required
+          />
+
+          <div
+            class="error-message"
+            *ngIf="groupName.invalid && groupName.touched"
+          >
+            <small *ngIf="groupName.errors?.['required']">
+              Group Name is required
+            </small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+
+          <textarea
+            rows="4"
+            [(ngModel)]="userGroupForm.description"
+            name="description"
+            placeholder="Enter description"
+          ></textarea>
+        </div>
+
       </div>
 
-      <div class="form-group">
-        <label>Description</label>
-        <textarea
-          rows="4"
-          [(ngModel)]="userGroupForm.description"
-          placeholder="Enter description"
-        ></textarea>
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="closeUserGroupModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="save-btn"
+        >
+          {{ isEditMode ? 'Update' : 'Save' }}
+        </button>
+
       </div>
 
-    </div>
-
-    <div class="modal-footer">
-      <button
-        class="cancel-btn"
-        (click)="closeUserGroupModal()"
-      >
-        Cancel
-      </button>
-
-      <button
-        class="save-btn"
-        (click)="saveUserGroup()"
-      >
-        Save
-      </button>
-    </div>
+    </form>
 
   </div>
 </div>

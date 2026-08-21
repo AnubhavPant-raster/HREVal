@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 
 @Component({
@@ -32,7 +32,6 @@ export class Designation {
     this.loadDesignations();
   }
 
-
   loadDesignations() {
     this.http.get(`${this.baseUrl}/organization/designations`).subscribe({
       next: (res: any) => {
@@ -43,7 +42,6 @@ export class Designation {
       },
     });
   }
-
 
   openDesignationModal() {
     this.showDesignationModal = true;
@@ -59,9 +57,18 @@ export class Designation {
     this.newDesignationDescription = '';
   }
 
-  addDesignation() {
+  addDesignation(form :NgForm) {
     if (!this.newDesignationName.trim()) {
-      this.showMessage('Designation name is required','error');
+      this.showMessage('Designation name is required', 'error');
+      return;
+    }
+
+    if (form.invalid) {
+      Object.values(form.controls).forEach((control: any) =>
+        control.control.markAsTouched(),
+      );
+
+      this.showMessage('Please fill all mandatory fields', 'error');
       return;
     }
 
@@ -74,21 +81,21 @@ export class Designation {
       .post<any>(`${this.baseUrl}/organization/save-designation`, payload)
       .subscribe({
         next: () => {
-          this.showMessage('Designation added successfully','success');
+          this.showMessage('Designation added successfully', 'success');
 
           this.loadDesignations();
           this.closeDesignationModal();
         },
         error: (error) => {
           console.error('Error adding designation:', error);
-          this.showMessage('Failed to add designation','error');
+          this.showMessage('Failed to add designation', 'error');
         },
       });
   }
 
   updateDesignation() {
     if (!this.editDesignationName.trim()) {
-      this.showMessage('Designation name is required','error');
+      this.showMessage('Designation name is required', 'error');
       return;
     }
 
@@ -104,18 +111,17 @@ export class Designation {
       )
       .subscribe({
         next: () => {
-          this.showMessage('Designation updated successfully','success');
+          this.showMessage('Designation updated successfully', 'success');
 
           this.loadDesignations();
           this.closeEditDesignationModal();
         },
         error: (error) => {
           console.error('Error updating designation:', error);
-          this.showMessage('Failed to update designation','error');
+          this.showMessage('Failed to update designation', 'error');
         },
       });
   }
-
 
   openEditDesignationModal(designation: any) {
     this.editDesignationId = designation.id;

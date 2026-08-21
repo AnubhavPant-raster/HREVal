@@ -1,0 +1,105 @@
+<div class="reopen-container">
+<div *ngIf="message" class="toast" [ngClass]="messageType">
+{{ message }}
+</div>
+
+<div class="card">
+<h2>Reopen Evaluation Request</h2>
+
+<div class="form-group">
+<label>Evaluation Year <span class="required">*</span></label>
+
+<select
+[(ngModel)]="selectedYear"
+(change)="onYearChange()"
+>
+<option [ngValue]="null">Select Year</option>
+
+<option
+*ngFor="let config of cycleConfigurations"
+[ngValue]="config.evaluationYear"
+>
+{{ config.evaluationYear }}-{{config.evaluationYear+1}}
+</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Cycle <span class="required">*</span></label>
+
+<select
+[(ngModel)]="selectedCycle"
+[disabled]="!selectedYear"
+>
+<option [ngValue]="null">Select Cycle</option>
+
+<option
+*ngFor="let cycle of cycleOptions"
+[ngValue]="cycle"
+>
+Cycle {{ cycle }}
+</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>Employee <span class="required">*</span></label>
+
+<select [(ngModel)]="selectedEmployeeId">
+<option [ngValue]="null">Select Employee</option>
+
+<option
+*ngFor="let emp of employees"
+[ngValue]="emp.id"
+>
+{{ emp.firstName }} {{ emp.lastName }}
+</option>
+</select>
+</div>
+
+<button
+class="open-btn"
+(click)="reopenRequest()"
+>
+Open Group
+</button>
+</div>
+</div>
+
+<div class="modal-overlay" *ngIf="showOpenModal">
+<div class="submit-modal">
+
+<div class="success-icon">✓</div>
+
+<h3>Open Evaluation Group</h3>
+
+<p>
+Are you sure you want to open this evaluation group?
+<br />
+<strong>
+{{ selectedYear }}-{{ selectedYear! + 1 }}
+</strong>
+&nbsp;|&nbsp;
+<strong>Cycle {{ selectedCycle }}</strong>
+<br /><br />
+This will reopen the selected employee's evaluation.
+</p>
+
+<div class="modal-actions">
+<button
+class="cancel-btn"
+(click)="closeOpenModal()"
+>
+Cancel
+</button>
+
+<button
+class="approve-btn-modal"
+(click)="confirmOpenGroup()"
+>
+Open Group
+</button>
+</div>
+
+</div>
+</div>

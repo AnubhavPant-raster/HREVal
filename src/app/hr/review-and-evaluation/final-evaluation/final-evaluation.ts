@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { ChartType } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
 
@@ -350,9 +350,18 @@ export class FinalEvaluation {
     );
   }
 
-  saveYearlyReview() {
+  saveYearlyReview(form:NgForm) {
     if (!this.selectedEmployeeId) {
       this.showMessage('Please select employee', 'error');
+      return;
+    }
+
+    if (form.invalid) {
+      Object.values(form.controls).forEach((control: any) =>
+        control.control.markAsTouched(),
+      );
+
+      this.showMessage('Please fill all mandatory fields', 'error');
       return;
     }
 

@@ -22,6 +22,14 @@ export class Assessment {
   message: string = '';
   messageType: 'success' | 'error' | '' = '';
   totalCycles = 0;
+  isEscalationExpired = false;
+  commentIssues: { [kpiId: number]: string[] } = {};
+
+  goalIssues: string[] = [];
+
+  showEscalationModal = false;
+
+  escalationMessage = '';
 
   currentYear = Number(localStorage.getItem('year')) || 2026;
   currentCycle = Number(localStorage.getItem('cycle')) || 1;
@@ -45,6 +53,46 @@ export class Assessment {
     this.loadSoftTalents();
     this.loadVision();
     this.loadU();
+    this.checkElapsedDays();
+  }
+
+  checkElapsedDays() {
+    const employeeId = Number(localStorage.getItem('userId'));
+
+    this.http
+      .get(`${this.baseUrl}/cycleStatus/elapsed-days`, {
+        params: {
+          employeeId,
+          evaluationYear: this.currentYear,
+          evaluationCycle: this.currentCycle,
+        },
+      })
+      .subscribe({
+        next: (res: any) => {
+          const data = res.data ?? res;
+
+          this.isEscalationExpired = Number(data.remainingDays) > 0;
+
+          if (this.isEscalationExpired) {
+            this.showEscalationModal = true;
+            this.escalationMessage =
+              'Your escalation days have exceeded. Please contact HR.';
+          }
+
+          this.getTotalCycles();
+          this.loadEmployeeDetails();
+          this.loadSoftTalents();
+          this.loadVision();
+          this.loadU();
+        },
+        error: () => {
+          this.getTotalCycles();
+          this.loadEmployeeDetails();
+          this.loadSoftTalents();
+          this.loadVision();
+          this.loadU();
+        },
+      });
   }
 
   loadEvaluationData() {
@@ -120,6 +168,41 @@ export class Assessment {
       });
   }
 
+  sendReopenRequest() {
+    const payload = {
+      employeeId: this.employeeDetails.id,
+      year: this.currentYear,
+      cycle: this.currentCycle,
+    };
+
+    this.http
+      .post(`${this.baseUrl}/evaluation/reopen-request`, payload)
+      .subscribe({
+        next: (res: any) => {
+          this.showEscalationModal = false;
+
+          this.message = 'Reopen request sent successfully.';
+          this.messageType = 'success';
+
+          setTimeout(() => {
+            this.message = '';
+          }, 3000);
+        },
+
+        error: (err) => {
+          this.showEscalationModal = false;
+
+          this.message =
+            err?.error?.message || 'Failed to send reopen request.';
+          this.messageType = 'error';
+
+          setTimeout(() => {
+            this.message = '';
+          }, 3000);
+        },
+      });
+  }
+
   groupAssessmentData(data: any[]) {
     const map = new Map();
 
@@ -138,7 +221,6 @@ export class Assessment {
       const kpi = {
         ...item,
 
-        
         [scoreField]: item.selfScore,
         [commentField]: item.selfComment,
       };
@@ -215,7 +297,17 @@ export class Assessment {
   }
 
   saveVision() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (!this.employeeVision?.trim()) {
+      return;
+    }
+    if (this.goalIssues.length > 0) {
+      this.showMessage(
+        'Please fix the validation errors before saving.',
+        'error',
+      );
       return;
     }
 
@@ -255,8 +347,18 @@ export class Assessment {
 
   submitSelf(kpi: any, score: number, comment: string) {
     console.log('clicked');
+    if (this.isEscalationExpired) {
+      return;
+    }
 
     if (score === null || score === undefined) {
+      return;
+    }
+
+    const issues = this.commentIssues[kpi.kpiId || kpi.id];
+
+    if (issues && issues.length > 0) {
+      this.showMessage('Please fix the comment validation errors.', 'error');
       return;
     }
 
@@ -281,6 +383,40 @@ export class Assessment {
         this.showMessage(err?.error?.message, 'error');
       },
     });
+  }
+
+  validateEmployeeComment(kpi: any) {
+    const comment = kpi[this.getCommentField()];
+
+    if (!comment?.trim()) {
+      this.commentIssues[kpi.kpiId || kpi.id] = [];
+      return;
+    }
+
+    this.http
+      .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+        text: comment,
+        type: 'COMMENT',
+      })
+      .subscribe((res) => {
+        this.commentIssues[kpi.kpiId || kpi.id] = res.issues || [];
+      });
+  }
+
+  validateGoal() {
+    if (!this.employeeVision?.trim()) {
+      this.goalIssues = [];
+      return;
+    }
+
+    this.http
+      .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+        text: this.employeeVision,
+        type: 'NEXT_YEAR_VISION',
+      })
+      .subscribe((res) => {
+        this.goalIssues = res.issues || [];
+      });
   }
 
   getTotalWeightage(kra: any): number {
@@ -349,6 +485,25 @@ export class Assessment {
   }
 
   submitSelfAssessment() {
+    if (this.isEscalationExpired) {
+      return;
+    }
+    if (this.goalIssues.length > 0) {
+      this.showMessage('Please fix the Goal validation errors.', 'error');
+      return;
+    }
+
+    const hasCommentErrors = Object.values(this.commentIssues).some(
+      (issues: any) => issues.length > 0,
+    );
+
+    if (hasCommentErrors) {
+      this.showMessage(
+        'Please fix all employee comment validation errors.',
+        'error',
+      );
+      return;
+    }
     if (this.hasIncompleteScores()) {
       this.showMessage('Please fill all KPI scores before submitting', 'error');
       return;
@@ -379,6 +534,9 @@ export class Assessment {
   }
 
   confirmSubmitAssessment() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     this.http
       .post(
         `${this.baseUrl}/evaluation/submit-self?year=${this.currentYear}&cycle=${this.currentCycle}`,

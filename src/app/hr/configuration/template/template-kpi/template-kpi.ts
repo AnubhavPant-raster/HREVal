@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-template-kpi',
@@ -43,7 +43,7 @@ export class TemplateKpi {
       },
       error: (err) => {
         console.error(err);
-        this.showMessage('Failed to load template KRAs','error');
+        this.showMessage('Failed to load template KRAs', 'error');
       },
     });
   }
@@ -59,7 +59,7 @@ export class TemplateKpi {
       error: (err) => {
         console.error(err);
         this.loading = false;
-        this.showMessage('Failed to load template KPIs','error');
+        this.showMessage('Failed to load template KPIs', 'error');
       },
     });
   }
@@ -105,9 +105,17 @@ export class TemplateKpi {
     this.isActive = true;
   }
 
-  saveKpi() {
+  saveKpi(form: NgForm) {
+    if (form.invalid) {
+      Object.values(form.controls).forEach((control: any) =>
+        control.control.markAsTouched(),
+      );
+
+      this.showMessage('Please fill all mandatory fields', 'error');
+      return;
+    }
     if (!this.kpiName.trim()) {
-      this.showMessage('Please enter KPI name','error');
+      this.showMessage('Please enter KPI name', 'error');
       return;
     }
 
@@ -121,19 +129,31 @@ export class TemplateKpi {
 
     this.http.post(`${this.baseUrl}/templateKpi/save`, payload).subscribe({
       next: (res: any) => {
-        this.showMessage(res.message || 'Template KPI saved successfully','success');
+        this.showMessage(
+          res.message || 'Template KPI saved successfully',
+          'success',
+        );
 
         this.closeModal();
         this.loadTemplateKpis();
       },
       error: (err) => {
         console.error(err);
-        this.showMessage(err.error?.message || 'Failed to save KPI','error');
+        this.showMessage(err.error?.message || 'Failed to save KPI', 'error');
       },
     });
   }
 
-  updateKpi() {
+  updateKpi(form:NgForm) {
+    if (form.invalid) {
+
+    Object.values(form.controls).forEach((control: any) =>
+      control.control.markAsTouched()
+    );
+
+    this.showMessage('Please fill all mandatory fields', 'error');
+    return;
+  }
     const payload = {
       templateKraId: this.selectedKra.id,
       kpi: this.kpiName,
@@ -149,14 +169,20 @@ export class TemplateKpi {
       )
       .subscribe({
         next: (res: any) => {
-          this.showMessage(res.message || 'Template KPI updated successfully','success');
+          this.showMessage(
+            res.message || 'Template KPI updated successfully',
+            'success',
+          );
 
           this.closeModal();
           this.loadTemplateKpis();
         },
         error: (err) => {
           console.error(err);
-          this.showMessage(err.error?.message || 'Failed to update KPI','error');
+          this.showMessage(
+            err.error?.message || 'Failed to update KPI',
+            'error',
+          );
         },
       });
   }
@@ -177,7 +203,10 @@ export class TemplateKpi {
           kpi.isActive = !kpi.isActive;
         },
         error: (err) => {
-          this.showMessage(err.error?.message || 'Failed to update KPI status','error');
+          this.showMessage(
+            err.error?.message || 'Failed to update KPI status',
+            'error',
+          );
         },
       });
   }

@@ -289,6 +289,34 @@ tbody td:nth-child(2) {
 .error {
   background: #dc2626;
 }
+.required {
+  color: #dc2626;
+  font-weight: 700;
+  margin-left: 3px;
+}
+
+.form-group input.ng-valid.ng-touched,
+.form-group textarea.ng-valid.ng-touched {
+  border: 1px solid #16a34a;
+}
+
+.form-group input.ng-invalid.ng-touched,
+.form-group textarea.ng-invalid.ng-touched {
+  border: 1px solid #dc2626;
+  background: #fff8f8;
+}
+
+.error-message {
+  margin-top: 4px;
+  min-height: 16px;
+}
+
+.error-message small {
+  display: block;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
+}
 
 /* ================= ANIMATIONS ================= */
 

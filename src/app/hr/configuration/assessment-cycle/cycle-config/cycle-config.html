@@ -2,38 +2,67 @@
   <div *ngIf="message" class="toast" [ngClass]="messageType">
     {{ message }}
   </div>
+
   <div class="config-card">
     <h2>Assessment Cycle Configuration</h2>
 
-    <div class="form-group">
-      <label>Year</label>
+    <form #configForm="ngForm" (ngSubmit)="openSaveModal(configForm)">
+      <div class="form-group">
+        <label>Year <span class="required">*</span></label>
 
-      <select [(ngModel)]="config.evaluationYear">
-        <option [ngValue]="null">Select Year</option>
+        <select
+          name="evaluationYear"
+          [(ngModel)]="config.evaluationYear"
+          #evaluationYear="ngModel"
+          required
+        >
+          <option [ngValue]="null">Select Year</option>
 
-        <option *ngFor="let year of years" [ngValue]="year.value">
-          {{ year.label }}
-        </option>
-      </select>
-    </div>
+          <option *ngFor="let year of years" [ngValue]="year.value">
+            {{ year.label }}
+          </option>
+        </select>
 
-    <div class="form-group">
-      <label>Number of Cycles</label>
+        <div
+          class="error-message"
+          *ngIf="evaluationYear.invalid && evaluationYear.touched"
+        >
+          <small *ngIf="evaluationYear.errors?.['required']">
+            Evaluation Year is required
+          </small>
+        </div>
+      </div>
 
-      <input
-        type="number"
-        min="1"
-        max="12"
-        [(ngModel)]="config.totalCycles"
-        placeholder="Enter number of cycles"
-      />
-    </div>
+      <div class="form-group">
+        <label>Number of Cycles <span class="required">*</span></label>
 
-    <div class="actions">
-      <button (click)="openSaveModal()">
-        {{ isEditMode ? "Update Configuration" : "Save Configuration" }}
-      </button>
-    </div>
+        <input
+          type="number"
+          min="1"
+          max="12"
+          name="totalCycles"
+          [(ngModel)]="config.totalCycles"
+          #totalCycles="ngModel"
+          required
+          placeholder="Enter number of cycles"
+        />
+
+        <div
+          class="error-message"
+          *ngIf="totalCycles.invalid && totalCycles.touched"
+        >
+          <small *ngIf="totalCycles.errors?.['required']">
+            Number of Cycles is required
+          </small>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit">
+          {{ isEditMode ? "Update Configuration" : "Save Configuration" }}
+        </button>
+      </div>
+    </form>
   </div>
 
   <div class="table-card" *ngIf="configurations.length > 0">
@@ -103,40 +132,24 @@
   </div>
 </div>
 
-<div
-  class="modal-overlay"
-  *ngIf="showDeleteModal"
->
+<div class="modal-overlay" *ngIf="showDeleteModal">
   <div class="submit-modal">
-
     <h3>Delete Configuration</h3>
 
     <p>
       Are you sure you want to delete configuration for
-      <strong>
-        {{ deleteYear }}-{{ deleteYear! + 1 }}
-      </strong>
+      <strong> {{ deleteYear }}-{{ deleteYear! + 1 }} </strong>
       ?
       <br /><br />
       This action cannot be undone.
     </p>
 
     <div class="modal-actions">
+      <button class="cancel-btn" (click)="closeDeleteModal()">Cancel</button>
 
-      <button
-        class="cancel-btn"
-        (click)="closeDeleteModal()"
-      >
-        Cancel
-      </button>
-
-      <button
-        class="delete-confirm-btn"
-        (click)="confirmDeleteConfiguration()"
-      >
+      <button class="delete-confirm-btn" (click)="confirmDeleteConfiguration()">
         Delete
       </button>
-
     </div>
   </div>
 </div>

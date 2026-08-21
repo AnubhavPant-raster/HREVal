@@ -2,8 +2,10 @@
   <div *ngIf="message" class="toast" [ngClass]="messageType">
     {{ message }}
   </div>
+
   <div class="header">
     <h2>Departments</h2>
+
     <button class="add-btn" (click)="openDepartmentModal()">
       Add Department
     </button>
@@ -40,80 +42,175 @@
   </div>
 </div>
 
+<!-- ================= ADD DEPARTMENT ================= -->
+
 <div class="modal-backdrop" *ngIf="showDepartmentModal">
   <div class="form-modal">
+
     <div class="modal-header">
       <h3>Add Department</h3>
-      <button class="close-btn" (click)="closeDepartmentModal()">×</button>
-    </div>
 
-    <div class="modal-body">
-      <div class="form-group">
-        <label>Department Name</label>
-        <input
-          type="text"
-          [(ngModel)]="newDepartment"
-          placeholder="Enter department name"
-        />
-      </div>
-
-      <div class="form-group">
-        <label>Department Description</label>
-        <textarea
-          rows="4"
-          [(ngModel)]="newDepartmentDescription"
-          placeholder="Enter department description"
-        ></textarea>
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <button class="cancel-btn" (click)="closeDepartmentModal()">
-        Cancel
-      </button>
-
-      <button class="save-btn" (click)="addDepartment()">
-        Save Department
+      <button
+        type="button"
+        class="close-btn"
+        (click)="closeDepartmentModal()"
+      >
+        ×
       </button>
     </div>
+
+    <form
+      #departmentForm="ngForm"
+      (ngSubmit)="addDepartment(departmentForm)"
+      novalidate
+    >
+      <div class="modal-body">
+
+        <div class="form-group">
+          <label>
+            Department Name
+            <span class="required">*</span>
+          </label>
+
+          <input
+            type="text"
+            name="departmentName"
+            [(ngModel)]="newDepartment"
+            #departmentName="ngModel"
+            required
+            placeholder="Enter department name"
+          />
+
+          <div
+            class="error-message"
+            *ngIf="departmentName.invalid && departmentName.touched"
+          >
+            <small *ngIf="departmentName.errors?.['required']">
+              Department Name is required
+            </small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Department Description</label>
+
+          <textarea
+            rows="4"
+            name="departmentDescription"
+            [(ngModel)]="newDepartmentDescription"
+            placeholder="Enter department description"
+          ></textarea>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="closeDepartmentModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="save-btn"
+        >
+          Save Department
+        </button>
+
+      </div>
+    </form>
+
   </div>
 </div>
 
+<!-- ================= EDIT DEPARTMENT ================= -->
+
 <div class="modal-backdrop" *ngIf="showEditDepartmentModal">
   <div class="form-modal">
+
     <div class="modal-header">
       <h3>Edit Department</h3>
-      <button class="close-btn" (click)="closeEditDepartmentModal()">×</button>
-    </div>
 
-    <div class="modal-body">
-      <div class="form-group">
-        <label>Department Name</label>
-        <input
-          type="text"
-          [(ngModel)]="editDepartmentName"
-          placeholder="Enter department name"
-        />
-      </div>
-
-      <div class="form-group">
-        <label>Department Description</label>
-        <textarea
-          rows="4"
-          [(ngModel)]="editDepartmentDescription"
-          placeholder="Enter department description"
-        ></textarea>
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <button class="cancel-btn" (click)="closeEditDepartmentModal()">
-        Cancel
-      </button>
-
-      <button class="save-btn" (click)="updateDepartment()">
-        Save Department
+      <button
+        type="button"
+        class="close-btn"
+        (click)="closeEditDepartmentModal()"
+      >
+        ×
       </button>
     </div>
+
+    <form
+      #editDepartmentForm="ngForm"
+      (ngSubmit)="updateDepartment(editDepartmentForm)"
+      novalidate
+    >
+      <div class="modal-body">
+
+        <div class="form-group">
+          <label>
+            Department Name
+            <span class="required">*</span>
+          </label>
+
+          <input
+            type="text"
+            name="editDepartmentName"
+            [(ngModel)]="editDepartmentName"
+            #editDepartmentNameModel="ngModel"
+            required
+            placeholder="Enter department name"
+          />
+
+          <div
+            class="error-message"
+            *ngIf="
+              editDepartmentNameModel.invalid &&
+              editDepartmentNameModel.touched
+            "
+          >
+            <small *ngIf="editDepartmentNameModel.errors?.['required']">
+              Department Name is required
+            </small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Department Description</label>
+
+          <textarea
+            rows="4"
+            name="editDepartmentDescription"
+            [(ngModel)]="editDepartmentDescription"
+            placeholder="Enter department description"
+          ></textarea>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="closeEditDepartmentModal()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="save-btn"
+        >
+          Save Department
+        </button>
+
+      </div>
+    </form>
+
   </div>
 </div>

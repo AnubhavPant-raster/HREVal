@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -9,7 +9,13 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 @Component({
   selector: 'app-permission',
   standalone: true,
-  imports: [CommonModule,FormsModule,MatIconModule, MatButtonModule, MatTooltipModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
+  ],
   templateUrl: './permissions.html',
   styleUrl: './permissions.css',
 })
@@ -21,7 +27,7 @@ export class Permissions {
   newPermissionDescription = '';
   message: string = '';
   messageType: 'success' | 'error' | '' = '';
-  
+
   private baseUrl = 'http://localhost:8090/api/v1';
 
   constructor(private http: HttpClient) {}
@@ -44,9 +50,18 @@ export class Permissions {
     this.newPermissionDescription = '';
   }
 
-  addPermission() {
+  addPermission(form:NgForm) {
+    if (form.invalid) {
+      this.showMessage('Please fill all mandatory fields', 'error');
+
+      Object.values(form.controls).forEach((control: any) => {
+        control.control.markAsTouched();
+      });
+
+      return;
+    }
     if (!this.newPermissionName.trim()) {
-      this.showMessage('Permission name is required','error');
+      this.showMessage('Permission name is required', 'error');
       return;
     }
 
@@ -55,18 +70,20 @@ export class Permissions {
       description: this.newPermissionDescription?.trim() || '',
     };
 
-    this.http.post(`${this.baseUrl}/permission/addPermission`, payload).subscribe({
-      next: () => {
-        this.showMessage('Permission added successfully','success');
+    this.http
+      .post(`${this.baseUrl}/permission/addPermission`, payload)
+      .subscribe({
+        next: () => {
+          this.showMessage('Permission added successfully', 'success');
 
-        this.loadPermissions();
-        this.closePermissionModal();
-      },
-      error: (err) => {
-        console.error(err);
-        this.showMessage('Failed to add permission','error');
-      },
-    });
+          this.loadPermissions();
+          this.closePermissionModal();
+        },
+        error: (err) => {
+          console.error(err);
+          this.showMessage('Failed to add permission', 'error');
+        },
+      });
   }
 
   loadPermissions() {

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-cycle-config',
@@ -46,9 +46,18 @@ export class CycleConfig {
     this.loadConfigurations();
   }
 
-  openSaveModal() {
+  openSaveModal(form: NgForm) {
     if (!this.config.evaluationYear) {
       this.showMessage('Please select year', 'error');
+      return;
+    }
+
+    if (form.invalid) {
+      Object.values(form.controls).forEach((control: any) =>
+        control.control.markAsTouched(),
+      );
+
+      this.showMessage('Please fill all mandatory fields', 'error');
       return;
     }
 
@@ -65,7 +74,6 @@ export class CycleConfig {
       next: (res: any) => {
         this.configurations = res.data ?? [];
         console.log(this.configurations[0].totalCycles);
-        
       },
       error: (err) => {
         console.error(err);

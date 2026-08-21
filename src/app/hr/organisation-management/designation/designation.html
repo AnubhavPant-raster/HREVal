@@ -44,38 +44,62 @@
   <div class="form-modal">
     <div class="modal-header">
       <h3>Add Designation</h3>
-      <button class="close-btn" (click)="closeDesignationModal()">×</button>
-    </div>
-
-    <div class="modal-body">
-      <div class="form-group">
-        <label>Designation Name</label>
-        <input
-          type="text"
-          [(ngModel)]="newDesignationName"
-          placeholder="Enter designation name"
-        />
-      </div>
-
-      <div class="form-group">
-        <label>Description</label>
-        <textarea
-          rows="4"
-          [(ngModel)]="newDesignationDescription"
-          placeholder="Enter designation description"
-        ></textarea>
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <button class="cancel-btn" (click)="closeDesignationModal()">
-        Cancel
-      </button>
-
-      <button class="save-btn" (click)="addDesignation()">
-        Save Designation
+      <button type="button" class="close-btn" (click)="closeDesignationModal()">
+        ×
       </button>
     </div>
+
+    <form
+      #designationForm="ngForm"
+      (ngSubmit)="addDesignation(designationForm)"
+    >
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Designation Name <span class="required">*</span></label>
+
+          <input
+            type="text"
+            name="designationName"
+            [(ngModel)]="newDesignationName"
+            #designationName="ngModel"
+            placeholder="Enter designation name"
+            required
+          />
+
+          <div
+            class="error-message"
+            *ngIf="designationName.invalid && designationName.touched"
+          >
+            <small *ngIf="designationName.errors?.['required']">
+              Designation Name is required
+            </small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+
+          <textarea
+            rows="4"
+            name="designationDescription"
+            [(ngModel)]="newDesignationDescription"
+            placeholder="Enter designation description"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="closeDesignationModal()"
+        >
+          Cancel
+        </button>
+
+        <button type="submit" class="save-btn">Save Designation</button>
+      </div>
+    </form>
   </div>
 </div>
 

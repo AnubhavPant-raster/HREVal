@@ -79,34 +79,55 @@
               <td>{{ kpi.weightage }}</td>
 
               <td>
-                <input
-                  type="number"
-                  [(ngModel)]="kpi[getScoreField()]"
-                  [min]="0"
-                  [max]="100"
-                  (change)="
-                    submitSelf(
-                      kpi,
-                      kpi[getScoreField()],
-                      kpi[getCommentField()]
-                    )
-                  "
-                />
+                <div class="required-field">
+                  <span class="required-star">*</span>
+
+                  <input
+                    type="number"
+                    [(ngModel)]="kpi[getScoreField()]"
+                    [min]="0"
+                    [max]="100"
+                    [disabled]="isEscalationExpired"
+                    (change)="
+                      submitSelf(
+                        kpi,
+                        kpi[getScoreField()],
+                        kpi[getCommentField()]
+                      )
+                    "
+                  />
+                </div>
               </td>
 
               <td>
-                <input
-                  type="text"
-                  [(ngModel)]="kpi[getCommentField()]"
-                  placeholder="Enter comment"
-                  (change)="
-                    submitSelf(
-                      kpi,
-                      kpi[getScoreField()],
-                      kpi[getCommentField()]
-                    )
-                  "
-                />
+                <div class="required-field">
+                  <span class="required-star">*</span>
+
+                  <input
+                    type="text"
+                    [(ngModel)]="kpi[getCommentField()]"
+                    placeholder="Enter comment"
+                    [disabled]="isEscalationExpired"
+                    (ngModelChange)="validateEmployeeComment(kpi)"
+                    (change)="
+                      submitSelf(
+                        kpi,
+                        kpi[getScoreField()],
+                        kpi[getCommentField()]
+                      )
+                    "
+                  />
+                  <div
+                    class="error-message"
+                    *ngIf="commentIssues[kpi.kpiId || kpi.id]?.length"
+                  >
+                    <small
+                      *ngFor="let issue of commentIssues[kpi.kpiId || kpi.id]"
+                    >
+                      {{ issue }}
+                    </small>
+                  </div>
+                </div>
               </td>
 
               <!-- <td>{{ kpi.hrComments }}</td> -->
@@ -125,18 +146,28 @@
     </div>
 
     <div class="employee-comment-section">
-      <label>Goal</label>
+      <label>Goal <span class="required">*</span></label>
 
       <textarea
         [(ngModel)]="employeeVision"
+        (ngModelChange)="validateGoal()"
         (blur)="saveVision()"
-        [disabled]="!canEditVision()"
+        [disabled]="isEscalationExpired || !canEditVision()"
         placeholder="Enter your goal..."
         rows="5"
       ></textarea>
+      <div class="error-message" *ngIf="goalIssues.length">
+        <small *ngFor="let issue of goalIssues">
+          {{ issue }}
+        </small>
+      </div>
     </div>
     <div class="submit-section">
-      <button class="submit-btn" (click)="submitSelfAssessment()">
+      <button
+        class="submit-btn"
+        (click)="submitSelfAssessment()"
+        [disabled]="isEscalationExpired"
+      >
         Submit Evaluation
       </button>
     </div>
@@ -160,6 +191,24 @@
 
       <button class="approve-btn-modal" (click)="confirmSubmitAssessment()">
         Submit
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showEscalationModal">
+  <div class="modal-box">
+    <h3>Access Restricted</h3>
+
+    <p>{{ escalationMessage }}</p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="showEscalationModal = false">
+        Cancel
+      </button>
+
+      <button class="approve-btn-modal" (click)="sendReopenRequest()">
+        Send Reopen Request
       </button>
     </div>
   </div>

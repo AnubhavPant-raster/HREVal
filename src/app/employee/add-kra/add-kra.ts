@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { KraService } from '../../services/kra.service';
@@ -26,6 +26,12 @@ export class AddKra {
   selectedKraForDelete: any = null;
   customEntryReason: string = '';
   message: string = '';
+  isEscalationExpired = false;
+  kraIssues: string[] = [];
+  reasonIssues: string[] = [];
+
+  isValidatingKra = false;
+  isValidatingReason = false;
   messageType: 'success' | 'error' | '' = '';
 
   private baseUrl = 'http://localhost:8090/api/v1';
@@ -59,16 +65,40 @@ export class AddKra {
 
     this.loadTemplateKras();
     this.loadSavedKras();
+    this.checkElapsedDays();
   }
 
-  save() {
+  save(form: NgForm) {
+    if (form.invalid) {
+      this.showMessage('Please fill all mandatory fields', 'error');
+
+      Object.values(form.controls).forEach((control: any) => {
+        control.control.markAsTouched();
+      });
+
+      return;
+    }
+
+    if (this.kraIssues.length > 0) {
+      this.showMessage('Please fix the KRA Title validation errors.', 'error');
+      return;
+    }
+
+    if (this.reasonIssues.length > 0) {
+      this.showMessage('Please fix the Reason validation errors.', 'error');
+      return;
+    }
+
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (!this.title) return;
 
     if (this.editingKra) {
       const payload = {
         kraId: this.editingKra.kraId,
         kraTitle: this.title,
-        customEntryReason: this.customEntryReason
+        customEntryReason: this.customEntryReason,
       };
 
       this.kraService.updateKra(payload).subscribe({
@@ -81,7 +111,7 @@ export class AddKra {
         },
       });
     } else {
-      this.kraService.createKra(this.title,this.customEntryReason).subscribe({
+      this.kraService.createKra(this.title, this.customEntryReason).subscribe({
         next: () => {
           this.showMessage('KRA Created', 'success');
           this.router.navigate(['/dashboard/employee/add-kpi']);
@@ -95,6 +125,31 @@ export class AddKra {
         },
       });
     }
+  }
+
+  checkElapsedDays() {
+    const employeeId = Number(localStorage.getItem('userId'));
+    const evaluationYear = Number(localStorage.getItem('year')) || 2026;
+    const evaluationCycle = Number(localStorage.getItem('cycle')) || 1;
+
+    this.http
+      .get(`${this.baseUrl}/cycleStatus/elapsed-days`, {
+        params: {
+          employeeId,
+          evaluationYear,
+          evaluationCycle,
+        },
+      })
+      .subscribe({
+        next: (res: any) => {
+          const data = res.data ?? res;
+
+          this.isEscalationExpired = Number(data.remainingDays) > 0;
+        },
+        error: (err) => {
+          console.error(err);
+        },
+      });
   }
 
   loadTemplateKras() {
@@ -141,6 +196,10 @@ export class AddKra {
 
   deleteKra(kra: any, event: Event) {
     event.stopPropagation();
+
+    if (this.isEscalationExpired) {
+      return;
+    }
 
     if (this.isLockedStatus(kra.status)) {
       this.showMessage(
@@ -197,6 +256,9 @@ export class AddKra {
   }
 
   toggleCopyPanel() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     this.showCopyPanel = !this.showCopyPanel;
 
     if (this.showCopyPanel) {
@@ -262,6 +324,9 @@ export class AddKra {
   }
 
   copySelectedKras() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     const selectedKras = this.copyKras.filter((kra: any) => kra.selected);
     console.log('selected kras:', selectedKras);
 
@@ -305,7 +370,9 @@ export class AddKra {
   }
 
   copySelectedKpis() {
-    
+    if (this.isEscalationExpired) {
+      return;
+    }
     const selectedKras = this.copyKras.filter((kra: any) => kra.selected);
 
     for (let i: number = 0; i < selectedKras.length; i++) {
@@ -362,6 +429,56 @@ export class AddKra {
     return this.copyKras.some((kra: any) =>
       (kra.kpis || []).some((kpi: any) => kpi.selected),
     );
+  }
+
+  // validateKraTitle() {
+  //   if (!this.title?.trim()) {
+  //     this.kraIssues = [];
+  //     return;
+  //   }
+
+  //   this.isValidatingKra = true;
+
+  //   this.http
+  //     .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+  //       text: this.title,
+  //       type: 'KRA',
+  //     })
+  //     .subscribe({
+  //       next: (res) => {
+  //         this.kraIssues = res.issues || [];
+  //         this.isValidatingKra = false;
+  //       },
+
+  //       error: () => {
+  //         this.isValidatingKra = false;
+  //       },
+  //     });
+  // }
+
+  validateReason() {
+    if (!this.customEntryReason?.trim()) {
+      this.reasonIssues = [];
+      return;
+    }
+
+    this.isValidatingReason = true;
+
+    this.http
+      .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+        text: this.customEntryReason,
+        type: 'COMMENT',
+      })
+      .subscribe({
+        next: (res) => {
+          this.reasonIssues = res.issues || [];
+          this.isValidatingReason = false;
+        },
+
+        error: () => {
+          this.isValidatingReason = false;
+        },
+      });
   }
 
   showMessage(msg: string, type: 'success' | 'error') {

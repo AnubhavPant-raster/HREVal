@@ -6,14 +6,30 @@
     <h2>Mandatory KRA Management</h2>
 
     <div class="form-section">
-      <input
-        type="text"
-        [(ngModel)]="title"
-        placeholder="Enter Mandatory KRA Title"
-      />
+      <div class="required-field">
+        <span class="required-star">*</span>
+
+        <input
+          type="text"
+          [(ngModel)]="title"
+          name="title"
+          #kraTitle="ngModel"
+          required
+          placeholder="Enter Mandatory KRA Title"
+        />
+
+        <div class="error-message" *ngIf="kraTitle.invalid && kraTitle.touched">
+          <small>Mandatory KRA Title is required</small>
+        </div>
+      </div>
 
       <div class="active-checkbox">
-        <input type="checkbox" id="activeCheck" [(ngModel)]="isActive" />
+        <input
+          type="checkbox"
+          id="activeCheck"
+          [(ngModel)]="isActive"
+          name="isActive"
+        />
         <label for="activeCheck">Active</label>
       </div>
 
@@ -54,7 +70,9 @@
         <div class="action-buttons">
           <button class="edit-btn" (click)="editMandatoryKra(kra)">Edit</button>
 
-          <button class="delete-btn" (click)="openDeleteModal(kra.id)">Delete</button>
+          <button class="delete-btn" (click)="openDeleteModal(kra.id)">
+            Delete
+          </button>
         </div>
       </div>
     </div>

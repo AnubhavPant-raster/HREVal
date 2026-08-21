@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { KraService } from '../../services/kra.service';
 import { KpiService } from '../../services/kpi.service';
 import { HttpClient } from '@angular/common/http';
@@ -22,12 +22,19 @@ export class AddKpi {
   selectedKpiForDelete: any = null;
   selectedTemplateKpi = false;
   message: string = '';
+  isEscalationExpired = false;
   messageType: 'success' | 'error' | '' = '';
 
   kpiDescription = '';
   kpiWeightage: number | null = null;
   customEntryReason: string = '';
   isMandatoryKpi = false;
+
+  kpiIssues: string[] = [];
+  reasonIssues: string[] = [];
+
+  isValidatingKpi = false;
+  isValidatingReason = false;
 
   openKraId: number | null = null;
 
@@ -78,6 +85,7 @@ export class AddKpi {
 
     this.loadTemplates();
     this.loadKras();
+    this.checkElapsedDays();
   }
 
   loadTemplates() {
@@ -98,6 +106,30 @@ export class AddKpi {
         console.error('Failed to load template KRAs', err);
       },
     });
+  }
+
+  checkElapsedDays() {
+    const employeeId = Number(localStorage.getItem('userId'));
+    const evaluationYear = Number(localStorage.getItem('year')) || 2026;
+    const evaluationCycle = Number(localStorage.getItem('cycle')) || 1;
+
+    this.http
+      .get(`${this.baseUrl}/cycleStatus/elapsed-days`, {
+        params: {
+          employeeId,
+          evaluationYear,
+          evaluationCycle,
+        },
+      })
+      .subscribe({
+        next: (res: any) => {
+          const data = res.data ?? res;
+          this.isEscalationExpired = Number(data.remainingDays) > 0;
+        },
+        error: (err) => {
+          console.error(err);
+        },
+      });
   }
 
   loadKras() {
@@ -142,7 +174,9 @@ export class AddKpi {
   }
 
   openModal(kra: any) {
-    console.log('OPEN MODAL KRA:', kra);
+    if (this.isEscalationExpired) {
+      return;
+    }
 
     this.selectedKra = kra;
     this.showModal = true;
@@ -162,6 +196,8 @@ export class AddKpi {
     this.customEntryReason = '';
     this.isMandatoryKpi = false;
     this.filteredTemplateKpis = [];
+    this.kpiIssues = [];
+    this.reasonIssues = [];
   }
 
   filterTemplateKpis() {
@@ -194,11 +230,60 @@ export class AddKpi {
 
     this.filteredTemplateKpis = this.templateKpis.filter(
       (kpi: any) =>
-        kpi.isActive === true &&
-        kpi.kpi?.toLowerCase().includes(keyword),
+        kpi.isActive === true && kpi.kpi?.toLowerCase().includes(keyword),
     );
 
     console.log(this.filteredTemplateKpis);
+  }
+
+  // validateKpi() {
+  //   if (!this.kpiDescription?.trim()) {
+  //     this.kpiIssues = [];
+  //     return;
+  //   }
+
+  //   this.isValidatingKpi = true;
+
+  //   this.http
+  //     .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+  //       text: this.kpiDescription,
+  //       type: 'KPI',
+  //     })
+  //     .subscribe({
+  //       next: (res) => {
+  //         this.kpiIssues = res.issues || [];
+  //         this.isValidatingKpi = false;
+  //       },
+
+  //       error: () => {
+  //         this.isValidatingKpi = false;
+  //       },
+  //     });
+  // }
+
+  validateReason() {
+    if (!this.customEntryReason?.trim()) {
+      this.reasonIssues = [];
+      return;
+    }
+
+    this.isValidatingReason = true;
+
+    this.http
+      .post<any>(`http://localhost:8090/api/text-validation/validate`, {
+        text: this.customEntryReason,
+        type: 'COMMENT',
+      })
+      .subscribe({
+        next: (res) => {
+          this.reasonIssues = res.issues || [];
+          this.isValidatingReason = false;
+        },
+
+        error: () => {
+          this.isValidatingReason = false;
+        },
+      });
   }
 
   getOverallKraTotal() {
@@ -232,6 +317,10 @@ export class AddKpi {
   deleteKpi(kpi: any, event: Event) {
     event.stopPropagation();
 
+    if (this.isEscalationExpired) {
+      return;
+    }
+
     if (this.isLockedStatus(kpi.status)) {
       this.showMessage(
         'Approved, Submitted or Locked KPIs cannot be deleted',
@@ -250,6 +339,9 @@ export class AddKpi {
   }
 
   confirmDeleteKpi() {
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (!this.selectedKpiForDelete) return;
 
     const kpiId =
@@ -284,7 +376,32 @@ export class AddKpi {
     );
   }
 
-  saveKpi() {
+  saveKpi(form: NgForm) {
+    if (form.invalid) {
+      this.showMessage('Please fill all mandatory fields', 'error');
+
+      Object.values(form.controls).forEach((control: any) => {
+        control.control.markAsTouched();
+      });
+
+      return;
+    }
+
+    if (this.kpiIssues.length > 0) {
+      this.showMessage(
+        'Please fix the KPI Description validation errors.',
+        'error',
+      );
+      return;
+    }
+
+    if (!this.isMandatoryKpi && this.reasonIssues.length > 0) {
+      this.showMessage('Please fix the Reason validation errors.', 'error');
+      return;
+    }
+    if (this.isEscalationExpired) {
+      return;
+    }
     if (!this.kpiDescription || !this.kpiWeightage) return;
 
     if (this.editingKpi) {

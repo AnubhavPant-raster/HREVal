@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-department',
@@ -16,13 +16,14 @@ export class Department {
   showDepartmentModal = false;
   newDepartment = '';
   newDepartmentDescription = '';
-  message: string = '';
-  messageType: 'success' | 'error' | '' = '';
 
   showEditDepartmentModal = false;
   editDepartmentName = '';
   editDepartmentDescription = '';
   selectedDepartmentId: number | null = null;
+
+  message: string = '';
+  messageType: 'success' | 'error' | '' = '';
 
   private baseUrl = 'http://localhost:8090/api/v1';
 
@@ -43,7 +44,6 @@ export class Department {
     });
   }
 
-
   openDepartmentModal() {
     this.showDepartmentModal = true;
   }
@@ -58,9 +58,13 @@ export class Department {
     this.newDepartmentDescription = '';
   }
 
-  addDepartment() {
-    if (!this.newDepartment.trim()) {
-      this.showMessage('Department name is required','error');
+  addDepartment(form: NgForm) {
+    if (form.invalid) {
+      Object.values(form.controls).forEach((control: any) => {
+        control.control.markAsTouched();
+      });
+
+      this.showMessage('Please fill all mandatory fields', 'error');
       return;
     }
 
@@ -73,49 +77,24 @@ export class Department {
       .post<any>(`${this.baseUrl}/organization/save-department`, payload)
       .subscribe({
         next: () => {
-          this.showMessage('Department added successfully','success');
+          this.showMessage('Department added successfully', 'success');
 
           this.loadDepartments();
+
           this.closeDepartmentModal();
+
+          form.resetForm();
+
+          this.resetAddForm();
         },
         error: (error) => {
           console.error('Error adding department:', error);
-          this.showMessage('Failed to add department','error');
+
+          this.showMessage('Failed to add department', 'error');
         },
       });
   }
 
-  updateDepartment() {
-    if (!this.editDepartmentName.trim()) {
-      this.showMessage('Department name is required','error');
-      return;
-    }
-
-    const payload = {
-      departmentName: this.editDepartmentName.trim(),
-      description: this.editDepartmentDescription?.trim() || '',
-    };
-
-    this.http
-      .put<any>(
-        `${this.baseUrl}/organization/update-department?id=${this.selectedDepartmentId}`,
-        payload,
-      )
-      .subscribe({
-        next: () => {
-          this.showMessage('Department updated successfully','success');
-
-          this.loadDepartments();
-          this.closeEditDepartmentModal();
-        },
-        error: (error) => {
-          console.error('Error updating department:', error);
-          this.showMessage('Failed to update department','error');
-        },
-      });
-  }
-
- 
   openEditDepartmentModal(dept: any) {
     this.selectedDepartmentId = dept.id;
     this.editDepartmentName = dept.departmentName || '';
@@ -134,6 +113,44 @@ export class Department {
     this.selectedDepartmentId = null;
     this.editDepartmentName = '';
     this.editDepartmentDescription = '';
+  }
+
+  updateDepartment(form: NgForm) {
+    if (form.invalid) {
+      Object.values(form.controls).forEach((control: any) => {
+        control.control.markAsTouched();
+      });
+
+      this.showMessage('Please fill all mandatory fields', 'error');
+      return;
+    }
+
+    const payload = {
+      departmentName: this.editDepartmentName.trim(),
+      description: this.editDepartmentDescription?.trim() || '',
+    };
+
+    this.http
+      .put<any>(
+        `${this.baseUrl}/organization/update-department?id=${this.selectedDepartmentId}`,
+        payload
+      )
+      .subscribe({
+        next: () => {
+          this.showMessage('Department updated successfully', 'success');
+
+          this.loadDepartments();
+
+          this.closeEditDepartmentModal();
+
+          form.resetForm();
+        },
+        error: (error) => {
+          console.error('Error updating department:', error);
+
+          this.showMessage('Failed to update department', 'error');
+        },
+      });
   }
 
   showMessage(msg: string, type: 'success' | 'error') {

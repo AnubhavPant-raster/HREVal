@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-create-cycle',
@@ -192,7 +192,16 @@ export class CreateCycle {
     return `${day}/${month}/${year}`;
   }
 
-  save() {
+  save(form: NgForm) {
+    if (form.invalid) {
+      Object.values(form.controls).forEach((control: any) =>
+        control.control.markAsTouched(),
+      );
+
+      this.showMessage('Please fill all mandatory fields', 'error');
+      return;
+    }
+    
     if (!this.form.cycleYear) {
       this.showMessage('Please select year', 'error');
       return;

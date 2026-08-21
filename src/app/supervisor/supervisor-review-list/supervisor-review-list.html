@@ -19,3 +19,21 @@
 <div *ngIf="employees.length === 0" class="empty">
   No employees awaiting review.
 </div>
+
+<div class="modal-overlay" *ngIf="showEscalationModal">
+  <div class="modal-box">
+    <h3>Access Restricted</h3>
+
+    <p>{{ escalationMessage }}</p>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" (click)="showEscalationModal = false">
+        Cancel
+      </button>
+
+      <button class="reopen-btn" (click)="sendReopenRequest()">
+        Send Reopen Request
+      </button>
+    </div>
+  </div>
+</div>

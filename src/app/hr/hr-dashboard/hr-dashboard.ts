@@ -24,6 +24,7 @@ export class HrDashboard {
   filteredData: any[] = [];
   employeeMap: { [key: number]: string } = {};
   logs: any[] = [];
+  excludedUserIds = new Set<number>();
 
   selectedStage: string = 'ALL';
 
@@ -70,20 +71,56 @@ export class HrDashboard {
   }
 
   loadEmployees() {
+    const loggedInUserId = Number(localStorage.getItem('userId'));
+
     this.http.get(`${this.baseUrl}/users/getAll`).subscribe({
       next: (res: any) => {
         const users = res.data ?? [];
 
-        users.forEach((user: any) => {
-          console.log(user.id);
+        const loggedInUser = users.find(
+          (user: any) => Number(user.id) === loggedInUserId,
+        );
 
-          this.employeeMap[user.id] =
-            `${user.firstName || ''} ${user.lastName || ''}`.trim() ||
-            user.username;
+        
+        const supervisorId = loggedInUser?.supervisorId
+          ? Number(loggedInUser.supervisorId)
+          : null;
+
+        
+        this.employeeMap = {};
+        this.excludedUserIds.clear();
+
+        if (!isNaN(loggedInUserId)) {
+          this.excludedUserIds.add(loggedInUserId);
+        }
+
+        
+        if (supervisorId !== null && !isNaN(supervisorId)) {
+          this.excludedUserIds.add(supervisorId);
+        }
+
+        users.forEach((user: any) => {
+          if (user.role?.toUpperCase() === 'DIRECTOR') {
+            this.excludedUserIds.add(Number(user.id));
+          }
         });
+
+        console.log('Excluded User IDs:', [...this.excludedUserIds]);
+
+
+        users
+          .filter((user: any) => !this.excludedUserIds.has(Number(user.id)))
+          .forEach((user: any) => {
+            this.employeeMap[user.id] =
+              `${user.firstName || ''} ${user.lastName || ''}`.trim() ||
+              user.username;
+          });
+
+        console.log('Employee Map:', this.employeeMap);
 
         this.loadDashboard();
       },
+
       error: (err) => {
         console.error('Failed to load employees', err);
         this.loadDashboard();
@@ -171,7 +208,13 @@ export class HrDashboard {
 
           const dashboardData = res.data ?? res;
 
-          this.data = dashboardData || [];
+          const allDashboardData = dashboardData || [];
+
+        
+          this.data = allDashboardData.filter(
+            (row: any) => !this.excludedUserIds.has(Number(row.employeeId)),
+          );
+
           this.filteredData = [...this.data];
 
           this.selectedStage = 'ALL';

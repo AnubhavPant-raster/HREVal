@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-template-kra',
-  standalone:true,
+  standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './template-kra.html',
   styleUrls: ['./template-kra.css'],
@@ -56,7 +56,7 @@ export class TemplateKra {
 
   openEditModal(kra: any) {
     console.log('ghifgigj');
-    
+
     this.editKra = {
       id: kra.id,
       title: kra.title,
@@ -72,14 +72,22 @@ export class TemplateKra {
     this.showEditModal = false;
   }
 
-  addKra() {
+  addKra(form: NgForm) {
+    if (form.invalid) {
+      Object.values(form.controls).forEach((control: any) =>
+        control.control.markAsTouched(),
+      );
+
+      this.showMessage('Please fill all mandatory fields', 'error');
+      return;
+    }
     if (!this.kraTitle.trim()) {
-      this.showMessage('Please enter KRA title','error');
+      this.showMessage('Please enter KRA title', 'error');
       return;
     }
 
     if (!this.selectedDepartment) {
-      this.showMessage('Please select department','error');
+      this.showMessage('Please select department', 'error');
       return;
     }
 
@@ -92,7 +100,10 @@ export class TemplateKra {
 
     this.http.post(`${this.baseUrl}/templateKra/save`, payload).subscribe({
       next: (res: any) => {
-        this.showMessage(res.message || 'Template KRA added successfully','success');
+        this.showMessage(
+          res.message || 'Template KRA added successfully',
+          'success',
+        );
 
         this.kraTitle = '';
         this.description = '';
@@ -103,12 +114,24 @@ export class TemplateKra {
       },
       error: (err) => {
         console.error(err);
-        this.showMessage(err.error?.message || 'Failed to add template KRA','error');
+        this.showMessage(
+          err.error?.message || 'Failed to add template KRA',
+          'error',
+        );
       },
     });
   }
 
-  updateTemplateKra() {
+  updateTemplateKra(form: NgForm) {
+    if (form.invalid) {
+      Object.values(form.controls).forEach((control: any) =>
+        control.control.markAsTouched(),
+      );
+
+      this.showMessage('Please fill all mandatory fields', 'error');
+      return;
+    }
+
     const payload = {
       title: this.editKra.title,
       description: this.editKra.description,
@@ -120,13 +143,19 @@ export class TemplateKra {
       .put(`${this.baseUrl}/templateKra/update?id=${this.editKra.id}`, payload)
       .subscribe({
         next: (res: any) => {
-          this.showMessage(res.message || 'Template KRA updated successfully','success');
+          this.showMessage(
+            res.message || 'Template KRA updated successfully',
+            'success',
+          );
           this.closeEditModal();
           this.loadTemplateKras();
         },
         error: (err) => {
           console.error(err);
-          this.showMessage(err.error?.message || 'Failed to update Template KRA','error');
+          this.showMessage(
+            err.error?.message || 'Failed to update Template KRA',
+            'error',
+          );
         },
       });
   }
@@ -167,7 +196,10 @@ export class TemplateKra {
           kra.isActive = !kra.isActive;
         },
         error: (err) => {
-          this.showMessage(err.error?.message || 'Failed to update status','error');
+          this.showMessage(
+            err.error?.message || 'Failed to update status',
+            'error',
+          );
         },
       });
   }
@@ -186,5 +218,4 @@ export class TemplateKra {
       this.messageType = '';
     }, 3000);
   }
-
 }

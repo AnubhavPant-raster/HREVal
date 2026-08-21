@@ -245,6 +245,15 @@
   background: #ffffff;
 }
 
+.modal-box input.ng-invalid.ng-touched {
+  border-color: #dc2626;
+  background-color: #fff8f8;
+}
+
+.modal-box input.ng-valid.ng-touched {
+  border-color: #16a34a;
+}
+
 .modal-box input:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
@@ -345,6 +354,50 @@
 
 .error {
   background: #dc2626;
+}
+
+.required-field {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.required-star {
+  position: absolute;
+  top: -10px;
+  right: 0;
+  color: #dc3545;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.required-field input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.required {
+  color: #dc2626;
+  font-weight: 700;
+  margin-left: 3px;
+}
+
+input.ng-valid.ng-touched,
+select.ng-valid.ng-touched,
+textarea.ng-valid.ng-touched {
+  border: 1px solid #16a34a;
+}
+
+.error-message {
+  margin-top: 4px;
+  min-height: 16px;
+}
+
+.error-message small {
+  display: block;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 @keyframes modalFade {

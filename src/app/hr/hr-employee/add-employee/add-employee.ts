@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'app-add-employee',
@@ -31,6 +33,7 @@ export class AddEmployee {
     role: '',
     loginType: null,
     supervisorId: null,
+    hrId: null,
     userGroupId: null,
     preferences: {
       email: false,
@@ -45,6 +48,15 @@ export class AddEmployee {
   supervisors: any[] = [];
   userGroups: any[] = [];
   userRoles: any[] = [];
+  hrs: any[] = [];
+
+  private validationSubject = new Subject<{
+    text: string;
+    type: string;
+    field: string;
+  }>();
+
+  validationErrors: { [key: string]: string[] } = {};
 
   ngOnInit() {
     this.loadDepartments();
@@ -52,6 +64,18 @@ export class AddEmployee {
     this.loadSupervisors();
     this.loadUserGroups();
     this.loadUserRoles();
+    this.loadHr();
+
+    this.validationSubject
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged(
+          (a, b) => a.text === b.text && a.field === b.field,
+        ),
+      )
+      .subscribe((value) => {
+        this.validateText(value.text, value.type, value.field);
+      });
   }
 
   loadDepartments() {
@@ -91,6 +115,25 @@ export class AddEmployee {
     });
   }
 
+  loadHr() {
+    this.http
+      .get(`${this.baseUrl}/users/by-role`, {
+        params: {
+          role: 'HR',
+        },
+      })
+      .subscribe({
+        next: (res: any) => {
+          this.hrs = res.data ?? res;
+
+          console.log('HR Users:', this.hrs);
+        },
+        error: (err) => {
+          console.error('Failed to load HR users', err);
+        },
+      });
+  }
+
   loadUserGroups() {
     this.http.get(`${this.baseUrl}/organization/user-groups`).subscribe({
       next: (res: any) => {
@@ -119,35 +162,14 @@ export class AddEmployee {
     return value.charAt(0).toUpperCase() + value.slice(1);
   }
 
-  addEmployee() {
-    if (!this.employee.firstName || !this.employee.lastName) {
-      this.showMessage('First Name and Last Name are required', 'error');
-      return;
-    }
+  addEmployee(form: NgForm) {
+    if (form.invalid) {
+      this.showMessage('Please fill all mandatory fields', 'error');
 
-    if (this.employee.firstName)
-      if (!this.employee.username) {
-        this.showMessage('User Name is required', 'error');
-        return;
-      }
+      Object.values(form.controls).forEach((control) => {
+        control.markAsTouched();
+      });
 
-    if (!this.employee.email) {
-      this.showMessage('Email is required', 'error');
-      return;
-    }
-
-    if (!this.employee.password) {
-      this.showMessage('Password is required', 'error');
-      return;
-    }
-
-    if (!this.employee.departmentId) {
-      this.showMessage('Please select Department', 'error');
-      return;
-    }
-
-    if (!this.employee.designationId) {
-      this.showMessage('Please select Designation', 'error');
       return;
     }
 
@@ -168,6 +190,7 @@ export class AddEmployee {
       role: this.employee.role,
       loginType: this.employee.loginType,
       supervisorId: this.employee.supervisorId,
+      hrId: this.employee.hrId,
       userGroupId: this.employee.userGroupId,
       password: this.employee.password,
     };
@@ -197,10 +220,15 @@ export class AddEmployee {
           .subscribe({
             next: () => {
               this.showMessage('Employee added successfully', 'success');
+
               this.reset();
+
+              form.resetForm(this.employee);
             },
+
             error: (err) => {
               console.error(err);
+
               this.showMessage(
                 'Employee created but preferences save failed',
                 'error',
@@ -208,14 +236,50 @@ export class AddEmployee {
             },
           });
       },
+
       error: (err) => {
         console.error(err);
+
         this.showMessage(
           err.error?.message || 'Failed to add employee',
           'error',
         );
       },
     });
+  }
+
+  onTextChange(text: string, type: string, field: string) {
+    if (!text?.trim()) {
+      this.validationErrors[field] = [];
+      return;
+    }
+
+    this.validationSubject.next({
+      text,
+      type,
+      field,
+    });
+  }
+
+  validateText(text: string, type: string, field: string) {
+    this.http
+      .post<any>('http://localhost:8090/api/text-validation/validate', {
+        text,
+        type,
+      })
+      .subscribe({
+        next: (res) => {
+          if (res.valid) {
+            this.validationErrors[field] = [];
+          } else {
+            this.validationErrors[field] = res.issues || [];
+          }
+        },
+
+        error: (err) => {
+          console.error(err);
+        },
+      });
   }
 
   reset() {
@@ -233,12 +297,8 @@ export class AddEmployee {
       role: '',
       loginType: null,
       supervisorId: null,
+      hrId: null,
       userGroupId: null,
-      preferences: {
-        email: false,
-        inApp: false,
-        reminder: false,
-      },
     };
   }
 

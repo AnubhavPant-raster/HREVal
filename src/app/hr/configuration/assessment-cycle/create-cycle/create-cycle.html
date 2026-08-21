@@ -6,56 +6,109 @@
   <h2>Assessment Cycle</h2>
 
   <div class="form-card">
-    <div class="form-group top">
-      <label>Cycle Year</label>
+    <form #cycleForm="ngForm" (ngSubmit)="save(cycleForm)">
+      <div class="form-group top">
+        <label>Cycle Year <span class="required">*</span></label>
 
-      <select [(ngModel)]="form.cycleYear" (change)="onYearChange()">
-        <option [ngValue]="null">Select Year</option>
-
-        <option
-          *ngFor="let config of cycleConfigurations"
-          [ngValue]="config.evaluationYear"
+        <select
+          name="cycleYear"
+          [(ngModel)]="form.cycleYear"
+          #cycleYear="ngModel"
+          required
+          (change)="onYearChange()"
         >
-          {{ config.evaluationYear }} - {{ config.evaluationYear + 1 }}
-        </option>
-      </select>
-    </div>
+          <option [ngValue]="null">Select Year</option>
 
-    <div class="form-group">
-      <label>Cycle</label>
+          <option
+            *ngFor="let config of cycleConfigurations"
+            [ngValue]="config.evaluationYear"
+          >
+            {{ config.evaluationYear }} - {{ config.evaluationYear + 1 }}
+          </option>
+        </select>
 
-      <select
-        [(ngModel)]="form.quarter"
-        (change)="updateQuarterDates()"
-        [disabled]="!form.cycleYear"
-      >
-        <option [ngValue]="null">Select Cycle</option>
-
-        <option *ngFor="let cycle of cycleOptions" [ngValue]="cycle">
-          Cycle {{ cycle }}
-        </option>
-      </select>
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label>Start Date</label>
-
-        <input type="date" [(ngModel)]="form.startDate" />
+        <div
+          class="error-message"
+          *ngIf="cycleYear.invalid && cycleYear.touched"
+        >
+          <small *ngIf="cycleYear.errors?.['required']">
+            Cycle Year is required
+          </small>
+        </div>
       </div>
 
       <div class="form-group">
-        <label>End Date</label>
+        <label>Cycle <span class="required">*</span></label>
 
-        <input type="date" [(ngModel)]="form.endDate" />
+        <select
+          name="quarter"
+          [(ngModel)]="form.quarter"
+          #quarter="ngModel"
+          required
+          (change)="updateQuarterDates()"
+          [disabled]="!form.cycleYear"
+        >
+          <option [ngValue]="null">Select Cycle</option>
+
+          <option *ngFor="let cycle of cycleOptions" [ngValue]="cycle">
+            Cycle {{ cycle }}
+          </option>
+        </select>
+
+        <div class="error-message" *ngIf="quarter.invalid && quarter.touched">
+          <small *ngIf="quarter.errors?.['required']">
+            Cycle is required
+          </small>
+        </div>
       </div>
 
-      <button class="save-btn" (click)="save()">
-        {{ isEditMode ? "Update Cycle" : "Create Cycle" }}
-      </button>
-    </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Date <span class="required">*</span></label>
 
-    <div class="table-card" *ngIf="cycles.length > 0">
+          <input
+            type="date"
+            name="startDate"
+            [(ngModel)]="form.startDate"
+            #startDate="ngModel"
+            required
+          />
+
+          <div
+            class="error-message"
+            *ngIf="startDate.invalid && startDate.touched"
+          >
+            <small *ngIf="startDate.errors?.['required']">
+              Start Date is required
+            </small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>End Date <span class="required">*</span></label>
+
+          <input
+            type="date"
+            name="endDate"
+            [(ngModel)]="form.endDate"
+            #endDate="ngModel"
+            required
+          />
+
+          <div class="error-message" *ngIf="endDate.invalid && endDate.touched">
+            <small *ngIf="endDate.errors?.['required']">
+              End Date is required
+            </small>
+          </div>
+        </div>
+
+        <button type="submit" class="save-btn">
+          {{ isEditMode ? "Update Cycle" : "Create Cycle" }}
+        </button>
+      </div>
+    </form>
+
+    <div class="table-card">
       <h3>Assessment Cycles</h3>
 
       <table class="cycle-table">

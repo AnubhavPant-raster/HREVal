@@ -157,7 +157,8 @@
 
       <div class="form-grid">
         <div class="form-group">
-          <label>Promotion Decision</label>
+          <label>Promotion Decision <span class="required">*</span>
+          </label>
           <input
             type="text"
             [(ngModel)]="yearlyReview.promotionDecision"
@@ -167,7 +168,7 @@
         </div>
 
         <div class="form-group">
-          <label>Increment Percentage</label>
+          <label>Increment Percentage <span class="required">*</span></label>
           <input
             type="number"
             [(ngModel)]="yearlyReview.incrementPercentage"
@@ -177,7 +178,7 @@
         </div>
 
         <div class="form-group">
-          <label>Bonus Decision</label>
+          <label>Bonus Decision <span class="required">*</span></label>
           <input
             type="text"
             [(ngModel)]="yearlyReview.bonusDecision"
@@ -187,7 +188,7 @@
         </div>
 
         <div class="form-group">
-          <label>Retention Status</label>
+          <label>Retention Status <span class="required">*</span></label>
           <input
             type="text"
             [(ngModel)]="yearlyReview.retentionStatus"
@@ -198,7 +199,7 @@
       </div>
 
       <div class="form-group full-width">
-        <label>Director Final Remark</label>
+        <label>Director Final Remark <span class="required">*</span></label>
         <textarea
           [(ngModel)]="yearlyReview.directorFinalRemark"
           [disabled]="!canEdit()"

@@ -6,38 +6,101 @@
     <h2>Escalation Rules</h2>
 
     <div class="rule-form">
-      <select [(ngModel)]="workflowStage">
-        <option value="">Select Workflow Stage</option>
+      <div class="required-field">
+        <span class="required-star">*</span>
 
-        <option *ngFor="let stage of workflowStages" [value]="stage">
-          {{ formatLabel(stage) }}
-        </option>
-      </select>
+        <select
+          [(ngModel)]="workflowStage"
+          name="workflowStage"
+          #workflowStageField="ngModel"
+          required
+        >
+          <option value="">Select Workflow Stage</option>
 
-      <select [(ngModel)]="reminderDays">
-        <option [ngValue]="null">Reminder Days</option>
+          <option *ngFor="let stage of workflowStages" [value]="stage">
+            {{ formatLabel(stage) }}
+          </option>
+        </select>
 
-        <option *ngFor="let day of days" [value]="day">
-          {{ day }} Day{{ day > 1 ? "s" : "" }}
-        </option>
-      </select>
+        <div
+          class="error-message"
+          *ngIf="workflowStageField.invalid && workflowStageField.touched"
+        >
+          <small>Workflow Stage is required</small>
+        </div>
+      </div>
 
-      <select [(ngModel)]="escalationDays">
-        <option [ngValue]="null">Escalation Days</option>
+      <div class="required-field">
+        <span class="required-star">*</span>
 
-        <option *ngFor="let day of days" [value]="day">
-          {{ day }} Day{{ day > 1 ? "s" : "" }}
-        </option>
-      </select>
+        <select
+          [(ngModel)]="reminderDays"
+          name="reminderDays"
+          #reminderDaysField="ngModel"
+          required
+        >
+          <option [ngValue]="null">Reminder Days</option>
 
-      <select [(ngModel)]="escalationRole">
-        <option value="">Escalate To Role</option>
+          <option *ngFor="let day of days" [ngValue]="day">
+            {{ day }} Day{{ day > 1 ? "s" : "" }}
+          </option>
+        </select>
 
-        <option *ngFor="let role of roles" [value]="role">
-          {{ role }}
-        </option>
-      </select>
+        <div
+          class="error-message"
+          *ngIf="reminderDaysField.invalid && reminderDaysField.touched"
+        >
+          <small>Reminder Days is required</small>
+        </div>
+      </div>
 
+      <div class="required-field">
+        <span class="required-star">*</span>
+
+        <select
+          [(ngModel)]="escalationDays"
+          name="escalationDays"
+          #escalationDaysField="ngModel"
+          required
+        >
+          <option [ngValue]="null">Escalation Days</option>
+
+          <option *ngFor="let day of days" [ngValue]="day">
+            {{ day }} Day{{ day > 1 ? "s" : "" }}
+          </option>
+        </select>
+
+        <div
+          class="error-message"
+          *ngIf="escalationDaysField.invalid && escalationDaysField.touched"
+        >
+          <small>Escalation Days is required</small>
+        </div>
+      </div>
+
+      <div class="required-field">
+        <span class="required-star">*</span>
+
+        <select
+          [(ngModel)]="escalationRole"
+          name="escalationRole"
+          #escalationRoleField="ngModel"
+          required
+        >
+          <option value="">Escalate To Role</option>
+
+          <option *ngFor="let role of roles" [value]="role">
+            {{ role }}
+          </option>
+        </select>
+
+        <div
+          class="error-message"
+          *ngIf="escalationRoleField.invalid && escalationRoleField.touched"
+        >
+          <small>Escalation Role is required</small>
+        </div>
+      </div>
       <button (click)="saveRule()">Save Rule</button>
     </div>
 
@@ -86,38 +149,95 @@
   <div class="modal-box">
     <h3>Update Escalation Rule</h3>
 
-    <select [(ngModel)]="editRule.workflowStage">
-      <option *ngFor="let stage of workflowStages" [value]="stage">
-        {{ formatLabel(stage) }}
-      </option>
-    </select>
+    <div class="required-field">
+      <span class="required-star">*</span>
 
-    <select [(ngModel)]="editRule.reminderAfterDays">
-      <option *ngFor="let day of days" [value]="day">
-        {{ day }} Days
-      </option>
-    </select>
+      <select
+        [(ngModel)]="editRule.workflowStage"
+        name="editWorkflowStage"
+        #editWorkflowStage="ngModel"
+        required
+      >
+        <option *ngFor="let stage of workflowStages" [value]="stage">
+          {{ formatLabel(stage) }}
+        </option>
+      </select>
 
-    <select [(ngModel)]="editRule.escalationAfterDays">
-      <option *ngFor="let day of days" [value]="day">
-        {{ day }} Days
-      </option>
-    </select>
+      <div
+        class="error-message"
+        *ngIf="editWorkflowStage.invalid && editWorkflowStage.touched"
+      >
+        <small>Workflow Stage is required</small>
+      </div>
+    </div>
 
-    <select [(ngModel)]="editRule.escalationToRole">
-      <option *ngFor="let role of roles" [value]="role">
-        {{ role }}
-      </option>
-    </select>
+    <div class="required-field">
+      <span class="required-star">*</span>
+
+      <select
+        [(ngModel)]="editRule.reminderAfterDays"
+        name="editReminderDays"
+        #editReminderDays="ngModel"
+        required
+      >
+        <option *ngFor="let day of days" [ngValue]="day">{{ day }} Days</option>
+      </select>
+
+      <div
+        class="error-message"
+        *ngIf="editReminderDays.invalid && editReminderDays.touched"
+      >
+        <small>Reminder Days is required</small>
+      </div>
+    </div>
+
+    <div class="required-field">
+      <span class="required-star">*</span>
+
+      <select
+        [(ngModel)]="editRule.escalationAfterDays"
+        name="editEscalationDays"
+        #editEscalationDays="ngModel"
+        required
+      >
+        <option *ngFor="let day of days" [ngValue]="day">{{ day }} Days</option>
+      </select>
+
+      <div
+        class="error-message"
+        *ngIf="editEscalationDays.invalid && editEscalationDays.touched"
+      >
+        <small>Escalation Days is required</small>
+      </div>
+    </div>
+
+    <div class="required-field">
+      <span class="required-star">*</span>
+
+      <select
+        [(ngModel)]="editRule.escalationToRole"
+        name="editEscalationRole"
+        #editEscalationRole="ngModel"
+        required
+      >
+        <option *ngFor="let role of roles" [value]="role">
+          {{ role }}
+        </option>
+      </select>
+
+      <div
+        class="error-message"
+        *ngIf="editEscalationRole.invalid && editEscalationRole.touched"
+      >
+        <small>Escalation Role is required</small>
+      </div>
+    </div>
 
     <div class="modal-toggle">
       <label>Active</label>
 
       <label class="toggle-switch">
-        <input
-          type="checkbox"
-          [(ngModel)]="editRule.isActive"
-        />
+        <input type="checkbox" [(ngModel)]="editRule.isActive" />
         <span class="slider"></span>
       </label>
     </div>
@@ -125,12 +245,7 @@
     <div class="modal-actions">
       <button (click)="updateRule()">Update</button>
 
-      <button
-        class="cancel-btn"
-        (click)="closeEditModal()"
-      >
-        Cancel
-      </button>
+      <button class="cancel-btn" (click)="closeEditModal()">Cancel</button>
     </div>
   </div>
 </div>

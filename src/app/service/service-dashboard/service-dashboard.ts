@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 
 @Component({
   selector: 'app-service-dashboard',
@@ -19,6 +20,7 @@ export class ServiceDashboard {
   employee: any = {
     firstName: '',
     lastName: '',
+    username: '',
     email: '',
     phone: '',
     employeeId: '',
@@ -29,6 +31,7 @@ export class ServiceDashboard {
     role: '',
     loginType: null,
     supervisorId: null,
+    hrId: null,
     userGroupId: null,
     preferences: {
       email: false,
@@ -43,6 +46,15 @@ export class ServiceDashboard {
   supervisors: any[] = [];
   userGroups: any[] = [];
   userRoles: any[] = [];
+  hrs: any[] = [];
+
+  private validationSubject = new Subject<{
+    text: string;
+    type: string;
+    field: string;
+  }>();
+
+  validationErrors: { [key: string]: string[] } = {};
 
   ngOnInit() {
     this.loadDepartments();
@@ -50,6 +62,18 @@ export class ServiceDashboard {
     this.loadSupervisors();
     this.loadUserGroups();
     this.loadUserRoles();
+    this.loadHr();
+
+    this.validationSubject
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged(
+          (a, b) => a.text === b.text && a.field === b.field,
+        ),
+      )
+      .subscribe((value) => {
+        this.validateText(value.text, value.type, value.field);
+      });
   }
 
   loadDepartments() {
@@ -78,12 +102,34 @@ export class ServiceDashboard {
     this.http.get(`${this.baseUrl}/users/getAll`).subscribe({
       next: (res: any) => {
         const users = res.data ?? res;
-        this.supervisors = users.filter((u: any) => u.role === 'SUPERVISOR');
+        this.supervisors = users.filter(
+          (u: any) =>
+            u.role === 'SUPERVISOR' || u.role === 'HR' || u.role === 'DIRECTOR',
+        );
       },
       error: () => {
         console.error('Failed to load supervisors');
       },
     });
+  }
+
+  loadHr() {
+    this.http
+      .get(`${this.baseUrl}/users/by-role`, {
+        params: {
+          role: 'HR',
+        },
+      })
+      .subscribe({
+        next: (res: any) => {
+          this.hrs = res.data ?? res;
+
+          console.log('HR Users:', this.hrs);
+        },
+        error: (err) => {
+          console.error('Failed to load HR users', err);
+        },
+      });
   }
 
   loadUserGroups() {
@@ -108,35 +154,27 @@ export class ServiceDashboard {
     });
   }
 
-  addEmployee() {
-    if (!this.employee.firstName || !this.employee.lastName) {
-      this.showMessage('First Name and Last Name are required','error');
-      return;
-    }
+  capitalize(value: string): string {
+    if (!value) return '';
 
-    if (!this.employee.email) {
-      this.showMessage('Email is required','error');
-      return;
-    }
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  }
 
-    if (!this.employee.password) {
-      this.showMessage('Password is required','error');
-      return;
-    }
+  addEmployee(form: NgForm) {
+    if (form.invalid) {
+      this.showMessage('Please fill all mandatory fields', 'error');
 
-    if (!this.employee.departmentId) {
-      this.showMessage('Please select Department','error');
-      return;
-    }
+      Object.values(form.controls).forEach((control) => {
+        control.markAsTouched();
+      });
 
-    if (!this.employee.designationId) {
-      this.showMessage('Please select Designation','error');
       return;
     }
 
     const payload = {
       firstName: this.employee.firstName,
       lastName: this.employee.lastName,
+      username: this.employee.username,
       email: this.employee.email,
       phone: this.employee.phone,
       employeeId: this.employee.employeeId,
@@ -150,6 +188,7 @@ export class ServiceDashboard {
       role: this.employee.role,
       loginType: this.employee.loginType,
       supervisorId: this.employee.supervisorId,
+      hrId: this.employee.hrId,
       userGroupId: this.employee.userGroupId,
       password: this.employee.password,
     };
@@ -160,7 +199,7 @@ export class ServiceDashboard {
         const userId = createdEmployee.id;
 
         if (!userId) {
-          this.showMessage('Employee created but user ID not found','error');
+          this.showMessage('Employee created but user ID not found', 'error');
           return;
         }
 
@@ -178,26 +217,74 @@ export class ServiceDashboard {
           )
           .subscribe({
             next: () => {
-              this.showMessage('Employee added successfully','success');
+              this.showMessage('Employee added successfully', 'success');
+
               this.reset();
+
+              form.resetForm(this.employee);
             },
+
             error: (err) => {
               console.error(err);
-              this.showMessage('Employee created but preferences save failed','error');
+
+              this.showMessage(
+                'Employee created but preferences save failed',
+                'error',
+              );
             },
           });
       },
+
       error: (err) => {
         console.error(err);
-        this.showMessage(err.error?.message || 'Failed to add employee','error');
+
+        this.showMessage(
+          err.error?.message || 'Failed to add employee',
+          'error',
+        );
       },
     });
+  }
+
+  onTextChange(text: string, type: string, field: string) {
+    if (!text?.trim()) {
+      this.validationErrors[field] = [];
+      return;
+    }
+
+    this.validationSubject.next({
+      text,
+      type,
+      field,
+    });
+  }
+
+  validateText(text: string, type: string, field: string) {
+    this.http
+      .post<any>('http://localhost:8090/api/text-validation/validate', {
+        text,
+        type,
+      })
+      .subscribe({
+        next: (res) => {
+          if (res.valid) {
+            this.validationErrors[field] = [];
+          } else {
+            this.validationErrors[field] = res.issues || [];
+          }
+        },
+
+        error: (err) => {
+          console.error(err);
+        },
+      });
   }
 
   reset() {
     this.employee = {
       firstName: '',
       lastName: '',
+      username: '',
       email: '',
       phone: '',
       employeeId: '',
@@ -208,12 +295,8 @@ export class ServiceDashboard {
       role: '',
       loginType: null,
       supervisorId: null,
+      hrId: null,
       userGroupId: null,
-      preferences: {
-        email: false,
-        inApp: false,
-        reminder: false,
-      },
     };
   }
 

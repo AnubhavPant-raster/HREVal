@@ -278,6 +278,48 @@ tbody td {
   background: #dc2626;
 }
 
+/* ==========================
+   REQUIRED FIELD
+========================== */
+
+.required {
+  color: #dc2626;
+  font-weight: 700;
+  margin-left: 3px;
+}
+
+/* ==========================
+   INPUT VALIDATION
+========================== */
+
+.form-group input.ng-valid.ng-touched,
+.form-group textarea.ng-valid.ng-touched {
+  border: 1px solid #16a34a;
+}
+
+.form-group input.ng-invalid.ng-touched,
+.form-group textarea.ng-invalid.ng-touched {
+  border: 1px solid #dc2626;
+  background: #fff8f8;
+}
+
+/* ==========================
+   ERROR MESSAGE
+========================== */
+
+.error-message {
+  margin-top: 4px;
+  min-height: 16px;
+}
+
+.error-message small {
+  display: block;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
 /* ANIMATIONS */
 
 @keyframes fadeIn {

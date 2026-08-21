@@ -13,6 +13,9 @@ export class SupervisorReviewList {
   private baseUrl = 'http://localhost:8090/api/v1';
 
   employees: any[] = [];
+  showEscalationModal = false;
+  escalationMessage = '';
+  selectedEmployee: any = null;
 
   constructor(
     private http: HttpClient,
@@ -67,6 +70,80 @@ export class SupervisorReviewList {
   }
 
   openReview(emp: any) {
-    this.router.navigate(['/dashboard/supervisor/review', emp.id]);
+    const evaluationYear =
+      Number(localStorage.getItem('year')) || new Date().getFullYear();
+
+    const evaluationCycle = Number(localStorage.getItem('cycle')) || 1;
+
+    this.http
+      .get(`${this.baseUrl}/cycleStatus/elapsed-days`, {
+        params: {
+          employeeId: emp.id,
+          evaluationYear,
+          evaluationCycle,
+        },
+      })
+      .subscribe({
+        next: (res: any) => {
+          console.log('Elapsed Days Response:', res);
+
+          // Assuming response:
+          // {
+          //   success: true,
+          //   message: "...",
+          //   data: {
+          //      elapsedDays: 0
+          //   }
+          // }
+
+          const elapsedDays = Number(res.data?.remainingDays);
+
+          if (elapsedDays <= 0) {
+            this.router.navigate(['/dashboard/supervisor/review', emp.id]);
+          } else {
+            this.selectedEmployee = emp;
+
+            this.escalationMessage =
+              'The review window has expired. You can send a reopen request.';
+
+            this.showEscalationModal = true;
+          }
+        },
+        error: (err) => {
+          console.error(err);
+
+          this.escalationMessage =
+            'Unable to verify escalation status. Please try again.';
+          this.showEscalationModal = true;
+        },
+      });
+  }
+
+  sendReopenRequest() {
+    if (!this.selectedEmployee) {
+      return;
+    }
+
+    const payload = {
+      employeeId: this.selectedEmployee.id,
+      year: Number(localStorage.getItem('year')) || new Date().getFullYear(),
+      cycle: Number(localStorage.getItem('cycle')) || 1,
+    };
+
+    this.http
+      .post(`${this.baseUrl}/evaluation/reopen-request`, payload)
+      .subscribe({
+        next: (res: any) => {
+          alert(res.message || 'Reopen request submitted successfully.');
+
+          this.showEscalationModal = false;
+          this.selectedEmployee = null;
+        },
+        error: (err) => {
+          console.error(err);
+
+          alert(err.error?.message || 'Failed to submit reopen request.');
+        },
+      });
   }
 }
