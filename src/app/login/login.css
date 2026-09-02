@@ -66,7 +66,7 @@
 
 
 .company-logo {
-  display: block;
+  display: flex;
   width: 150px;
   max-height: 70px;
   object-fit: contain;

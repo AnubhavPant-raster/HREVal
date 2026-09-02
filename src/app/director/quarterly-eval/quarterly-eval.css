@@ -511,6 +511,12 @@ h2 {
   transform: translateY(-1px);
 }
 
+.required {
+  color: #dc3545;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
 .required-field {
   position: relative;
   width: 100%;

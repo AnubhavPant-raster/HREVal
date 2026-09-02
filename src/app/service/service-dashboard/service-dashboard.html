@@ -263,9 +263,9 @@
             required
             #role="ngModel"
           >
-            <option [ngValue]="null">Select Role</option>
+            <option value="" disabled>Select Role</option>
 
-            <option *ngFor="let g of userRoles" [ngValue]="g.groupName">
+            <option *ngFor="let g of userRoles" [ngValue]="g.id">
               {{ g.groupName }}
             </option>
           </select>
@@ -452,6 +452,17 @@
               />
               Reminder
             </label>
+          </div>
+
+           <div
+            class="error-message"
+            *ngIf="
+              password.invalid && (password.touched || employeeForm.submitted)
+            "
+          >
+            <span *ngIf="password.errors?.['required']">
+              Password is required.
+            </span>
           </div>
         </div>
       </div>

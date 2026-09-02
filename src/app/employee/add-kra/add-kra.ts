@@ -29,6 +29,7 @@ export class AddKra {
   isEscalationExpired = false;
   kraIssues: string[] = [];
   reasonIssues: string[] = [];
+  mandatoryKras: any[] = [];
 
   isValidatingKra = false;
   isValidatingReason = false;
@@ -310,15 +311,62 @@ export class AddKra {
   }
 
   loadCopyKras() {
-    this.http.get(`${this.baseUrl}/kra/temp/Kra-with-kpi`).subscribe({
-      next: (res: any) => {
-        this.copyKras = res.data ?? [];
+    // First get all mandatory KRAs
+    this.http.get<any[]>(`${this.baseUrl}/mandatory-kra`).subscribe({
+      next: (mandatoryResponse: any[]) => {
+        this.mandatoryKras = mandatoryResponse ?? [];
 
-        console.log('COPY KRAS:', this.copyKras);
+        console.log('MANDATORY KRAS:', this.mandatoryKras);
+
+        // Now get all KRAs available for copying
+        this.http.get(`${this.baseUrl}/kra/temp/Kra-with-kpi`).subscribe({
+          next: (res: any) => {
+            const allCopyKras = res.data ?? [];
+
+            console.log('ALL COPY KRAS:', allCopyKras);
+
+            // Create a Set containing mandatory KRA titles
+            const mandatoryTitles = new Set(
+              this.mandatoryKras
+                .map((kra: any) => {
+                  return kra.kraTitle ?? kra.title ?? kra.name;
+                })
+                .filter((title: any) => title)
+                .map((title: string) => title.trim().toLowerCase()),
+            );
+
+            console.log('MANDATORY KRA TITLES:', mandatoryTitles);
+
+            // Remove mandatory KRAs
+            this.copyKras = allCopyKras.filter((kra: any) => {
+              const copyKraTitle = (kra.kraTitle ?? kra.title ?? kra.name ?? '')
+                .trim()
+                .toLowerCase();
+
+              return !mandatoryTitles.has(copyKraTitle);
+            });
+
+            console.log('NON-MANDATORY COPY KRAS:', this.copyKras);
+          },
+
+          error: (err) => {
+            console.error('Failed to load copy KRAs', err);
+
+            this.copyKras = [];
+
+            this.showMessage('Failed to load KRAs', 'error');
+          },
+        });
       },
+
       error: (err) => {
-        console.error('Failed to load KRAs', err);
-        this.showMessage('Failed to load KRAs', 'error');
+        console.error('Failed to load mandatory KRAs', err);
+
+        this.mandatoryKras = [];
+
+        this.copyKras = [];
+
+        this.showMessage('Failed to load mandatory KRAs', 'error');
       },
     });
   }

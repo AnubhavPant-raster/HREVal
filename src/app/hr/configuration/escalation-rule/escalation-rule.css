@@ -265,7 +265,7 @@
   font-weight: 700;
   line-height: 1;
   z-index: 1;
-}
+} 
 
 .required-field select {
   width: 100%;
@@ -290,11 +290,6 @@
   font-weight: 500;
 }
 
-/* ==========================
-   FORM VALIDATION
-========================== */
-
-/* INVALID FIELDS */
 
 .rule-form input.ng-invalid.ng-touched,
 .rule-form textarea.ng-invalid.ng-touched,
@@ -311,8 +306,6 @@
   color: #0f172a;
 }
 
-/* VALID FIELDS */
-
 .rule-form input.ng-valid.ng-touched,
 .rule-form textarea.ng-valid.ng-touched,
 .modal-box input.ng-valid.ng-touched,
@@ -326,8 +319,6 @@
   background-color: #ffffff !important;
 }
 
-/* ERROR MESSAGE */
-
 .error-message {
   margin-top: 4px;
   min-height: 16px;
@@ -339,8 +330,6 @@
   font-size: 12px;
   font-weight: 500;
 }
-
-/* REQUIRED */
 
 .required {
   color: #dc2626;

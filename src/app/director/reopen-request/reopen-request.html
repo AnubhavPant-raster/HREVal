@@ -1,4 +1,7 @@
 <div class="reopen-page">
+  <div *ngIf="message" class="toast" [ngClass]="messageType">
+    {{ message }}
+  </div>
   <div class="card">
     <h2>Pending Reopen Requests</h2>
 

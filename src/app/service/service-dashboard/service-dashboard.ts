@@ -147,6 +147,8 @@ export class ServiceDashboard {
     this.http.get(`${this.baseUrl}/organization/user-groups`).subscribe({
       next: (res: any) => {
         this.userRoles = res.data ?? res;
+        console.log('user riles:',this.userRoles);
+        
       },
       error: () => {
         console.error('Failed to load user roles');

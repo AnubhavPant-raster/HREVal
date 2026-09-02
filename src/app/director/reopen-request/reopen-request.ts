@@ -22,6 +22,9 @@ export class ReopenRequest {
 
   filteredRequests: any[] = [];
 
+  message: string = '';
+  messageType: 'success' | 'error' | '' = '';
+
   constructor(private http: HttpClient) {}
 
   ngOnInit(): void {
@@ -88,7 +91,7 @@ export class ReopenRequest {
       )
       .subscribe({
         next: () => {
-          alert('Assessment reopened successfully.');
+          this.showMessage('Assessment reopened successfully.','success');
 
           this.filteredRequests = this.filteredRequests.filter(
             (x) => x.transitionHistoryId !== request.transitionHistoryId,
@@ -101,5 +104,15 @@ export class ReopenRequest {
 
         error: (err) => console.error(err),
       });
+  }
+
+  showMessage(msg: string, type: 'success' | 'error') {
+    this.message = msg;
+    this.messageType = type;
+
+    setTimeout(() => {
+      this.message = '';
+      this.messageType = '';
+    }, 3000);
   }
 }

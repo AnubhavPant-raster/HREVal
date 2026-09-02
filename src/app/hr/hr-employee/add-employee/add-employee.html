@@ -263,7 +263,7 @@
             required
             #role="ngModel"
           >
-            <option [ngValue]="null">Select Role</option>
+            <option value="" disblaed>Select Role</option>
 
             <option *ngFor="let g of userRoles" [ngValue]="g.groupName">
               {{ g.groupName }}

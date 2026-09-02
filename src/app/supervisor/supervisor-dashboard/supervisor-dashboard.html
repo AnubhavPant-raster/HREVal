@@ -232,15 +232,8 @@
 
       <textarea
         [(ngModel)]="approveComment"
-        (ngModelChange)="validateApproveComment()"
         placeholder="Enter approval comment"
       ></textarea>
-
-      <div class="error-message" *ngIf="approveCommentIssues.length">
-        <small *ngFor="let issue of approveCommentIssues">
-          {{ issue }}
-        </small>
-      </div>
     </div>
 
     <div class="modal-actions">
@@ -262,15 +255,8 @@
 
       <textarea
         [(ngModel)]="approveCommentText"
-        (ngModelChange)="validateApproveKpiComment()"
         placeholder="Enter approval comment"
       ></textarea>
-      
-      <div class="error-message" *ngIf="approveKpiCommentIssues.length">
-        <small *ngFor="let issue of approveKpiCommentIssues">
-          {{ issue }}
-        </small>
-      </div>
     </div>
 
     <div class="modal-actions">
