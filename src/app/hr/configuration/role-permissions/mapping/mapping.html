@@ -5,11 +5,11 @@
   <div class="header">
     <h2>User Mapping</h2>
 
-    <button mat-icon-button (click)="saveGroupPermissions()">
+    <button mat-icon-button matTooltip="Save" (click)="saveGroupPermissions()">
       <mat-icon>save</mat-icon>
     </button>
 
-    <button mat-icon-button (click)="deleteGroupPermissions()" [disabled]="!selectedGroupId">
+    <button mat-icon-button matTooltip="Delete" (click)="deleteGroupPermissions()" [disabled]="!selectedGroupId">
       <mat-icon>delete</mat-icon>
     </button>
   </div>

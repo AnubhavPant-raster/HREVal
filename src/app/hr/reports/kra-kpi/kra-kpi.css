@@ -24,33 +24,10 @@
 
 .reports-table {
   width: 100%;
-  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0 14px;
 }
 
-/* Column widths */
-.reports-table th:nth-child(1),
-.reports-table td:nth-child(1) {
-  width: 70px;
-}
-
-.reports-table th:nth-child(2),
-.reports-table td:nth-child(2) {
-  width: 28%;
-}
-
-.reports-table th:nth-child(3),
-.reports-table td:nth-child(3) {
-  width: 32%;
-}
-
-.reports-table th:nth-child(4),
-.reports-table td:nth-child(4) {
-  width: 40%;
-}
-
-/* Header */
 .reports-table thead th {
   text-align: left;
   padding: 16px 20px;
@@ -62,12 +39,10 @@
   background: transparent;
 }
 
-/* Remove the large manual padding */
-.reports-table thead th:last-child {
-  padding-left: 20px;
+.reports-table thead th:last-child{
+  padding-left: 60px;
 }
 
-/* Rows */
 .reports-table tbody tr {
   background: white;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
@@ -80,75 +55,39 @@
   box-shadow: 0 14px 32px rgba(15, 23, 42, 0.1);
 }
 
-/* Cells */
 .reports-table tbody td {
   padding: 20px;
   font-size: 15px;
   color: #334155;
   vertical-align: middle;
   border: none;
-  overflow: hidden;
 }
 
-/* Prevent long email/name from breaking table */
-.reports-table tbody td:nth-child(2),
-.reports-table tbody td:nth-child(3) {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* First cell */
 .reports-table tbody td:first-child {
   border-top-left-radius: 18px;
   border-bottom-left-radius: 18px;
   font-weight: 600;
   color: #475569;
+  width: 80px;
 }
 
-/* Last cell */
 .reports-table tbody td:last-child {
   border-top-right-radius: 18px;
   border-bottom-right-radius: 18px;
-}
-
-/* Action buttons */
-.action-buttons {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  flex-wrap: nowrap;
+  width: 180px;
 }
 
 .download-btn {
   border: none;
-  padding: 10px 14px;
-  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
   color: white;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 12px 18px;
+  border-radius: 12px;
   cursor: pointer;
-  transition: 0.2s ease;
-  white-space: nowrap;
-  flex: 1;
-  min-width: 0;
-}
-
-.pdf-btn {
-  background: #2563eb;
-}
-
-.pdf-btn:hover {
-  background: #1d4ed8;
-}
-
-.excel-btn {
-  background: #16a34a;
-}
-
-.excel-btn:hover {
-  background: #15803d;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.25s ease;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
 }
 
 .download-btn:hover {
@@ -166,6 +105,39 @@
   font-size: 16px;
   color: #94a3b8;
   font-weight: 500;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.download-btn {
+  border: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.pdf-btn {
+  background: #2563eb;
+}
+
+.pdf-btn:hover {
+  background: #1d4ed8;
+}
+
+.excel-btn {
+  background: #16a34a;
+}
+
+.excel-btn:hover {
+  background: #15803d;
 }
 
 .toast {
@@ -194,12 +166,10 @@
     padding: 20px;
   }
 
-  .reports-table-wrapper {
-    overflow-x: auto;
-  }
-
   .reports-table {
-    min-width: 900px;
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
   }
 
   .reports-card h2 {

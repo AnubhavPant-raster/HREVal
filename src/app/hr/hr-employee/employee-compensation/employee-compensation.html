@@ -15,6 +15,7 @@
             [(ngModel)]="compensation.employeeId"
             name="employeeId"
             required
+            (ngModelChange)="onEmployeeChange($event)"
           >
             <option [ngValue]="null">Select Employee</option>
 
@@ -31,6 +32,7 @@
             [(ngModel)]="compensation.evaluationYear"
             name="evaluationYear"
             required
+            [disabled]="!compensation.employeeId"
           >
             <option [ngValue]="null">Select Evaluation Year</option>
 
@@ -62,5 +64,107 @@
         </button>
       </div>
     </form>
+
+    <!-- Compensation History -->
+    <div
+      class="page-card compensation-table-card"
+      *ngIf="compensation.employeeId"
+    >
+      <h3>Salary History</h3>
+
+      <div *ngIf="isLoading" class="loading">
+        Loading compensation history...
+      </div>
+
+      <div class="table-responsive" *ngIf="!isLoading">
+        <table class="compensation-table">
+          <thead>
+            <tr>
+              <th>S.No.</th>
+              <th>Evaluation Year</th>
+              <th>Annual CTC</th>
+              <th>Annual Bonus</th>
+              <th>Retention Bonus</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let row of compensations; let i = index">
+              <td>{{ i + 1 }}</td>
+
+              <td>{{ row.evaluationYear }} - {{ row.evaluationYear + 1 }}</td>
+
+              <td>
+                {{ row.annualCtc | number: "1.2-2" }}
+              </td>
+
+              <td>
+                {{ row.annualBonus | number: "1.2-2" }}
+              </td>
+
+              <td>
+                {{ row.retentionBonus | number: "1.2-2" }}
+              </td>
+
+              <td>
+                <div class="table-actions">
+                  <button type="button" class="edit-btn" (click)="edit(row)">
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-btn"
+                    (click)="deleteCompensation(row.employeeId)"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="compensations.length === 0">
+              <td colspan="6" class="empty-row">
+                No compensation history found for this employee.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" *ngIf="showDeleteModal">
+  <div class="delete-modal">
+
+    <h3>Delete Compensation?</h3>
+
+    <p>
+      Are you sure you want to delete compensation records
+      for this employee?
+    </p>
+
+    <div class="modal-actions">
+      <button
+        type="button"
+        class="cancel-btn"
+        (click)="closeDeleteModal()"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="delete-btn"
+        (click)="confirmDelete()"
+        [disabled]="isDeleting"
+      >
+        {{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}
+      </button>
+    </div>
+
   </div>
 </div>

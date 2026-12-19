@@ -23,6 +23,118 @@
       <button class="load-btn" (click)="loadYearlyReview()">Load Review</button>
     </div>
 
+    <div class="section">
+      <h3>Quarter Summary</h3>
+
+      <table class="review-table">
+        <thead>
+          <tr>
+            <th>Quarter</th>
+            <th>Score</th>
+            <th>Rating</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let quarter of yearlyReview.quarters">
+            <td>Q{{ quarter.cycle }}</td>
+            <td>{{ quarter.score || "-" }}</td>
+            <td>{{ quarter.rating || "-" }}</td>
+          </tr>
+
+          <tr *ngIf="yearlyReview.quarters.length === 0">
+            <td colspan="3" class="empty-row">No quarterly data found</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section salary-history-section">
+      <div class="salary-header">
+        <h3>Salary History</h3>
+
+        <div class="salary-actions">
+          <button
+            type="button"
+            class="edit-btn"
+            *ngIf="!isEditingSalaryHistory"
+            (click)="editSalaryHistory()"
+            [disabled]="!selectedEmployeeId || yearlyReview.isLocked"
+          >
+            Edit
+          </button>
+
+          <ng-container *ngIf="isEditingSalaryHistory">
+
+            <button
+              type="button"
+              class="save-btn"
+              (click)="saveSalaryHistory()"
+            >
+              Save
+            </button>
+
+            <button
+              type="button"
+              class="cancel-btn"
+              (click)="cancelSalaryHistoryEdit()"
+            >
+              Cancel
+            </button>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="salary-table-wrapper">
+        <table class="salary-table">
+          <tbody>
+            <!-- Year -->
+            <tr>
+              <th>Year</th>
+
+              <td *ngFor="let row of salaryHistory; let i = index">
+                
+                  {{ row.year }}
+               
+
+                
+              </td>
+            </tr>
+
+            <!-- Salary -->
+            <tr>
+              <th>Salary</th>
+
+              <td *ngFor="let row of salaryHistory; let i = index">
+                <span *ngIf="!isEditingSalaryHistory">
+                  {{ row.salary != null ? (row.salary | number) : "-" }}
+                </span>
+
+                <input
+                  *ngIf="isEditingSalaryHistory"
+                  type="number"
+                  [(ngModel)]="row.salary"
+                  [name]="'salary' + i"
+                  placeholder="Enter Salary"
+                />
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="salary-chart-card" *ngIf="salaryHistory.length > 0">
+      <canvas
+        baseChart
+        [type]="lineChartType"
+        [data]="salaryChartData"
+        [options]="salaryChartOptions"
+      >
+      </canvas>
+    </div>
+
     <form
       #yearlyReviewForm="ngForm"
       (ngSubmit)="saveYearlyReview(yearlyReviewForm)"

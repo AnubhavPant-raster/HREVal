@@ -19,6 +19,56 @@
   font-weight: 700;
 }
 
+.compensation-table-card {
+  margin-top: 25px;
+  padding: 20px;
+}
+
+.compensation-table-card h3 {
+  margin-bottom: 20px;
+}
+
+.compensation-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+
+.compensation-table th,
+.compensation-table td {
+  padding: 13px 16px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.compensation-table th {
+  background: #f8fafc;
+  font-weight: 600;
+}
+
+.compensation-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.compensation-table .edit-btn {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 7px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.empty-row {
+  text-align: center !important;
+  color: #64748b;
+}
+
+.loading {
+  padding: 20px;
+  text-align: center;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -133,7 +183,7 @@
 }
 
 .compensation-table thead th {
-  background: #2563eb;
+  background: #1e40af;
   color: white;
   padding: 16px;
   font-size: 14px;
@@ -167,6 +217,134 @@
   color: #6b7280;
   padding: 30px;
   font-style: italic;
+}
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit-btn,
+.delete-btn {
+  border: none;
+  padding: 7px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.edit-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.delete-btn {
+  background: #dc2626;
+  color: white;
+}
+
+.edit-btn:hover,
+.delete-btn:hover {
+  opacity: 0.85;
+}
+
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+/* Modal */
+.delete-modal {
+  width: 100%;
+  max-width: 420px;
+  background: var(--card-bg, #ffffff);
+  color: var(--text-color, #1e293b);
+  border-radius: 12px;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+  animation: modalFadeIn 0.2s ease;
+}
+
+.modal-icon {
+  width: 55px;
+  height: 55px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #fee2e2;
+  color: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.delete-modal h3 {
+  font-size: 20px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.delete-modal p {
+  font-size: 14px;
+  color: var(--text-secondary, #64748b);
+  line-height: 1.6;
+}
+
+.delete-modal .warning-text {
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.modal-actions button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.modal-actions .cancel-btn {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.modal-actions .delete-btn {
+  background: #dc2626;
+  color: white;
+}
+
+.modal-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .toast {

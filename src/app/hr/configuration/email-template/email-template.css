@@ -235,6 +235,7 @@ button:disabled {
 .error {
   background: #dc2626;
 }
+
 .required {
   color: #dc2626;
   font-weight: 700;

@@ -26,6 +26,7 @@ export class FinalEvaluation {
   role = (localStorage.getItem('role') || '').toUpperCase();
 
   salaryHistory: any[] = [];
+  salaryHistoryBackup: any[] = [];
 
   isEditingSalaryHistory = false;
 
@@ -117,40 +118,81 @@ export class FinalEvaluation {
   }
 
   addSalaryColumn() {
-    const lastRow = this.salaryHistory[this.salaryHistory.length - 1];
-
-    const nextYear = lastRow?.year
-      ? Number(lastRow.year) + 1
-      : new Date().getFullYear();
+    const maxYear = this.salaryHistory.length
+      ? Math.max(...this.salaryHistory.map((x) => Number(x.year)))
+      : new Date().getFullYear() - 1;
 
     this.salaryHistory.push({
-      year: nextYear,
+      id: null,
+      year: maxYear + 1,
       salary: null,
     });
   }
 
   removeSalaryRow(index: number) {
     this.salaryHistory.splice(index, 1);
+    this.updateSalaryChart();
   }
 
   saveSalaryRow(row: any) {
     console.log('saved');
   }
 
+  cancelSalaryHistoryEdit() {
+    this.salaryHistory = JSON.parse(JSON.stringify(this.salaryHistoryBackup));
+
+    this.isEditingSalaryHistory = false;
+    this.updateSalaryChart();
+  }
+
   editSalaryHistory() {
+    if (!this.selectedEmployeeId || this.yearlyReview.isLocked) {
+      return;
+    }
+
+    this.salaryHistoryBackup = JSON.parse(JSON.stringify(this.salaryHistory));
+
     this.isEditingSalaryHistory = true;
   }
 
   saveSalaryHistory() {
     if (!this.selectedEmployeeId) {
+      this.showMessage('Please select employee', 'error');
       return;
     }
 
-    const requests = this.salaryHistory.map((row: any) => {
+    // Validate salary history
+    const invalidRow = this.salaryHistory.find(
+      (row) =>
+        !row.year ||
+        Number(row.year) < 1900 ||
+        Number(row.year) > 2200 ||
+        row.salary == null ||
+        row.salary === '' ||
+        Number(row.salary) < 0,
+    );
+
+    if (invalidRow) {
+      this.showMessage(
+        'Please enter valid year and salary for every row',
+        'error',
+      );
+      return;
+    }
+
+    // Prevent duplicate years
+    const years = this.salaryHistory.map((row) => Number(row.year));
+
+    if (new Set(years).size !== years.length) {
+      this.showMessage('Duplicate years are not allowed', 'error');
+      return;
+    }
+
+    const requests = this.salaryHistory.map((row) => {
       const payload = {
         employeeId: this.selectedEmployeeId,
-        evaluationYear: row.year,
-        annualCtc: row.salary,
+        evaluationYear: Number(row.year),
+        annualCtc: Number(row.salary),
       };
 
       if (row.id) {
@@ -166,7 +208,7 @@ export class FinalEvaluation {
       );
     });
 
-    Promise.all(requests.map((r: any) => r.toPromise()))
+    Promise.all(requests.map((req) => req.toPromise()))
       .then(() => {
         this.isEditingSalaryHistory = false;
 
@@ -175,7 +217,7 @@ export class FinalEvaluation {
         this.loadSalaryHistory();
       })
       .catch((err) => {
-        console.error(err);
+        console.error('Salary history save error:', err);
 
         this.showMessage('Failed to save salary history', 'error');
       });
@@ -260,82 +302,43 @@ export class FinalEvaluation {
 
   loadSalaryHistory() {
     if (!this.selectedEmployeeId) {
+      this.salaryHistory = [];
+      this.updateSalaryChart();
       return;
     }
 
-    this.http
-      .get(`${this.baseUrl}/employeeCompensation/evaluationYear`, {
-        params: {
-          employeeId: this.selectedEmployeeId,
-        },
-      })
-      .subscribe({
-        next: (yearRes: any) => {
-          const years: number[] = yearRes.data ?? [];
+    this.http.get(`${this.baseUrl}/employeeCompensation/all`).subscribe({
+      next: (res: any) => {
+        const allData = res.data ?? [];
 
-          this.http.get(`${this.baseUrl}/employeeCompensation/all`).subscribe({
-            next: (res: any) => {
-              const allData = res.data ?? [];
+        // Filter records for selected employee
+        const employeeData = allData.filter(
+          (x: any) => Number(x.employeeId) === Number(this.selectedEmployeeId),
+        );
 
-              const employeeData = allData.filter(
-                (x: any) => x.employeeId === this.selectedEmployeeId,
-              );
+        // Map all compensation records
+        this.salaryHistory = employeeData
+          .map((x: any) => ({
+            id: x.id,
+            year: Number(x.evaluationYear),
+            salary: x.annualCtc,
+          }))
+          .sort((a: any, b: any) => a.year - b.year);
 
-              this.salaryHistory = years.map((year: number) => {
-                const existing = employeeData.find(
-                  (x: any) => x.evaluationYear === year,
-                );
+        console.log('Employee salary history:', this.salaryHistory);
 
-                return {
-                  id: existing?.id ?? null,
-                  year,
-                  salary: existing?.annualCtc ?? null,
-                };
-              });
+        this.updateSalaryChart();
+      },
 
-              this.updateSalaryChart();
+      error: (err) => {
+        console.error('Failed to load salary history:', err);
 
-              if (this.salaryHistory.length === 0) {
-                const currentYear = new Date().getFullYear();
+        this.salaryHistory = [];
+        this.updateSalaryChart();
 
-                for (
-                  let year = currentYear - 2;
-                  year <= currentYear + 2;
-                  year++
-                ) {
-                  this.salaryHistory.push({
-                    id: null,
-                    year,
-                    salary: null,
-                  });
-                }
-              }
-
-              this.updateSalaryChart();
-            },
-            error: (err) => {
-              console.error(err);
-            },
-          });
-        },
-        error: (err) => {
-          console.error(err);
-
-          const currentYear = new Date().getFullYear();
-
-          this.salaryHistory = [];
-
-          for (let year = currentYear - 2; year <= currentYear + 2; year++) {
-            this.salaryHistory.push({
-              id: null,
-              year,
-              salary: null,
-            });
-          }
-
-          this.updateSalaryChart();
-        },
-      });
+        this.showMessage('Failed to load salary history', 'error');
+      },
+    });
   }
 
   canSaveReview(): boolean {
@@ -350,7 +353,7 @@ export class FinalEvaluation {
     );
   }
 
-  saveYearlyReview(form:NgForm) {
+  saveYearlyReview(form: NgForm) {
     if (!this.selectedEmployeeId) {
       this.showMessage('Please select employee', 'error');
       return;

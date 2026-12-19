@@ -6,7 +6,7 @@
   <div class="header">
     <h2>User Groups</h2>
 
-    <button mat-icon-button (click)="openAddUserGroupModal()">
+    <button mat-icon-button matTooltip="Add" (click)="openAddUserGroupModal()">
       <mat-icon>add</mat-icon>
     </button>
   </div>
@@ -33,7 +33,7 @@
               mat-icon-button
               (click)="openEditUserGroupModal(group)"
             >
-              <mat-icon>edit</mat-icon>
+              <mat-icon matTooltip="Edit">edit</mat-icon>
             </button>
           </td>
         </tr>

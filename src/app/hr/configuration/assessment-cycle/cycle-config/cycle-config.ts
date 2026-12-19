@@ -66,6 +66,10 @@ export class CycleConfig {
       return;
     }
 
+    if (this.config.totalCycles < 1 || this.config.totalCycles > 12) {
+      return;
+    }
+
     this.showModal = true;
   }
 

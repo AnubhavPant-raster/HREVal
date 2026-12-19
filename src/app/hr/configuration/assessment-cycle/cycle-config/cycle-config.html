@@ -49,10 +49,21 @@
 
         <div
           class="error-message"
-          *ngIf="totalCycles.invalid && totalCycles.touched"
+          *ngIf="
+            totalCycles.invalid &&
+            (totalCycles.touched || totalCycles.dirty || configForm.submitted)
+          "
         >
           <small *ngIf="totalCycles.errors?.['required']">
-            Number of Cycles is required
+            Number of Cycles is required.
+          </small>
+
+          <small *ngIf="totalCycles.errors?.['min']">
+            Number of Cycles must be at least 1.
+          </small>
+
+          <small *ngIf="totalCycles.errors?.['max']">
+            Number of Cycles cannot be more than 12.
           </small>
         </div>
       </div>

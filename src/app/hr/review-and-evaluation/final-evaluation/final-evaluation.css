@@ -428,6 +428,78 @@
 }
 
 
+.salary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.salary-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.salary-actions button,
+.delete-btn {
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.2s ease;
+}
+
+.edit-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.add-btn {
+  background: #0891b2;
+  color: white;
+}
+
+.save-btn {
+  background: #16a34a;
+  color: white;
+}
+
+.cancel-btn {
+  background: #64748b;
+  color: white;
+}
+
+.delete-btn {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.salary-actions button:hover,
+.delete-btn:hover {
+  opacity: 0.85;
+}
+
+.salary-table input {
+  width: 110px;
+  padding: 7px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  outline: none;
+}
+
+.salary-table input:focus {
+  border-color: #2563eb;
+}
+
+.salary-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 @media (max-width: 768px) {
   .form-grid {
     grid-template-columns: 1fr;
